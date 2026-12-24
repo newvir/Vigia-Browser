@@ -1,5 +1,6 @@
 """API parecida com a do Selenium, falando direto com o Chrome pelo CDP."""
 import base64
+import contextlib
 from concurrent import futures
 import json
 import os
@@ -241,6 +242,8 @@ class Element(ElementoExtras):
         return self._scope.tab
 
     def _value(self, fn, *args):
+        # Confere se o nó ainda está na página antes de usar (como o "stale element" do Selenium).
+        fn = ("function(...a){if(!this.isConnected)throw new Error('__vigia_stale__');return (%s).apply(this,a)}" % fn)
         try:
             res = self._tab._send("Runtime.callFunctionOn", {
                 "functionDeclaration": fn, "objectId": self._oid,
@@ -250,7 +253,11 @@ class Element(ElementoExtras):
                 raise StaleElementReferenceException("o elemento não está mais na página (ela mudou); ache de novo") from e
             raise
         if "exceptionDetails" in res:
-            raise JavascriptException(res["exceptionDetails"].get("text"))
+            d = res["exceptionDetails"]
+            msg = d.get("exception", {}).get("description") or d.get("text") or ""
+            if "__vigia_stale__" in msg:
+                raise StaleElementReferenceException("o elemento não está mais na página; ache de novo")
+            raise JavascriptException(msg)
         return res["result"].get("value")
 
     @property
@@ -393,11 +400,16 @@ class Tab(TabExtras, _Scope):
         self._conn.on("Page.javascriptDialogOpening", self._on_dialog, self.session_id)
         self._conn.on("Page.javascriptDialogClosed", lambda p: setattr(self, "_dialog", None), self.session_id)
         self._conn.on("Page.frameNavigated", self._on_nav, self.session_id)
-        self._carregando = False
-        self._conn.on("Page.frameStartedLoading", self._ev_carregando, self.session_id)
-        self._conn.on("Page.frameStoppedLoading", self._ev_carregou, self.session_id)
+        # Navegações: cada uma tem um loaderId. Guardamos qual é o atual e quais já terminaram de
+        # carregar, para esperar a navegação certa (e não um evento 'load' antigo).
+        self._nav_cv = threading.Condition()
+        self._loader = None
+        self._carregados = []
+        self.browser_context_id = None
+        self._conn.on("Page.lifecycleEvent", self._ev_ciclo, self.session_id)
         self._init_extras()
         self._send("Page.enable")
+        self._send("Page.setLifecycleEventsEnabled", {"enabled": True})
         self._send("Page.setInterceptFileChooserDialog", {"enabled": False})
         for js in getattr(browser, "_init_scripts", []):
             self.add_init_script(js)
@@ -406,55 +418,88 @@ class Tab(TabExtras, _Scope):
         return self._conn.send(method, params, self.session_id, timeout)
 
     def _on_nav(self, p):
-        if not p.get("frame", {}).get("parentId"):
+        f = p.get("frame", {})
+        if not f.get("parentId"):
             self._win_cache = None
+            with self._nav_cv:
+                self._loader = f.get("loaderId") or self._loader
+                self._nav_cv.notify_all()
+
+    def _ev_ciclo(self, p):
+        if p.get("frameId") != self.target_id:  # só o frame principal (tem o mesmo id do alvo)
+            return
+        with self._nav_cv:
+            if p["name"] == "init":
+                self._loader = p.get("loaderId")
+            elif p["name"] == "load":
+                self._carregados.append(p.get("loaderId"))
+                del self._carregados[:-50]
+            self._nav_cv.notify_all()
 
     def _on_dialog(self, p):
         self._dialog = p
         self._dialog_event.set()
 
     # -- navegação ------------------------------------------------------------
+    def _esperar_carregar(self, loader, fim, descricao):
+        """Espera o evento 'load' da navegação `loader`. Sai antes se um alerta abrir ou se a
+        navegação virar um download. Passou do prazo: TimeoutError."""
+        t_ini = time.monotonic()
+        with self._nav_cv:
+            while loader not in self._carregados:
+                if self._dialog_event.is_set():
+                    return
+                if self.browser._download_desde(self.target_id, t_ini - 1):
+                    return
+                resto = fim - time.monotonic()
+                if resto <= 0:
+                    raise TimeoutError(f"{descricao} não terminou de carregar no prazo")
+                self._nav_cv.wait(min(resto, 0.1))
+
     def get(self, url, timeout=60):
-        box = {}
-        done = threading.Event()
-        item = self._conn.on("Page.loadEventFired", lambda p: done.set(), self.session_id)
-        try:
-            res = self._send("Page.navigate", {"url": url}, timeout=timeout)
-            if res.get("errorText"):
-                raise CDPError(f"falha ao abrir {url}: {res['errorText']}")
-            if res.get("loaderId"):  # sem loaderId = navegação dentro da mesma página (#âncora)
-                fim = time.monotonic() + timeout
-                while not done.wait(0.05):
-                    if self._dialog_event.is_set() or time.monotonic() > fim:
-                        break
-        finally:
-            self._conn.off(item)
-        del box
+        """Abre a URL e espera o 'load' desta navegação. Passou de `timeout`: TimeoutError."""
+        fim = time.monotonic() + timeout
+        self._dialog_event.clear() if self._dialog is None else None
+        res = self._send("Page.navigate", {"url": url}, timeout=timeout)
+        if res.get("errorText"):
+            raise CDPError(f"falha ao abrir {url}: {res['errorText']}")
+        if res.get("loaderId"):  # sem loaderId = navegação dentro da mesma página (#âncora)
+            self._esperar_carregar(res["loaderId"], fim, url)
 
     def wait_load(self, timeout=30, inicio=0.15):
-        """Espera a página atual terminar de carregar (use depois de um clique ou Enter que abre outra página).
-        `inicio`: quanto esperar a navegação começar, já que ela pode sair um instante depois do clique."""
+        """Espera a página atual terminar de carregar (depois de um clique ou Enter que abre outra página).
+        Espera até `inicio` segundos uma navegação nova começar; se começar, espera o 'load' dela.
+        Para não depender do tempo, prefira `with nav.expect_navigation(): el.click()`."""
         fim = time.monotonic() + timeout
-        t0 = time.monotonic()
-        while not self._carregando and time.monotonic() - t0 < inicio:
-            time.sleep(0.01)
-        while time.monotonic() < fim:
-            if not self._carregando:
-                try:
-                    if self.execute_script("return document.readyState") == "complete":
-                        return
-                except Exception:
-                    pass
-            time.sleep(0.03)
-        raise TimeoutError("a página não terminou de carregar")
+        with self._nav_cv:
+            antes = self._loader
+            limite = time.monotonic() + inicio
+            while self._loader == antes and time.monotonic() < limite:
+                self._nav_cv.wait(max(0.0, limite - time.monotonic()))
+            loader = self._loader
+        if loader is None:
+            return
+        self._esperar_carregar(loader, fim, "a página")
 
-    def _ev_carregando(self, p):
-        if p.get("frameId") == self.target_id:  # o frame principal tem o mesmo id do alvo
-            self._carregando = True
+    @contextlib.contextmanager
+    def expect_navigation(self, timeout=30):
+        """Espera a navegação que o bloco provocar, sem depender de tempo:
 
-    def _ev_carregou(self, p):
-        if p.get("frameId") == self.target_id:
-            self._carregando = False
+            with nav.expect_navigation():
+                nav.find_element(By.ID, "entrar").click()
+        """
+        with self._nav_cv:
+            antes = self._loader
+        yield
+        fim = time.monotonic() + timeout
+        with self._nav_cv:
+            while self._loader == antes:
+                resto = fim - time.monotonic()
+                if resto <= 0:
+                    raise TimeoutError("nenhuma navegação começou no prazo")
+                self._nav_cv.wait(min(resto, 0.1))
+            loader = self._loader
+        self._esperar_carregar(loader, fim, "a navegação")
 
     def back(self):
         self.execute_script("history.back()"); time.sleep(0.1); self.wait_load()
@@ -593,9 +638,9 @@ class Navegador(NavegadorExtras):
             print(nav.find_element(By.CSS_SELECTOR, "h1").text)
     """
 
-    def __init__(self, binario=None, preset="leve", js_heap_mb=256, bloquear_imagens=False, js_compacto=True,
+    def __init__(self, binario=None, preset="seguro", js_heap_mb=256, bloquear_imagens=False, js_compacto=True,
                  extra_flags=(), pasta_download=None, tamanho_janela=(1366, 768), timeout=30,
-                 perfil=None, proxy=None, espera_implicita=0, headless=True):
+                 perfil=None, proxy=None, espera_implicita=0, headless=True, limite_renderizadores=None):
         """perfil: pasta para guardar logins entre execuções (None = perfil temporário).
         proxy: 'http://host:porta', 'socks5://host:porta' ou 'http://usuario:senha@host:porta'."""
         self._espera = espera_implicita
@@ -605,10 +650,9 @@ class Navegador(NavegadorExtras):
         if not headless and shell:
             raise ValueError("o chrome-headless-shell não abre janela; use o Chrome completo com headless=False")
         self.flags = _flags.montar(preset, js_heap_mb, extra_flags, headless_new=headless and not shell,
-                                   bloquear_imagens=bloquear_imagens, js_compacto=js_compacto)
+                                   bloquear_imagens=bloquear_imagens, js_compacto=js_compacto,
+                                   limite_renderizadores=limite_renderizadores)
         self.flags.append(f"--window-size={tamanho_janela[0]},{tamanho_janela[1]}")
-        if preset == "seguro" and sys.platform.startswith("linux") and hasattr(os, "geteuid") and os.geteuid() == 0:
-            self.flags.append("--no-sandbox")  # o Chrome não roda como root com a caixa de areia
         proxy_auth = None
         if proxy:
             import urllib.parse
@@ -624,7 +668,8 @@ class Navegador(NavegadorExtras):
         except OSError:
             pass
         cmd = [self.binario, *self.flags, "--remote-debugging-port=0", f"--user-data-dir={self._udd}", "about:blank"]
-        kw = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+        self._log_chrome = tempfile.NamedTemporaryFile(prefix="vigia-chrome-", suffix=".log", delete=False)
+        kw = {"stdout": subprocess.DEVNULL, "stderr": self._log_chrome}
         if os.name == "posix":
             kw["start_new_session"] = True
         else:  # Windows: grupo próprio (para encerrar a árvore) e sem janela de console
@@ -675,7 +720,19 @@ class Navegador(NavegadorExtras):
         fim = time.monotonic() + timeout
         while time.monotonic() < fim:
             if self.process.poll() is not None:
-                raise RuntimeError(f"o Chrome fechou ao abrir (código {self.process.returncode}). Flags: {self.flags}")
+                try:
+                    with open(self._log_chrome.name, encoding="utf-8", errors="replace") as f:
+                        saida = f.read()[-2000:]
+                except OSError:
+                    saida = ""
+                if "sandbox" in saida.lower() and "--no-sandbox" not in self.flags:
+                    raise RuntimeError(
+                        "o Chrome não conseguiu ligar o sandbox neste sistema. No Ubuntu 23.10 ou mais novo, "
+                        "isso costuma ser a regra do AppArmor; libere com "
+                        "`sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`, ou, se aceitar o risco, use "
+                        "Navegador(..., extra_flags=['--no-sandbox']).\nMensagem do Chrome: " + saida.strip()[-600:])
+                raise RuntimeError(f"o Chrome fechou ao abrir (código {self.process.returncode}).\n"
+                                   f"Mensagem do Chrome: {saida.strip()[-600:]}\nFlags: {self.flags}")
             try:
                 with open(arq, encoding="utf-8") as f:
                     linhas = f.read().split()
@@ -708,10 +765,24 @@ class Navegador(NavegadorExtras):
         self._conn.send("Target.activateTarget", {"targetId": tab.target_id})
 
     def close_tab(self, tab=None):
+        """Fecha a aba, remove os ouvintes dela e, se era anônima, apaga o contexto (cookies etc.).
+        Se era a última aba, abre uma em branco para o navegador continuar usável."""
         tab = tab or self.current_tab
-        self._conn.send("Target.closeTarget", {"targetId": tab.target_id})
-        self.tabs.remove(tab)
-        if self.current_tab is tab and self.tabs:
+        try:
+            self._conn.send("Target.closeTarget", {"targetId": tab.target_id})
+        except CDPError:
+            pass  # já estava fechada
+        self._conn.off_session(tab.session_id)
+        if tab.browser_context_id:
+            try:
+                self._conn.send("Target.disposeBrowserContext", {"browserContextId": tab.browser_context_id})
+            except CDPError:
+                pass
+        if tab in self.tabs:
+            self.tabs.remove(tab)
+        if not self.tabs:
+            self.new_tab()
+        elif self.current_tab is tab:
             self.current_tab = self.tabs[-1]
 
     # -- downloads -----------------------------------------------------------------
@@ -746,6 +817,10 @@ class Navegador(NavegadorExtras):
             else:
                 subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.process.pid)], capture_output=True)
             self.process.wait(3)
+        try:
+            self._log_chrome.close(); os.remove(self._log_chrome.name)
+        except (AttributeError, OSError):
+            pass
         if self._perfil_temp:
             for _ in range(20):  # no Windows os arquivos podem ficar presos alguns instantes
                 shutil.rmtree(self._udd, ignore_errors=True)

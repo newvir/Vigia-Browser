@@ -32,6 +32,8 @@ def plataforma():
 
 
 def _nome_binario(p, completo=False):
+    if completo == "driver":
+        return "chromedriver.exe" if p.startswith("win") else "chromedriver"
     if completo:
         if p.startswith("win"):
             return "chrome.exe"
@@ -42,7 +44,7 @@ def _nome_binario(p, completo=False):
 
 
 def _prod(completo):
-    return "chrome" if completo else "chrome-headless-shell"
+    return {True: "chrome", False: "chrome-headless-shell", "driver": "chromedriver"}[completo]
 
 
 def binario_instalado(destino=PASTA_PADRAO, plat=None, completo=False):
@@ -104,8 +106,10 @@ def main():
     ap.add_argument("--sem-gl", action="store_true", help="remove as bibliotecas de GL/Vulkan (WebGL deixa de existir)")
     ap.add_argument("--plataforma", help="linux64, win64, win32, mac-x64 ou mac-arm64 (padrão: a desta máquina)")
     ap.add_argument("--completo", action="store_true", help="baixa o Chrome completo (com janela), usado pelo gravador")
+    ap.add_argument("--driver", action="store_true", help="baixa o chromedriver da mesma versão (só para comparar com o Selenium)")
     a = ap.parse_args()
-    instalar(a.destino, a.versao, [i for i in a.idiomas.split(",") if i], a.sem_gl, a.plataforma, a.completo)
+    instalar(a.destino, a.versao, [i for i in a.idiomas.split(",") if i], a.sem_gl, a.plataforma,
+             "driver" if a.driver else a.completo)
 
 
 if __name__ == "__main__":

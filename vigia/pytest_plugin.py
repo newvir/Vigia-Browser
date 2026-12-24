@@ -19,7 +19,7 @@ import pytest
 def pytest_addoption(parser):
     g = parser.getgroup("vigia")
     g.addoption("--vigia-chrome", default=None, help="binário do Chrome/headless-shell")
-    g.addoption("--vigia-preset", default="leve", choices=("leve", "seguro"))
+    g.addoption("--vigia-preset", default="seguro", choices=("seguro", "leve"))
     g.addoption("--vigia-capturas", default="vigia-falhas", help="pasta para screenshots de testes que falharam")
     g.addoption("--vigia-visivel", action="store_true", help="abre a janela do navegador (Chrome completo)")
 

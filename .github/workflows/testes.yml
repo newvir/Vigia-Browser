@@ -9,13 +9,16 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ["3.9", "3.12"]
+        python: ["3.10", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - name: liberar o sandbox do Chrome (Ubuntu 23.10+ restringe por AppArmor)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - run: pip install .[pytest]
       - run: python -m vigia.instalar
       - run: python -m vigia.instalar --completo
@@ -29,6 +32,7 @@ jobs:
               f.write(f"CHROME_BIN={binario_instalado(completo=True)}\n")
       - run: python tests/test_funcoes.py --chrome "${{ env.SHELL_BIN }}"
       - run: python tests/test_recursos.py --chrome "${{ env.SHELL_BIN }}"
+      - run: python tests/test_regressao_041.py --chrome "${{ env.SHELL_BIN }}"
       - run: python tests/test_v03.py --chrome "${{ env.SHELL_BIN }}" --chrome-completo "${{ env.CHROME_BIN }}"
       - run: pytest tests/test_com_pytest.py --vigia-chrome "${{ env.SHELL_BIN }}"
       - uses: actions/upload-artifact@v4

@@ -7,4 +7,4 @@ from .recursos import Requisicao, ShadowRoot
 
 __all__ = ["Navegador", "By", "Keys", "Element", "Tab", "NoSuchElementException", "ElementNotInteractableException",
            "ElementClickInterceptedException", "JavascriptException", "StaleElementReferenceException", "CDPError", "Requisicao", "ShadowRoot"]
-__version__ = "0.4.0"
+__version__ = "0.4.1"

@@ -1,9 +1,13 @@
 """Recursos extras (no estilo de Puppeteer/Playwright/Selenium) adicionados às classes principais."""
 import base64
+import logging
 import fnmatch
 import json
 import os
+import threading
 import time
+
+log = logging.getLogger("vigia")
 
 # -- teclado ----------------------------------------------------------------------
 _MOD = {"Alt": 1, "Control": 2, "Ctrl": 2, "Meta": 4, "Command": 4, "Shift": 8}
@@ -386,7 +390,7 @@ class TabExtras:
                 try:
                     fn(req)
                 except Exception as e:
-                    print(f"[vigia] erro no route para {req.url}: {e}")
+                    log.warning("erro no route para %s: %s", req.url, e)
                 if req.respondida:
                     return
         try:
@@ -611,7 +615,7 @@ class TabExtras:
             if e is None or "response" not in e:
                 continue
             entradas.append({k: v for k, v in e.items() if not k.startswith("_")})
-        doc = {"log": {"version": "1.2", "creator": {"name": "vigia", "version": "0.4"},
+        doc = {"log": {"version": "1.2", "creator": {"name": "vigia", "version": "0.4.1"},
                        "pages": [], "entries": entradas}}
         with open(caminho, "w", encoding="utf-8") as f:
             json.dump(doc, f, ensure_ascii=False, indent=1)
@@ -692,30 +696,61 @@ class TabExtras:
 
 class NavegadorExtras:
     def _init_downloads(self):
-        self._downloads = {}
-        self._conn.on("Browser.downloadWillBegin", lambda p: self._downloads.__setitem__(
-            p["guid"], {"arquivo": p["suggestedFilename"], "url": p["url"], "estado": "começou"}))
-        self._conn.on("Browser.downloadProgress", lambda p: self._downloads.get(p["guid"], {}).__setitem__(
-            "estado", p["state"]))
+        self._downloads = {}          # guid -> dados, na ordem em que começaram
+        self._dl_entregues = set()    # guids já devolvidos por wait_download
+        self._dl_cv = threading.Condition()
+
+        def comecou(p):
+            with self._dl_cv:
+                self._downloads[p["guid"]] = {"arquivo": p["suggestedFilename"], "url": p["url"], "estado": "começou",
+                                              "frame": p.get("frameId"), "t": time.monotonic()}
+                self._dl_cv.notify_all()
+
+        def progresso(p):
+            with self._dl_cv:
+                d = self._downloads.get(p["guid"])
+                if d is not None:
+                    d["estado"] = p["state"]
+                    self._dl_cv.notify_all()
+        self._conn.on("Browser.downloadWillBegin", comecou)
+        self._conn.on("Browser.downloadProgress", progresso)
+
+    def _download_desde(self, frame_id, t):
+        """Algum download começou nesta aba depois de `t`? (uma navegação que vira download não dá 'load')"""
+        return any(d.get("frame") == frame_id and d["t"] >= t for d in list(self._downloads.values()))
 
     def wait_download(self, timeout=30):
-        """Espera o próximo download terminar e devolve o caminho do arquivo."""
+        """Devolve o caminho do próximo download terminado que ainda não foi entregue, mesmo que ele
+        tenha terminado antes desta chamada. Cada download é entregue uma vez só."""
         if not getattr(self, "_pasta_download", None):
             raise RuntimeError("defina a pasta antes: Navegador(pasta_download=...) ou set_download_dir()")
-        vistos = {g for g, d in self._downloads.items() if d["estado"] == "completed"}
         fim = time.monotonic() + timeout
-        while time.monotonic() < fim:
-            for g, d in list(self._downloads.items()):
-                if g not in vistos and d["estado"] == "completed":
-                    return os.path.join(self._pasta_download, d["arquivo"])
-                if g not in vistos and d["estado"] == "canceled":
-                    raise RuntimeError(f"download cancelado: {d['url']}")
-            time.sleep(0.05)
-        raise TimeoutError("nenhum download terminou")
+        with self._dl_cv:
+            while True:
+                for g, d in self._downloads.items():
+                    if g in self._dl_entregues:
+                        continue
+                    if d["estado"] == "completed":
+                        self._dl_entregues.add(g)
+                        return os.path.join(self._pasta_download, d["arquivo"])
+                    if d["estado"] == "canceled":
+                        self._dl_entregues.add(g)
+                        raise RuntimeError(f"download cancelado: {d['url']}")
+                resto = fim - time.monotonic()
+                if resto <= 0:
+                    raise TimeoutError("nenhum download terminou no prazo")
+                self._dl_cv.wait(min(resto, 0.2))
+
+    def _contexto_atual(self):
+        return getattr(self.current_tab, "browser_context_id", None)
 
     def save_storage_state(self, caminho):
-        """Salva cookies e localStorage da aba atual (para reabrir logado depois, como o storageState do Playwright)."""
-        estado = {"cookies": self._conn.send("Storage.getCookies")["cookies"], "origins": []}
+        """Salva os cookies do contexto da aba atual (o normal ou o anônimo dela) e o localStorage da origem
+        aberta nela, para reabrir logado depois (como o storageState do Playwright).
+        Não guarda sessionStorage nem IndexedDB. O arquivo tem cookies de login: guarde-o com cuidado."""
+        ctx = self._contexto_atual()
+        estado = {"cookies": self._conn.send("Storage.getCookies", {"browserContextId": ctx} if ctx else {})["cookies"],
+                  "origins": []}
         try:
             origem = self.current_tab.execute_script("return location.origin")
             ls = self.current_tab.execute_script("return Object.assign({}, localStorage)")
@@ -723,10 +758,13 @@ class NavegadorExtras:
                 estado["origins"].append({"origin": origem, "localStorage": ls})
         except Exception:
             pass
-        with open(caminho, "w", encoding="utf-8") as f:
+        # cria o arquivo só para o dono (no Linux/Mac; no Windows vale a permissão da pasta)
+        fd = os.open(caminho, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(estado, f, ensure_ascii=False, indent=1)
 
     def load_storage_state(self, caminho):
+        """Carrega cookies e localStorage salvos por save_storage_state no contexto da aba atual."""
         with open(caminho, encoding="utf-8") as f:
             estado = json.load(f)
         cookies = [{k: v for k, v in c.items() if k in ("name", "value", "domain", "path", "secure", "httpOnly",
@@ -735,7 +773,8 @@ class NavegadorExtras:
             if c.get("expires", -1) in (-1, None):
                 c.pop("expires", None)
         if cookies:
-            self._conn.send("Storage.setCookies", {"cookies": cookies})
+            ctx = self._contexto_atual()
+            self._conn.send("Storage.setCookies", dict({"cookies": cookies}, **({"browserContextId": ctx} if ctx else {})))
         for o in estado.get("origins", []):
             js = ("if(location.origin===%s){const d=%s;for(const k in d){if(localStorage.getItem(k)===null)"
                   "localStorage.setItem(k,d[k])}}" % (json.dumps(o["origin"]), json.dumps(o["localStorage"])))
@@ -769,6 +808,9 @@ class NavegadorExtras:
         tid = self._conn.send("Target.createTarget", {"url": "about:blank", "browserContextId": ctx})["targetId"]
         tab = Tab(self, tid)
         tab.browser_context_id = ctx
+        if getattr(self, "_pasta_download", None):  # o contexto novo também baixa para a pasta escolhida
+            self._conn.send("Browser.setDownloadBehavior", {"behavior": "allow", "downloadPath": self._pasta_download,
+                                                            "browserContextId": ctx, "eventsEnabled": True})
         self.tabs.append(tab)
         self.current_tab = tab
         if url != "about:blank":

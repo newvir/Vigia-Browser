@@ -1,4 +1,4 @@
-# Vigia: referência completa (0.4)
+# Vigia: referência completa (0.4.1)
 
 Controla o Chrome direto pelo DevTools Protocol (CDP), sem chromedriver, com uma API parecida com a do Selenium
 e recursos que vieram do Puppeteer e do Playwright.
@@ -80,14 +80,14 @@ def test_login(aba):                   # aba nova, com cookies próprios, para c
     assert "Entrar" in aba.page_source
 ```
 
-`pytest --vigia-chrome CAMINHO --vigia-preset leve`. Quando um teste falha, o screenshot e o HTML da página vão
+`pytest --vigia-chrome CAMINHO` (preset "seguro"; `--vigia-preset leve` para gastar menos RAM). Quando um teste falha, o screenshot e o HTML da página vão
 para `vigia-falhas/` (mude com `--vigia-capturas`). A fixture `navegador` dá o navegador inteiro (um por sessão).
 
 ### Do Selenium
 
 | Selenium | vigia |
 |---|---|
-| `webdriver.Chrome(options=...)` | `Navegador(preset="leve")` |
+| `webdriver.Chrome(options=...)` | `Navegador()` (preset "seguro") ou `Navegador(preset="leve")` |
 | `get`, `title`, `current_url`, `page_source`, `back`, `forward`, `refresh` | iguais |
 | `find_element(By..., ...)`, `find_elements` | iguais, mais `timeout=` para esperar |
 | `implicitly_wait(s)` | igual (vale para achar e clicar) |
@@ -116,7 +116,7 @@ para `vigia-falhas/` (mude com `--vigia-capturas`). A fixture `navegador` dá o 
 | Ouvir rede | `nav.on_request(fn)`, `nav.on_response(fn)`, `nav.response_body(request_id)` |
 | Headers extras, login HTTP, proxy com senha | `nav.set_extra_headers({...})`, `nav.authenticate(u, s)`, `Navegador(proxy="http://u:s@host:porta")` |
 | Offline e internet lenta | `nav.set_offline(True)`, `nav.throttle(download_kbps, upload_kbps, latencia_ms)` |
-| Esperas | `wait_for_function(js)`, `wait_for_url(padrao)`, `wait_for_network_idle()`, `wait_load()` (espera a navegação começar e terminar) |
+| Esperas | `wait_for_function(js)`, `wait_for_url(padrao)`, `wait_for_network_idle()`, `wait_load()`, e `with nav.expect_navigation(): el.click()` para esperar a navegação que um clique provocar. `get()`, `wait_load()` e `expect_navigation()` lançam `TimeoutError` quando passam do prazo. |
 | Console e erros da página | `nav.capture_console()`, depois `nav.console_logs` e `nav.page_errors` |
 | Emulação | `set_viewport`, `emulate_device("iPhone 13")`, `set_geolocation`, `set_timezone`, `set_locale`, `emulate_media(color_scheme="dark")`, `set_user_agent` |
 | Scripts antes da página e funções Python na página | `nav.add_init_script(js)`, `nav.expose_function("nome", fn)` |
@@ -126,7 +126,7 @@ para `vigia-falhas/` (mude com `--vigia-capturas`). A fixture `navegador` dá o 
 | Conectar num Chrome já aberto | `Navegador.conectar("http://127.0.0.1:9222")` |
 | Diagnóstico | `nav.metrics()`, `nav.accessibility_tree()`, `nav.start_screencast(pasta)`/`stop_screencast()`, `nav.start_tracing()`/`stop_tracing(arq)` |
 
-Opções do `Navegador`: `preset` ("leve" ou "seguro"), `js_heap_mb` (256), `js_compacto` (True liga `--optimize-for-size`),
+Opções do `Navegador`: `preset` ("seguro", o padrão, ou "leve"), `limite_renderizadores` (processos de renderização; padrão do Chrome no "seguro", 1 no "leve"), `js_heap_mb` (256), `js_compacto` (True liga `--optimize-for-size`),
 `bloquear_imagens`, `extra_flags`, `pasta_download`, `tamanho_janela`, `timeout`, `perfil`, `proxy`, `espera_implicita`,
 `headless` (False abre a janela; precisa do Chrome completo).
 
@@ -158,9 +158,9 @@ Opções do `Navegador`: `preset` ("leve" ou "seguro"), `js_heap_mb` (256), `js_
 | API assíncrona | ✗ | ✓ | ✓ | ◐ (asyncio sobre threads) |
 | Integração com executor de testes | ◐ (via pytest, à mão) | ✗ | ✓ (próprio e plugin pytest) | ✓ (plugin pytest) |
 | Rodar em várias máquinas (grid) | ✓ | ✗ | ◐ | ✗ |
-| RAM parada (medida aqui, Chrome + driver + Python) | 408 MB | não medido | não medido | 146 MB |
+| RAM parada (mediana de 10 rodadas, Chrome + driver + runtime) | 310 MB | 312 MB | 294 MB | 159 MB (137 MB no preset "leve") |
 
-Puppeteer e Playwright não foram medidos aqui (o Node não estava no escopo); a coluna deles vem do que eu sei da documentação de cada um até meados de 2026.
+A RAM das quatro foi medida na mesma máquina com `python benchmarks/run.py --runs 10` (veja [benchmarks/](../benchmarks/README.md)). As outras linhas de Puppeteer e Playwright vêm da documentação de cada um.
 
 ## Linux e Windows
 
@@ -169,10 +169,8 @@ Puppeteer e Playwright não foram medidos aqui (o Node não estava no escopo); a
 - No Windows o Chrome abre sem janela de console e, se não fechar sozinho, a árvore de processos é encerrada com `taskkill`.
 - O instalador baixa o pacote certo de cada sistema (`win64`, `win32`, `linux64`, `mac-x64`, `mac-arm64`) e dá para
   preparar a pasta de outro sistema com `--plataforma win64`.
-- **O que foi testado de verdade:** tudo rodou no Linux. Para o Windows, conferi daqui o instalador do `win64`
-  (baixa, extrai, corta idiomas e acha o `chrome-headless-shell.exe`), a montagem das flags e a sintaxe para Python 3.8+.
-  Não consegui rodar o Chrome no Windows. O arquivo `.github/workflows/testes.yml` roda todos os testes em Linux e
-  Windows de verdade no GitHub Actions quando você sobe a pasta num repositório.
+- **O que foi testado de verdade:** Linux e Windows. Todos os testes rodam nos dois sistemas no GitHub Actions
+  (`.github/workflows/testes.yml`), e o Vigia também foi usado num Windows de verdade. O macOS ainda não foi testado.
 
 ## Firefox e WebKit
 
@@ -183,7 +181,9 @@ o Playwright é a melhor escolha.
 
 ## O que muda em relação ao Selenium
 
-- No Linux, o preset "leve" roda **sem o sandbox** do Chrome; no Windows ele o mantém. Nos dois, rede e GPU ficam dentro do processo principal. No Linux, use o "leve" só em sites em que você confia; o preset "seguro" mantém o sandbox (fora do root) e usa mais processos.
+- Desde a 0.4.1 o padrão é o preset "seguro": sandbox e isolamento de sites ligados, um processo por aba (o Chrome decide).
+- O preset "leve" é opcional: no Linux roda **sem o sandbox**; nos dois sistemas desliga o isolamento de sites, junta rede e GPU no processo principal e põe todas as abas num processo só (uma aba travada derruba as outras). Use só em sites em que você confia.
+- Como root no Linux, o Chrome só abre sem o sandbox mesmo no "seguro"; o Vigia avisa com um `RuntimeWarning`.
 - `execute_script` dentro de um iframe roda num "mundo isolado": vê o DOM do iframe, mas não as variáveis JS da página.
 - Todas as abas dividem um processo de renderização (`--renderer-process-limit=1`); se uma travar, as outras vão junto.
 - No drag and drop HTML5, o Chrome não inicia o arrasto nativo a partir de eventos sintéticos de mouse, então o `drag_to` dispara a sequência de eventos de arrasto (dragstart, dragenter, dragover, drop, dragend) com um DataTransfer compartilhado. Arrastos feitos com mousedown/mousemove/mouseup usam o mouse de verdade.

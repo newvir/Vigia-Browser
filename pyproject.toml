@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vigia-browser"
-version = "0.4.0"
+version = "0.4.1"
 description = "Automação de navegador leve e rápida em Python: Chrome direto pelo CDP, sem chromedriver, com API parecida com a do Selenium"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Newvir" }]
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 dependencies = ["websocket-client>=1.6"]
 keywords = ["selenium", "chrome", "cdp", "automation", "scraping", "headless", "testing", "puppeteer", "playwright"]
 classifiers = [

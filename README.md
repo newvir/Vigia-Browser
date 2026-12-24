@@ -7,15 +7,19 @@ com os comandos que você já conhece do Selenium e os recursos do Puppeteer e d
 
 ## Por que usar
 
-| | Selenium + Chrome | **Vigia** |
-|---|---|---|
-| RAM com o navegador parado | 408 MB | **146 MB** |
-| RAM no pico de uma página pesada | 582 MB | **274 MB** |
-| Clicar num elemento | 53 ms | **3,9 ms** |
-| Achar um elemento e ler o texto | 14 ms | **1,7 ms** |
-| Abrir o navegador | 0,45 s | **0,20 s** |
+| | RAM parado | Pico numa página pesada | Abrir | Clicar | Achar e ler texto |
+|---|---|---|---|---|---|
+| **Vigia** (padrão, preset "seguro") | **159 MB** | **327 MB** | **0,08 s** | **5,3 ms** | 2,6 ms |
+| Vigia, preset "leve" | 137 MB | 269 MB | 0,10 s | 6,6 ms | 3,2 ms |
+| chromedp | 304 MB | 465 MB | 0,30 s | 7,5 ms | **2,3 ms** |
+| Playwright | 294 MB | 466 MB | 0,43 s | 36,9 ms | 2,5 ms |
+| Puppeteer | 312 MB | 477 MB | 0,25 s | 33,0 ms | 6,9 ms |
+| Selenium | 310 MB | 478 MB | 0,45 s | 76,3 ms | 21,8 ms |
+| SeleniumBase | 342 MB | 523 MB | 0,43 s | 112,7 ms | 46,2 ms |
+| DrissionPage | 389 MB | 547 MB | 0,56 s | 264,9 ms | 9,7 ms |
+| Helium | 364 MB | 534 MB | 0,62 s | 349,2 ms | 82,0 ms |
 
-Medido no Linux (4 núcleos, 16 GB), Chrome 159, mediana de 3 rodadas.
+Mediana de 10 rodadas na mesma máquina (Linux, 4 núcleos, 16 GB, Chrome 159), cada biblioteca com o navegador que usa por padrão. A variação, os outros números e o script para medir na sua máquina estão em [benchmarks/](https://github.com/newvir/Vigia-Browser/tree/main/benchmarks). O Cypress não foi medido.
 
 ## Instalar
 
@@ -89,12 +93,15 @@ def test_busca(aba):
 ## Sistemas e navegadores
 
 - **Linux:** testado (77 de 78 testes; só o WebGL falha, porque o Chrome enxuto não tem).
-- **Windows:** preparado. O instalador e as flags foram conferidos; os testes completos rodam pelo GitHub Actions do repositório.
+- **Windows:** testado. Os testes completos passam no GitHub Actions e numa máquina Windows de verdade.
 - **Navegadores:** Chrome e Chromium. O Edge deve funcionar, mas não foi testado. Firefox e Safari não são suportados.
 
 ## Bom saber
 
-- No Linux, o modo padrão (`preset="leve"`) roda o Chrome sem o sandbox para gastar menos memória. Para sites em que você não confia, use `Navegador(preset="seguro")`.
+- O modo padrão é o `preset="seguro"`: mantém o sandbox e o isolamento de sites do Chrome, com um processo por aba.
+- O `preset="leve"` gasta menos memória, mas desliga o isolamento de sites, coloca todas as abas num processo só e, no Linux, tira o sandbox. Use só em sites em que você confia.
+- `limite_renderizadores=N` escolhe quantos processos de renderização o Chrome pode abrir.
+- Requer Python 3.10 ou mais novo.
 - O Vigia é para o Chrome. Se você precisa de Firefox ou Safari, o Playwright é a melhor escolha.
 
 Tudo em detalhe, com cada método e opção: [docs/referencia.md](https://github.com/newvir/Vigia-Browser/blob/main/docs/referencia.md).

@@ -1,5 +1,14 @@
-"""Conjuntos de flags medidos nas etapas 1 a 3 (veja o README da pasta selenium-otimizado)."""
+"""Conjuntos de flags do Chrome usados pelo Vigia.
+
+Presets:
+- "seguro" (padrão desde a 0.4.1): mantém o sandbox e o isolamento de sites do Chrome,
+  com um processo de renderização por aba. Só corta serviços de fundo que não mudam a segurança.
+- "leve": gasta menos RAM e abre mais rápido, mas desliga o isolamento de sites, junta rede e GPU no
+  processo principal, e no Linux tira o sandbox (--no-zygote exige --no-sandbox). Use só em sites confiáveis.
+"""
+import os
 import sys
+import warnings
 
 _DISABLE_FEATURES = [
     "Translate", "OptimizationHints", "MediaRouter", "InterestFeedContentSuggestions",
@@ -7,39 +16,59 @@ _DISABLE_FEATURES = [
     "CertificateTransparencyComponentUpdater",
 ]
 
+# Só serviços de fundo e telemetria: nada aqui enfraquece a segurança das páginas.
 ECO = [
     "--disable-gpu", "--disable-extensions", "--disable-dev-shm-usage",
     "--disable-background-networking", "--disable-component-update",
     "--disable-default-apps", "--disable-sync", "--no-first-run",
     "--mute-audio", "--disable-breakpad", "--disable-crash-reporter",
     "--metrics-recording-only", "--password-store=basic", "--use-mock-keychain",
-    "--renderer-process-limit=1",
 ]
 
 
-def montar(preset="leve", js_heap_mb=256, extra=(), headless_new=False, bloquear_imagens=False, js_compacto=True,
-           sistema=None):
-    """Devolve a lista de flags. --enable-features, --disable-features e --js-flags
-    só valem uma vez cada (a última apaga as anteriores), por isso são juntadas aqui."""
+def _root_linux(sistema):
+    return sistema.startswith("linux") and hasattr(os, "geteuid") and os.geteuid() == 0
+
+
+def montar(preset="seguro", js_heap_mb=256, extra=(), headless_new=False, bloquear_imagens=False, js_compacto=True,
+           sistema=None, limite_renderizadores=None):
+    """Devolve a lista de flags.
+
+    limite_renderizadores: quantos processos de renderização o Chrome pode abrir no total.
+    None = padrão do preset ("seguro": o Chrome decide, normalmente um por aba; "leve": 1).
+    Com 1, todas as abas dividem um processo: gasta menos RAM, mas uma aba travada derruba as outras.
+
+    --enable-features, --disable-features e --js-flags só valem uma vez cada (a última apaga as anteriores),
+    por isso são juntadas aqui."""
+    sistema = sistema or sys.platform
     flags = list(ECO)
     disable = list(_DISABLE_FEATURES)
     enable = []
     js = [f"--max-old-space-size={js_heap_mb}"]
     if preset == "leve":
-        # combo H + V8 optimize-for-size (etapas 2 e 3): 2 processos, ~144 MB parado
-        sistema = sistema or sys.platform
         if sistema.startswith("linux"):
             # zygote só existe no Linux; sem ele o Chrome exige --no-sandbox
             flags += ["--no-zygote", "--no-sandbox"]
-        flags += ["--in-process-gpu",
-                  "--disable-site-isolation-trials", "--disk-cache-size=1",
+        flags += ["--in-process-gpu", "--disable-site-isolation-trials", "--disk-cache-size=1",
                   "--disable-back-forward-cache", "--aggressive-cache-discard"]
         disable += ["IsolateOrigins", "site-per-process"]
         enable += ["NetworkServiceInProcess2"]
         if js_compacto:  # ~40 MB a menos no pico; JS puro fica um pouco mais lento
             js += ["--optimize-for-size"]
-    elif preset != "seguro":
-        raise ValueError("preset deve ser 'leve' ou 'seguro'")
+        if limite_renderizadores is None:
+            limite_renderizadores = 1
+    elif preset == "seguro":
+        if _root_linux(sistema):
+            # O Chrome se recusa a abrir como root com o sandbox. Não há como manter: avisamos.
+            warnings.warn("rodando como root no Linux: o Chrome só abre sem o sandbox (--no-sandbox). "
+                          "Rode como um usuário comum para manter a proteção.", RuntimeWarning, stacklevel=3)
+            flags.append("--no-sandbox")
+    else:
+        raise ValueError("preset deve ser 'seguro' ou 'leve'")
+    if limite_renderizadores is not None:
+        if int(limite_renderizadores) < 1:
+            raise ValueError("limite_renderizadores precisa ser 1 ou mais")
+        flags.append(f"--renderer-process-limit={int(limite_renderizadores)}")
     if headless_new:
         flags.append("--headless=new")
     if bloquear_imagens:
