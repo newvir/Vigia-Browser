@@ -1,0 +1,26 @@
+﻿,项目,Vigia 的结果,Vigia,Selenium,Playwright,Puppeteer,SeleniumBase,Cypress,chromedp,DrissionPage,Helium
+实测,空闲内存,▲ 优于 Selenium；其他工具未测量,146 MB,408 MB,未测量,未测量,未测量,未测量,未测量,未测量,未测量
+实测,重型页面峰值,▲ 优于 Selenium；其他工具未测量,274 MB,582 MB,未测量,未测量,未测量,未测量,未测量,未测量,未测量
+实测,打开 5 个标签页,▲ 优于 Selenium；其他工具未测量,291 MB,666 MB,未测量,未测量,未测量,未测量,未测量,未测量,未测量
+实测,空闲时进程数,▲ 优于 Selenium；其他工具未测量,2,11,未测量,未测量,未测量,未测量,未测量,未测量,未测量
+实测,启动浏览器,▲ 优于 Selenium；其他工具未测量,0.20 s,0.45 s,未测量,未测量,未测量,未测量,未测量,未测量,未测量
+实测,点击,▲ 优于 Selenium；其他工具未测量,3.9 ms,53 ms,未测量,未测量,未测量,未测量,未测量,未测量,未测量
+实测,输入,▲ 优于 Selenium；其他工具未测量,2.9 ms,31 ms,未测量,未测量,未测量,未测量,未测量,未测量,未测量
+实测,查找元素并读取文本,▲ 优于 Selenium；其他工具未测量,1.7 ms,14.3 ms,未测量,未测量,未测量,未测量,未测量,未测量,未测量
+实测,执行 JS,▲ 优于 Selenium；其他工具未测量,0.63 ms,5.0 ms,未测量,未测量,未测量,未测量,未测量,未测量,未测量
+实测,纯 JS 基准测试,▼ 不如 Selenium；其他工具未测量,0.30 s,0.22 s,未测量,未测量,未测量,未测量,未测量,未测量,未测量
+安装,磁盘空间,? 其他工具没有测量,包：100 KB · chrome-headless-shell：281 MB（只保留 en-US 和 pt-BR 时 234 MB）· 下载：132 MB,未测量,未测量,未测量,未测量,未测量,未测量,未测量,未测量
+安装,直接依赖,= 与 Playwright、chromedp 并列最少,1,6,1（Python）,6（npm）,58,38（npm）,1（Go）,9,1（selenium）
+安装,单独的 driver,= 与 Puppeteer、chromedp、DrissionPage 相同,无,需要：chromedriver、geckodriver…（Selenium Manager 自动下载）,不需要；下载自己的浏览器,无,chromedriver；CDP 模式不需要,不需要；在浏览器内运行,无,无,需要，通过 Selenium
+覆盖范围,语言,▼ 只有 Python 是原生,Python 原生；Node.js、Rust、Go、Java、C# 通过 CDP,"Java, Python, C#, Ruby, JavaScript","JavaScript, TypeScript, Python, Java, .NET","JavaScript, TypeScript",Python,"JavaScript, TypeScript",Go,Python,Python
+覆盖范围,浏览器,▼ 仅 Chromium：不支持 Firefox、Safari、WebKit,"Chrome, Chromium, Edge","Chrome, Edge, Firefox, Safari","Chromium, Firefox, WebKit","Chrome, Firefox","Chrome, Edge, Firefox, Safari",Chrome、Edge、Electron、Firefox；WebKit 实验性,"Chrome, Chromium","Chrome, Edge","Chrome, Firefox"
+覆盖范围,系统,▼ macOS 尚未测试,Linux、Windows（macOS 未测试）,"Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows"
+功能,Async,= 与 Playwright、Puppeteer 相同,有（vigia.aio）,无（Python 中为同步 API）,有,有,有，在 CDP 模式下,自己的命令队列,goroutines,无,无
+功能,拦截网络,= 与 Playwright、Puppeteer、Cypress、chromedp 相同,有,有，通过 WebDriver BiDi,有,有,有，在 CDP 模式下,有,有,只能监听,无（只能通过 Selenium）
+功能,HAR,▲ 只有 Vigia 和 Playwright 能录制并回放,录制和回放,无,录制和回放,无,无,无,无,无,无
+功能,Recorder,= 与 Playwright、SeleniumBase、Selenium IDE 相同,vigia-gravar,Selenium IDE（扩展）,codegen,Chrome DevTools Recorder 导出,Recorder Mode,Cypress Studio,无,无,无
+功能,Test runner,= pytest，与 SeleniumBase、pytest-playwright 相同,pytest 插件,语言自带的,"Playwright Test, pytest-playwright",没有自带,"pytest, pynose, behave",自带,语言自带的,没有自带,没有自带
+功能,手机模拟,= 与 Playwright、Puppeteer、chromedp 相同,有,有，仅 Chrome,有,有,有,只有屏幕尺寸,有,只有 user agent,无（只能通过 Selenium）
+项目,最新版本,▼ 尚未发布,0.4.0 (未发布),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
+项目,维护者,▼ 新项目，还没有社区,新项目,Selenium Project,Microsoft,Google,Michael Mintz,Cypress.io,社区,g1879,Michael Herrmann；作者称维护较少
+项目,许可证,= 与 SeleniumBase、Cypress、chromedp、Helium 相同,MIT,Apache-2.0,Apache-2.0,Apache-2.0,MIT,MIT,MIT,个人和学习使用；商用需授权,MIT
