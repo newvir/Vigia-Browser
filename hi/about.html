@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigia के बारे में · Vigia</title>
+<meta name="description" content="Vigia की जानकारी: पैकेज, वर्ज़न, यह Chrome से कैसे बात करता है, हल्का ब्राउज़र और मॉड्यूल।">
+<meta name="claude:search" content="Vigia (vigia-browser) की वेबसाइट और डॉक्यूमेंटेशन। यह एक हल्की Python लाइब्रेरी है जो CDP से सीधे Chrome को चलाती है। इसमें मेमोरी और स्पीड के आँकड़े, फ़ीचर, 8 चरणों का ट्यूटोरियल, Python, Node.js, Rust, Go, Java और C# के उदाहरण, Selenium, Playwright, Puppeteer और दूसरे टूल से तुलना की तालिका, कम्पैटिबिलिटी और कई भाषाओं के संस्करण हैं।">
+<script>
+(() => {
+  const r = document.documentElement;
+  const sistema = () => matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro';
+  const doVisor = () => r.dataset.theme === 'light' ? 'claro' : r.dataset.theme === 'dark' ? 'escuro' : sistema();
+  let salvo = null;
+  try { salvo = localStorage.getItem('vigia-tema'); } catch (e) {}
+  r.dataset.tema = salvo || doVisor();
+  if (!salvo) {
+    new MutationObserver(() => { r.dataset.tema = doVisor(); }).observe(r, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (!r.dataset.temaFixo) r.dataset.tema = doVisor(); });
+  }
+})();
+</script>
+<link rel="icon" href="../favicon.png">
+<link rel="alternate" hreflang="en" href="../about.html">
+<link rel="alternate" hreflang="pt-BR" href="../pt/about.html">
+<link rel="alternate" hreflang="es" href="../es/about.html">
+<link rel="alternate" hreflang="zh-Hans" href="../zh/about.html">
+<link rel="alternate" hreflang="ja" href="../ja/about.html">
+<link rel="alternate" hreflang="hi" href="../hi/about.html">
+<link rel="alternate" hreflang="ru" href="../ru/about.html">
+<link rel="alternate" hreflang="fr" href="../fr/about.html">
+<link rel="alternate" hreflang="de" href="../de/about.html">
+<link rel="alternate" hreflang="ko" href="../ko/about.html">
+<link rel="alternate" hreflang="x-default" href="../about.html">
+<meta property="og:title" content="Vigia">
+<meta property="og:description" content="हल्का ब्राउज़र ऑटोमेशन: idle पर 159 MB, हर क्लिक 5.3 ms.">
+<meta property="og:image" content="../vigia-og.jpg">
+<meta property="og:locale" content="hi_IN">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vigia.css">
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="marca" href="index.html" aria-label="Vigia, होम पेज पर जाएँ"><img src="../icone.png" alt=""> <span>Vigia</span></a>
+  <div class="links"><a href="index.html#tutorial">ट्यूटोरियल</a><a href="index.html#como-usar">भाषाएँ</a><a href="index.html#comparar">तुलना</a><a href="#ficha">जानकारी</a><a href="#como-funciona">यह कैसे काम करता है</a><a href="#versoes">वर्ज़न</a></div>
+  <details class="idioma"><summary aria-label="भाषा"><span aria-hidden="true">文A</span> HI</summary><ul><li><a href="../about.html" hreflang="en" lang="en">English<small>EN</small></a></li><li><a href="../pt/about.html" hreflang="pt-BR" lang="pt-BR">Português<small>PT</small></a></li><li><a href="../es/about.html" hreflang="es" lang="es">Español<small>ES</small></a></li><li><a href="../zh/about.html" hreflang="zh-Hans" lang="zh-Hans">简体中文<small>ZH</small></a></li><li><a href="../ja/about.html" hreflang="ja" lang="ja">日本語<small>JA</small></a></li><li><a href="../hi/about.html" hreflang="hi" lang="hi" aria-current="page">हिन्दी<small>HI</small></a></li><li><a href="../ru/about.html" hreflang="ru" lang="ru">Русский<small>RU</small></a></li><li><a href="../fr/about.html" hreflang="fr" lang="fr">Français<small>FR</small></a></li><li><a href="../de/about.html" hreflang="de" lang="de">Deutsch<small>DE</small></a></li><li><a href="../ko/about.html" hreflang="ko" lang="ko">한국어<small>KO</small></a></li></ul></details>
+  <button id="tema" type="button" data-claro="लाइट" data-escuro="डार्क" data-a-claro="लाइट मोड पर जाएँ" data-a-escuro="डार्क मोड पर जाएँ"><i aria-hidden="true"></i><span>लाइट</span></button>
+</div></nav>
+<header class="band papel s-hero" id="ficha">
+  <div class="wrap">
+    <div>
+      <h1>Vigia के बारे में</h1>
+      <svg class="pincel" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13 C 80 3, 180 21, 260 9 S 370 7, 396 11" fill="none" stroke="#1b1714" stroke-width="7" stroke-linecap="round" opacity=".85"/></svg>
+      <p class="lead">एक Python लाइब्रेरी जो Chrome DevTools Protocol (CDP) से सीधे Chrome को चलाती है, जानी-पहचानी API के साथ, और नेटवर्क, HAR, recorder और async फ़ीचर।</p>
+      <dl class="ficha-t">
+        <div><dt>पैकेज</dt><dd>vigia-browser</dd></div>
+        <div><dt>वर्ज़न</dt><dd>0.4.1</dd></div>
+        <div><dt>Import</dt><dd>import vigia</dd></div>
+        <div><dt>Python</dt><dd>3.10 या नया</dd></div>
+        <div><dt>Dependency</dt><dd>websocket-client</dd></div>
+        <div><dt>सिस्टम</dt><dd>Linux, Windows</dd></div>
+        <div><dt>डिफ़ॉल्ट ब्राउज़र</dt><dd>chrome-headless-shell</dd></div>
+        <div><dt>कमांड</dt><dd>vigia-instalar, vigia-gravar</dd></div>
+        <div><dt>pytest</dt><dd>aba और navegador fixtures</dd></div>
+      </dl>
+    </div>
+    <img loading="lazy" decoding="async" src="../sumi-b.webp" width="466" height="1000" alt="सुमी स्याही से बनी Vigia की मैस्कॉट, लंबे कोट और जूतों में">
+  </div>
+</header>
+<section class="band" id="como-funciona">
+  <div class="wrap">
+    <h2>यह Chrome से कैसे बात करता है</h2>
+    <div class="fluxo">
+      <div class="trilho v"><b>Vigia</b><span>आपकी स्क्रिप्ट</span><i>WebSocket CDP →</i><span>chrome-headless-shell</span><span class="fim">2 प्रोसेस · idle पर 137 MB</span></div>
+    </div>
+  </div>
+</section>
+<section class="band papel" id="pecas">
+  <div class="wrap">
+    <div class="pecas-topo"><h2>हल्के ब्राउज़र के तीन हिस्से</h2><img loading="lazy" decoding="async" src="../sumi-a.webp" width="446" height="1000" alt="सुमी स्याही में Vigia की मैस्कॉट, कंधे के ऊपर से देखती हुई"></div>
+    <div class="pecas">
+      <div><h3><span>1</span>chrome-headless-shell</h3><ul><li>बिना UI का Chrome, Chrome for Testing से।</li><li>डिस्क: 281 MB, या सिर्फ़ en-US और pt-BR के साथ 234 MB.</li><li>डाउनलोड: 132 MB, या 103 MB.</li></ul></div>
+      <div><h3><span>2</span>leve preset के flags</h3><ul>
+        <li><code>--no-zygote</code>, <code>--no-sandbox</code> (Linux)</li>
+        <li><code>--in-process-gpu</code>, <code>--renderer-process-limit=1</code></li>
+        <li><code>NetworkServiceInProcess2</code>, <code>site-per-process</code> off</li>
+        <li><code>--disk-cache-size=1</code>, <code>--aggressive-cache-discard</code></li></ul></div>
+      <div><h3><span>3</span>V8 ट्यूनिंग</h3><ul>
+        <li><code>--max-old-space-size=256</code></li>
+        <li><code>--optimize-for-size</code></li>
+        <li>भारी पेज पर पीक: 269 MB.</li></ul></div>
+    </div>
+  </div>
+</section>
+<section class="band" id="modulos">
+  <div class="wrap dois">
+    <div><h2>पैकेज के मॉड्यूल</h2>
+      <div class="scroll" style="margin-top:20px"><table class="mods"><tbody><tr><td>navegador.py</td><td>Navegador, Tab, Element, By, Keys और exceptions</td></tr><tr><td>recursos.py</td><td>नेटवर्क, इम्यूलेशन, HAR, सेशन, कीबोर्ड, माउस और shadow DOM</td></tr><tr><td>cdp.py</td><td>ब्राउज़र से WebSocket कनेक्शन</td></tr><tr><td>flags.py</td><td>leve और seguro presets</td></tr><tr><td>aio.py</td><td>async वर्ज़न</td></tr><tr><td>gravar.py</td><td>vigia-gravar</td></tr><tr><td>instalar.py</td><td>vigia-instalar</td></tr><tr><td>pytest_plugin.py</td><td>pytest fixtures</td></tr></tbody></table></div></div>
+    <div id="versoes" class="papel" style="padding:24px;border-radius:12px"><h2>वर्ज़न</h2>
+      <ol class="versoes"><li><b>0.1</b><span>सीधा CDP, कोई driver नहीं, और V8 ट्यूनिंग।</span></li><li><b>0.2</b><span>नेटवर्क, wait, इम्यूलेशन, सेशन, drag and drop, upload, shadow DOM.</span></li><li><b>0.3</b><span>Windows, async, HAR, recorder और pytest प्लगइन।</span></li><li><b>0.4</b><span>नया नाम vigia-browser और import vigia.</span></li></ol></div>
+  </div>
+</section>
+<footer class="band">
+  <div class="wrap">
+    <img loading="lazy" decoding="async" src="../adesivo.webp" width="620" height="754" alt="">
+    <div><div class="f1">Vigia</div><p>पैकेज vigia-browser 0.4.1 · Python 3.10 या नया · Linux और Windows · MIT © 2026 Newvir</p></div>
+    <p class="dir"><a href="index.html">होम पर वापस</a></p>
+  </div>
+</footer>
+<script type="application/json" id="t">{"_lang": "hi", "_nome": "हिन्दी", "_dir": "hi", "n_num": "आँकड़े", "n_rec": "फ़ीचर", "n_tut": "ट्यूटोरियल", "n_ling": "भाषाएँ", "n_cmp": "तुलना", "n_compat": "कम्पैटिबिलिटी", "n_sobre": "परिचय", "n_mig": "माइग्रेट", "marca_aria": "Vigia, ऊपर जाएँ", "marca_inicio": "Vigia, होम पेज पर जाएँ", "tema_claro": "लाइट", "tema_escuro": "डार्क", "tema_a_claro": "लाइट मोड पर जाएँ", "tema_a_escuro": "डार्क मोड पर जाएँ", "idioma": "भाषा", "copiar": "कॉपी", "copiado": "कॉपी हो गया", "copiar_erro": "चुनकर कॉपी करें", "instalar": "इंस्टॉल", "lead": "ब्राउज़र ऑटोमेशन जिसका <b>लगभग कोई बोझ नहीं<\/b>। आपका कोड CDP से सीधे Chrome से बात करता है, बीच में कुछ नहीं।", "st_ram": "idle पर", "st_click": "हर क्लिक", "st_start": "खुलने में", "num_h": "सच में हल्का", "num_lead": "पूरा ब्राउज़र idle पर 159 MB में आ जाता है। एक क्लिक 5.3 ms लेता है।", "ficha": "Linux (Ubuntu 24.04) · Xeon 2.1 GHz, 4 कोर · 16 GB · Chrome 159 · Vigia 0.4.1, seguro preset (डिफ़ॉल्ट) · Python 3.13 · RAM: Python + Chrome का PSS · 10 रन का मीडियन", "grande_sub": "हर क्लिक", "cifras": [["159 MB", "idle पर RAM", "Python + Chrome"], ["327 MB", "भारी पेज पर पीक", "120 इमेज, 3,000 पंक्तियाँ, हर 100 ms पर JS"], ["6", "idle पर प्रोसेस", ""], ["0.08 s", "ब्राउज़र खोलना", ""], ["5.3 ms", "क्लिक", ""], ["5.4 ms", "टाइप करना", ""], ["2.6 ms", "एलिमेंट ढूँढना और टेक्स्ट पढ़ना", ""], ["1.25 ms", "JS चलाना", ""], ["12 ms", "पेज पर जाना", ""], ["137 MB", "idle पर RAM, leve preset", ""]], "rec_h": "Vigia अभी क्या-क्या करता है", "recursos": [["सीधा CDP, कोई driver नहीं", "JS चलाने में 1.25 ms और एलिमेंट ढूँढने में 2.6 ms. बस एक dependency: <code>websocket-client<\/code>."], ["जानी-पहचानी API", "<code>find_element<\/code>, <code>By<\/code>, <code>Keys<\/code>, <code>send_keys<\/code>, <code>execute_script<\/code>, cookies, iframe, alert और टैब, वही पुराने नाम।"], ["सही जगह पर wait", "हर खोज में <code>timeout=<\/code>, <code>wait_visible<\/code>, <code>wait_for_url<\/code>, <code>wait_for_network_idle<\/code> और implicit wait."], ["नेटवर्क इंटरसेप्ट", "<code>nav.route()<\/code> request का जवाब देता है, उसे रोकता या बदलता है। request, response और पेज का console भी सुनता है।"], ["HAR रिकॉर्ड और रीप्ले", "<code>start_har<\/code> ट्रैफ़िक रिकॉर्ड करता है; <code>route_from_har<\/code> सर्वर बंद होने पर भी सब रीप्ले करता है।"], ["Recorder", "<code>vigia-gravar URL<\/code> Chrome खोलता है, आप साइट चलाते हैं और यह स्क्रिप्ट लिख देता है।"], ["Async", "<code>vigia.aio<\/code>: वही API await के साथ, कई टैब एक साथ।"], ["pytest प्लगइन", "<code>aba<\/code> और <code>navegador<\/code> fixtures. टेस्ट फ़ेल होने पर screenshot और HTML सेव करता है।"], ["इम्यूलेशन", "मोबाइल, GPS, टाइमज़ोन, भाषा, dark mode, ऑफ़लाइन और धीमा नेटवर्क।"], ["सेशन", "लॉगिन सेव और लोड करना, स्थायी प्रोफ़ाइल, अलग incognito टैब और पहले से खुले Chrome से जुड़ना।"], ["असली माउस और कीबोर्ड", "Drag and drop (HTML5 और माउस), hover, डबल क्लिक, राइट क्लिक, upload और select."], ["Linux और Windows", "flags सिस्टम के हिसाब से बदलते हैं और इंस्टॉलर हर सिस्टम का सही पैकेज डाउनलोड करता है।"]], "tut_h": "8 चरणों का ट्यूटोरियल", "tut_intro": "Vigia के कमांड और सिंटैक्स, खोलने से बंद करने तक। चरण 2 से आगे का कोड चरण 1 के <code>with<\/code> के अंदर जाता है।", "passos": [["खोलना और बंद करना", "<code>with<\/code> ब्राउज़र खोलता है और अंत में बंद करता है। इसके बिना <code>nav.quit()<\/code> कॉल करें।"], ["नेविगेट करना", "<code>get<\/code>, <code>back<\/code>, <code>forward<\/code>, <code>refresh<\/code>, <code>title<\/code> और <code>current_url<\/code>."], ["एलिमेंट ढूँढना", "<code>By.ID<\/code>, <code>NAME<\/code>, <code>CSS_SELECTOR<\/code>, <code>XPATH<\/code>, <code>TAG_NAME<\/code>, <code>CLASS_NAME<\/code>, <code>LINK_TEXT<\/code>. <code>timeout=<\/code> के साथ एलिमेंट आने का इंतज़ार करता है।"], ["टाइप, चुनना और upload", "<code>fill<\/code> साफ़ करके टाइप करता है। <code>send_keys<\/code> <code>Keys.ENTER<\/code>, <code>Keys.TAB<\/code> और दूसरी कुंजियाँ लेता है।"], ["Wait", "सब पर लागू एक implicit wait, या एलिमेंट, JavaScript या URL के हिसाब से wait."], ["पेज पढ़ना", "<code>text<\/code>, <code>get_attribute<\/code>, <code>is_displayed<\/code> और रिटर्न वैल्यू वाला JavaScript."], ["Alert, iframe और टैब", "<code>wait_alert<\/code>, <code>frame(el)<\/code>, <code>new_tab<\/code>, <code>switch_to_tab<\/code> और <code>close_tab<\/code>."], ["Screenshot और PDF", "<code>save_screenshot<\/code>, <code>full_page<\/code> के साथ या बिना; <code>print_page<\/code> PDF के bytes लौटाता है।"]], "ling_h": "भाषाएँ", "ling_p": "Python: नेटिव। Node.js, Rust, Go, Java और C#: CDP से, Vigia के ब्राउज़र से जुड़कर।", "nativo": "नेटिव", "via_cdp": "CDP से", "java_nota": "चलाने के लिए: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1", "rust_cmt": "# सिर्फ़ नेटवर्क और cookies की रेसिपी के लिए", "p_instale": "इंस्टॉल करें", "p_subir": "Vigia का ब्राउज़र चालू करें", "p_inicio": "क्विक स्टार्ट", "p_receitas": "रेसिपी", "p_ref": "क्विक रेफ़रेंस", "subir_txt": "Headless shell: <code>vigia-instalar<\/code>, या <code>npx @puppeteer/browsers install chrome-headless-shell@stable<\/code> और <code>VIGIA_CHROME<\/code> को बाइनरी पर पॉइंट करें। स्क्रिप्ट leve preset के flags से ब्राउज़र खोलती है, CDP पोर्ट 9222 पर।", "sistema": "सिस्टम", "rode_com": "ऐसे चलाएँ", "aviso": "<b>पोर्ट 9222 से ब्राउज़र का पूरा नियंत्रण मिलता है।<\/b> Chrome सिर्फ़ 127.0.0.1 पर सुनता है; इस पोर्ट को नेटवर्क पर न खोलें।", "inicio_txt": "लॉगिन खोलता है, यूज़रनेम और पासवर्ड टाइप करता है, क्लिक करता है, पैनल का इंतज़ार करता है, screenshot लेता है और बंद करता है।", "ref_txt": "nav ऑब्जेक्ट (मौजूदा टैब) और एलिमेंट के मेथड।", "receitas": {"esperas": "Wait", "rede": "नेटवर्क इंटरसेप्ट", "cookies": "Cookies और लॉगिन", "downloads": "डाउनलोड"}, "ref": [["खोलना और बंद करना", ["ब्राउज़र खोलता है। \"with\" के साथ अपने आप बंद होता है। विकल्प: pasta_download, perfil, proxy, bloquear_imagens, js_compacto, headless.", "पहले से खुले ब्राउज़र से जुड़ता है (पोर्ट 9222)।", "बंद करता है, या conectar() हो तो सिर्फ़ डिस्कनेक्ट।"]], ["नेविगेट करना", ["पेज खोलता है और हिस्ट्री में आगे-पीछे जाता है।", "पेज का टाइटल, URL और HTML.", "नेविगेशन शुरू और खत्म होने का इंतज़ार।"]], ["एलिमेंट ढूँढना", ["एक ढूँढता है; timeout के साथ आने का इंतज़ार करता है। By: ID, NAME, CSS_SELECTOR, XPATH, TAG_NAME, CLASS_NAME, LINK_TEXT.", "सभी ढूँढता है।", "दिखने तक इंतज़ार करके एलिमेंट लौटाता है।", "हर खोज के लिए implicit wait."]], ["एलिमेंट इस्तेमाल करना", ["क्लिक, साफ़ करके टाइप, कुंजियाँ भेजना।", "एलिमेंट पढ़ना।", "माउस।", "Select और upload."]], ["Wait", ["जब तक कोई JS एक्सप्रेशन सही न हो।", "जब तक URL न बदले।", "जब तक नेटवर्क शांत न हो।", "Alert."]], ["JavaScript", ["पेज पर JS चलाता है; एलिमेंट को आर्ग्युमेंट की तरह लेता है।", "हर पेज लोड होने से पहले चलता है।", "पेज एक Python फ़ंक्शन कॉल करता है।"]], ["नेटवर्क", ["इंटरसेप्ट करता है; fn को req मिलता है और वह req.fulfill(), req.abort() या req.continue_() कॉल करता है।", "ट्रैफ़िक सुनता है।", "Headers और HTTP लॉगिन।", "ऑफ़लाइन या धीमा नेटवर्क।"]], ["सेशन", ["Cookies.", "लॉगिन सेव और दोबारा लोड करता है (cookies और localStorage)।", "अलग incognito टैब।"]], ["टैब, frame और फ़ाइलें", ["टैब।", "iframe के अंदर काम करता है।", "Screenshot और PDF.", "डाउनलोड का इंतज़ार करके पाथ लौटाता है।"]], ["इम्यूलेशन और रिकॉर्डिंग", ["मोबाइल, GPS, टाइमज़ोन और भाषा।", "ट्रैफ़िक रिकॉर्ड और रीप्ले करता है।", "पेज का console और एरर।", "कोई भी कच्चा CDP कमांड।"]]], "cmp_h": "Vigia और दूसरे टूल", "cmp_p": "हर बिंदु पर: Vigia कहाँ आगे है, कहाँ पीछे है और कहाँ अभी माप नहीं है।", "cmp_todos": "सभी", "cmp_mais": "Vigia बेहतर", "cmp_menos": "Vigia कमज़ोर", "cmp_filtro": "फ़िल्टर", "cmp_baixar_csv": "CSV डाउनलोड", "cmp_baixar_xlsx": "XLSX डाउनलोड", "cmp_ponto": "बिंदु", "cmp_res": "Vigia का नतीजा", "leg_mais": "बेहतर", "leg_menos": "कमज़ोर", "leg_igual": "मिलता-जुलता", "leg_nm": "तुलना के लिए माप नहीं", "cmp_ficha": "सब एक ही मशीन पर benchmarks/run.py से मापे गए, हर टूल अपने डिफ़ॉल्ट ब्राउज़र (Chrome 159) के साथ: Vigia 0.4.1 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4। Cypress नहीं मापा गया: टेस्ट मशीन पर उसकी binary डाउनलोड नहीं हो सकी। Linux (Ubuntu 24.04) · Xeon 2.1 GHz, 4 कोर · 16 GB · Python 3.13 · RAM: पूरे process tree का PSS (runtime + driver + Chrome) · 10 रन का मीडियन। फैलाव वाले JSON और CSV रिपॉज़िटरी के benchmarks/resultados फ़ोल्डर में हैं।", "cmp_fontes": "वर्ज़न, लाइसेंस और dependencies: PyPI, npm और Go मॉड्यूल प्रॉक्सी से, 24-12-2026 को। सिर्फ़ सीधी dependencies, extras के बिना।", "cmp_fora": "तालिका से बाहर: pyppeteer (आख़िरी रिलीज़ फ़रवरी 2024; प्रोजेक्ट ख़ुद Playwright की सलाह देता है) और undetected-chromedriver (आख़िरी रिलीज़ फ़रवरी 2024, सक्रिय मेंटेनेंस नहीं)।", "cmp_outros_nm": "बाकी: नहीं मापा", "cmp": {"g_med": "मापा गया", "g_inst": "इंस्टॉलेशन", "g_alc": "पहुँच", "g_rec": "फ़ीचर", "g_proj": "प्रोजेक्ट", "r_ram": "idle पर RAM", "r_peak": "भारी पेज पर पीक", "r_tabs": "5 टैब खुले", "r_proc": "idle पर प्रोसेस", "r_start": "ब्राउज़र खोलना", "r_click": "क्लिक", "r_type": "टाइप करना", "r_find": "एलिमेंट ढूँढना और टेक्स्ट पढ़ना", "r_js": "JS चलाना", "r_jspure": "शुद्ध JS बेंचमार्क", "r_disk": "इंस्टॉल का आकार, ब्राउज़र के बिना", "r_deps": "सीधी dependencies", "r_driver": "अलग driver", "r_langs": "भाषाएँ", "r_browsers": "ब्राउज़र", "r_os": "सिस्टम", "r_async": "Async", "r_net": "नेटवर्क इंटरसेप्ट", "r_har": "HAR", "r_rec": "Recorder", "r_runner": "Test runner", "r_mobile": "मोबाइल इम्यूलेशन", "r_version": "नवीनतम वर्ज़न", "r_maint": "मेंटेनर", "r_lic": "लाइसेंस", "nm": "नहीं मापा", "yes": "हाँ", "no": "नहीं", "none": "अपना कोई नहीं", "own": "अपना", "v_sel_mais": "Selenium से बेहतर; बाकी नहीं मापे गए", "v_sel_menos": "Selenium से कमज़ोर; बाकी नहीं मापे गए", "v_nm": "बाकी का कोई माप नहीं", "v_deps": "Playwright और chromedp के साथ सबसे कम", "v_driver": "Puppeteer, chromedp और DrissionPage की तरह", "v_langs": "सिर्फ़ Python नेटिव है", "v_browsers": "सिर्फ़ Chromium: Firefox, Safari या WebKit नहीं", "v_os": "macOS पर अभी टेस्ट नहीं हुआ", "v_async": "Playwright और Puppeteer की तरह", "v_net": "Playwright, Puppeteer, Cypress और chromedp की तरह", "v_har": "सिर्फ़ Vigia और Playwright रिकॉर्ड और रीप्ले करते हैं", "v_rec": "Playwright, SeleniumBase और Selenium IDE की तरह", "v_runner": "pytest, SeleniumBase और pytest-playwright की तरह", "v_mobile": "Playwright, Puppeteer और chromedp की तरह", "v_version": "नया प्रोजेक्ट, अभी कम रिलीज़", "v_maint": "नया प्रोजेक्ट, अभी कोई कम्युनिटी नहीं", "v_lic": "SeleniumBase, Cypress, chromedp और Helium वाला ही लाइसेंस", "disk_vigia": "पैकेज: 100 KB · chrome-headless-shell: 281 MB (सिर्फ़ en-US और pt-BR के साथ 234 MB) · डाउनलोड: 132 MB", "n1_py": "1 (Python)", "n6_npm": "6 (npm)", "n38_npm": "38 (npm)", "n1_go": "1 (Go)", "n1_sel": "1 (selenium)", "sel_driver": "हाँ: chromedriver, geckodriver… (Selenium Manager डाउनलोड करता है)", "pw_driver": "नहीं; अपने ब्राउज़र डाउनलोड करता है", "sb_driver": "chromedriver; CDP मोड में ज़रूरत नहीं", "cy_driver": "नहीं; ब्राउज़र के अंदर चलता है", "he_driver": "हाँ, Selenium के ज़रिए", "vigia_langs": "Python नेटिव; Node.js, Rust, Go, Java और C# CDP से", "cy_browsers": "Chrome, Edge, Electron, Firefox; WebKit प्रायोगिक", "vigia_os": "Linux, Windows (macOS टेस्ट नहीं हुआ)", "yes_aio": "हाँ (vigia.aio)", "sel_async": "नहीं (Python में sync API)", "sb_cdp": "हाँ, CDP मोड में", "cy_async": "अपनी कमांड कतार", "go_async": "goroutines", "sel_net": "हाँ, WebDriver BiDi से", "dp_listen": "सिर्फ़ सुनता है", "no_own": "नहीं (सिर्फ़ Selenium से)", "har_both": "रिकॉर्ड और रीप्ले", "sel_ide": "Selenium IDE (एक्सटेंशन)", "pup_rec": "Chrome DevTools Recorder एक्सपोर्ट करता है", "vigia_pytest": "pytest प्लगइन", "lang_runner": "भाषा का अपना", "sel_mobile": "हाँ, Chrome में", "viewport": "सिर्फ़ स्क्रीन साइज़", "ua_only": "सिर्फ़ user agent", "unpub": "प्रकाशित नहीं", "vigia_maint": "नया प्रोजेक्ट", "community": "कम्युनिटी", "he_maint": "Michael Herrmann; लेखक के अनुसार कम मेंटेनेंस", "nolic": "अभी तय नहीं", "dp_lic": "निजी और पढ़ाई के लिए; व्यावसायिक उपयोग अनुमति से", "r_nav": "पेज पर जाना", "r_ram_leve": "idle पर RAM, leve preset", "v_menor": "मापे गए सभी में सबसे कम", "v_rapido": "मापे गए सभी में सबसे तेज़", "v_proc": "Playwright के साथ सबसे कम", "v_find": "सबसे तेज़ chromedp और Playwright के करीब", "v_js": "दूसरा; सिर्फ़ chromedp तेज़ है"}, "mig_txt": "किसी और टूल में स्क्रिप्ट पहले से हैं?", "mig_sel": "गाइड: Selenium से आने वालों के लिए", "compat_h": "कम्पैटिबिलिटी", "compat": [["ब्राउज़र", "Chrome, Chromium और Edge. डिफ़ॉल्ट: chrome-headless-shell."], ["Firefox और WebKit", "नहीं।"], ["सिस्टम", "Linux और Windows. macOS टेस्ट नहीं हुआ।"], ["Python", "3.10 या नया।"], ["Dependencies", "websocket-client."], ["WebGL", "chrome-headless-shell में नहीं।"], ["Presets", "leve: 2 प्रोसेस, Linux पर sandbox नहीं। seguro: Chrome के sandbox के साथ।"], ["leve preset में टैब", "एक ही renderer प्रोसेस साझा करते हैं।"], ["V8 ट्यूनिंग", "--optimize-for-size चालू। Navegador(js_compacto=False) बंद करता है।"], ["दूसरी भाषाएँ", "Node.js, Rust, Go, Java और C#, CDP से।"]], "rod_pacote": "पैकेज vigia-browser 0.4.1 · Python 3.10 या नया · Linux और Windows", "rod_sobre": "प्रोजेक्ट के बारे में", "rod_inicio": "होम पर वापस", "mig_h": "Selenium से आने वालों के लिए", "mig_intro": "ज़्यादातर चीज़ें वही हैं। बदलता है: ब्राउज़र बनाना, wait, alert, iframe और टैब।", "sel_col_a": "Selenium", "sel_col_b": "Vigia", "igual": "वही", "muda": "बदला", "sel_iguais": "वही", "sel_timeout": "वही, साथ में timeout=", "sel_fill": "वही, साथ में fill(text)", "sel_b64": "(base64 टेक्स्ट)", "sel_bytes": "(PDF bytes)", "mig_lado": "एक ही स्क्रिप्ट दोनों में", "n_ficha": "जानकारी", "n_como": "यह कैसे काम करता है", "n_versoes": "वर्ज़न", "pecas_h": "हल्के ब्राउज़र के तीन हिस्से", "p2_h": "leve preset के flags", "p2_linux": "(Linux)", "p3_h": "V8 ट्यूनिंग", "p3_pico": "भारी पेज पर पीक: 269 MB."}</script>
+<script src="../vigia.js"></script>
+</body>
+</html>

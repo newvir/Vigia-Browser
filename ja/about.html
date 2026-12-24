@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigia について · Vigia</title>
+<meta name="description" content="Vigia の概要：パッケージ、バージョン、Chrome との通信方法、軽量ブラウザ、モジュール。">
+<meta name="claude:search" content="Vigia（vigia-browser）のサイトとドキュメント。CDP で Chrome を直接操作する軽量な Python ライブラリです。メモリと速度の数値、機能、8 ステップのチュートリアル、Python・Node.js・Rust・Go・Java・C# の例、Selenium・Playwright・Puppeteer などとの比較表、互換性、多言語版を掲載しています。">
+<script>
+(() => {
+  const r = document.documentElement;
+  const sistema = () => matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro';
+  const doVisor = () => r.dataset.theme === 'light' ? 'claro' : r.dataset.theme === 'dark' ? 'escuro' : sistema();
+  let salvo = null;
+  try { salvo = localStorage.getItem('vigia-tema'); } catch (e) {}
+  r.dataset.tema = salvo || doVisor();
+  if (!salvo) {
+    new MutationObserver(() => { r.dataset.tema = doVisor(); }).observe(r, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (!r.dataset.temaFixo) r.dataset.tema = doVisor(); });
+  }
+})();
+</script>
+<link rel="icon" href="../favicon.png">
+<link rel="alternate" hreflang="en" href="../about.html">
+<link rel="alternate" hreflang="pt-BR" href="../pt/about.html">
+<link rel="alternate" hreflang="es" href="../es/about.html">
+<link rel="alternate" hreflang="zh-Hans" href="../zh/about.html">
+<link rel="alternate" hreflang="ja" href="../ja/about.html">
+<link rel="alternate" hreflang="hi" href="../hi/about.html">
+<link rel="alternate" hreflang="ru" href="../ru/about.html">
+<link rel="alternate" hreflang="fr" href="../fr/about.html">
+<link rel="alternate" hreflang="de" href="../de/about.html">
+<link rel="alternate" hreflang="ko" href="../ko/about.html">
+<link rel="alternate" hreflang="x-default" href="../about.html">
+<meta property="og:title" content="Vigia">
+<meta property="og:description" content="軽量なブラウザ自動化：アイドル時 159 MB、クリック 5.3 ms。">
+<meta property="og:image" content="../vigia-og.jpg">
+<meta property="og:locale" content="ja_JP">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vigia.css">
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="marca" href="index.html" aria-label="Vigia、トップページへ"><img src="../icone.png" alt=""> <span>Vigia</span></a>
+  <div class="links"><a href="index.html#tutorial">チュートリアル</a><a href="index.html#como-usar">言語</a><a href="index.html#comparar">比較</a><a href="#ficha">概要</a><a href="#como-funciona">しくみ</a><a href="#versoes">バージョン</a></div>
+  <details class="idioma"><summary aria-label="言語"><span aria-hidden="true">文A</span> JA</summary><ul><li><a href="../about.html" hreflang="en" lang="en">English<small>EN</small></a></li><li><a href="../pt/about.html" hreflang="pt-BR" lang="pt-BR">Português<small>PT</small></a></li><li><a href="../es/about.html" hreflang="es" lang="es">Español<small>ES</small></a></li><li><a href="../zh/about.html" hreflang="zh-Hans" lang="zh-Hans">简体中文<small>ZH</small></a></li><li><a href="../ja/about.html" hreflang="ja" lang="ja" aria-current="page">日本語<small>JA</small></a></li><li><a href="../hi/about.html" hreflang="hi" lang="hi">हिन्दी<small>HI</small></a></li><li><a href="../ru/about.html" hreflang="ru" lang="ru">Русский<small>RU</small></a></li><li><a href="../fr/about.html" hreflang="fr" lang="fr">Français<small>FR</small></a></li><li><a href="../de/about.html" hreflang="de" lang="de">Deutsch<small>DE</small></a></li><li><a href="../ko/about.html" hreflang="ko" lang="ko">한국어<small>KO</small></a></li></ul></details>
+  <button id="tema" type="button" data-claro="ライト" data-escuro="ダーク" data-a-claro="ライトモードに切り替え" data-a-escuro="ダークモードに切り替え"><i aria-hidden="true"></i><span>ライト</span></button>
+</div></nav>
+<header class="band papel s-hero" id="ficha">
+  <div class="wrap">
+    <div>
+      <h1>Vigia について</h1>
+      <svg class="pincel" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13 C 80 3, 180 21, 260 9 S 370 7, 396 11" fill="none" stroke="#1b1714" stroke-width="7" stroke-linecap="round" opacity=".85"/></svg>
+      <p class="lead">Chrome DevTools Protocol（CDP）で Chrome を直接操作する Python ライブラリ。見慣れた API に、ネットワーク、HAR、recorder、async の機能を備えています。</p>
+      <dl class="ficha-t">
+        <div><dt>パッケージ</dt><dd>vigia-browser</dd></div>
+        <div><dt>バージョン</dt><dd>0.4.1</dd></div>
+        <div><dt>Import</dt><dd>import vigia</dd></div>
+        <div><dt>Python</dt><dd>3.10 以降</dd></div>
+        <div><dt>依存</dt><dd>websocket-client</dd></div>
+        <div><dt>OS</dt><dd>Linux, Windows</dd></div>
+        <div><dt>デフォルトのブラウザ</dt><dd>chrome-headless-shell</dd></div>
+        <div><dt>コマンド</dt><dd>vigia-instalar, vigia-gravar</dd></div>
+        <div><dt>pytest</dt><dd>aba と navegador の fixtures</dd></div>
+      </dl>
+    </div>
+    <img loading="lazy" decoding="async" src="../sumi-b.webp" width="466" height="1000" alt="墨で描かれた Vigia のマスコット。長いコートとブーツ姿">
+  </div>
+</header>
+<section class="band" id="como-funciona">
+  <div class="wrap">
+    <h2>Chrome との話し方</h2>
+    <div class="fluxo">
+      <div class="trilho v"><b>Vigia</b><span>あなたのスクリプト</span><i>WebSocket CDP →</i><span>chrome-headless-shell</span><span class="fim">2 プロセス · アイドル時 137 MB</span></div>
+    </div>
+  </div>
+</section>
+<section class="band papel" id="pecas">
+  <div class="wrap">
+    <div class="pecas-topo"><h2>軽量ブラウザの 3 つの部品</h2><img loading="lazy" decoding="async" src="../sumi-a.webp" width="446" height="1000" alt="墨で描かれた Vigia のマスコット。肩越しに振り返る姿"></div>
+    <div class="pecas">
+      <div><h3><span>1</span>chrome-headless-shell</h3><ul><li>UI のない Chrome。Chrome for Testing から。</li><li>ディスク：281 MB、en-US と pt-BR のみなら 234 MB。</li><li>ダウンロード：132 MB、または 103 MB。</li></ul></div>
+      <div><h3><span>2</span>leve preset の flags</h3><ul>
+        <li><code>--no-zygote</code>, <code>--no-sandbox</code> （Linux）</li>
+        <li><code>--in-process-gpu</code>, <code>--renderer-process-limit=1</code></li>
+        <li><code>NetworkServiceInProcess2</code>, <code>site-per-process</code> off</li>
+        <li><code>--disk-cache-size=1</code>, <code>--aggressive-cache-discard</code></li></ul></div>
+      <div><h3><span>3</span>V8 の調整</h3><ul>
+        <li><code>--max-old-space-size=256</code></li>
+        <li><code>--optimize-for-size</code></li>
+        <li>重いページでのピーク：269 MB。</li></ul></div>
+    </div>
+  </div>
+</section>
+<section class="band" id="modulos">
+  <div class="wrap dois">
+    <div><h2>パッケージのモジュール</h2>
+      <div class="scroll" style="margin-top:20px"><table class="mods"><tbody><tr><td>navegador.py</td><td>Navegador、Tab、Element、By、Keys と例外</td></tr><tr><td>recursos.py</td><td>ネットワーク、エミュレーション、HAR、セッション、キーボード、マウス、shadow DOM</td></tr><tr><td>cdp.py</td><td>ブラウザとの WebSocket 接続</td></tr><tr><td>flags.py</td><td>leve と seguro の presets</td></tr><tr><td>aio.py</td><td>async 版</td></tr><tr><td>gravar.py</td><td>vigia-gravar</td></tr><tr><td>instalar.py</td><td>vigia-instalar</td></tr><tr><td>pytest_plugin.py</td><td>pytest fixtures</td></tr></tbody></table></div></div>
+    <div id="versoes" class="papel" style="padding:24px;border-radius:12px"><h2>バージョン</h2>
+      <ol class="versoes"><li><b>0.1</b><span>CDP 直結、driver 不要、V8 の調整。</span></li><li><b>0.2</b><span>ネットワーク、wait、エミュレーション、セッション、drag and drop、upload、shadow DOM。</span></li><li><b>0.3</b><span>Windows、async、HAR、recorder、pytest プラグイン。</span></li><li><b>0.4</b><span>名前を vigia-browser に、import vigia。</span></li></ol></div>
+  </div>
+</section>
+<footer class="band">
+  <div class="wrap">
+    <img loading="lazy" decoding="async" src="../adesivo.webp" width="620" height="754" alt="">
+    <div><div class="f1">Vigia</div><p>パッケージ vigia-browser 0.4.1 · Python 3.10 以降 · Linux と Windows · MIT © 2026 Newvir</p></div>
+    <p class="dir"><a href="index.html">トップへ戻る</a></p>
+  </div>
+</footer>
+<script type="application/json" id="t">{"_lang": "ja", "_nome": "日本語", "_dir": "ja", "n_num": "数値", "n_rec": "機能", "n_tut": "チュートリアル", "n_ling": "言語", "n_cmp": "比較", "n_compat": "互換性", "n_sobre": "概要", "n_mig": "移行", "marca_aria": "Vigia、ページの先頭へ", "marca_inicio": "Vigia、トップページへ", "tema_claro": "ライト", "tema_escuro": "ダーク", "tema_a_claro": "ライトモードに切り替え", "tema_a_escuro": "ダークモードに切り替え", "idioma": "言語", "copiar": "コピー", "copiado": "コピーしました", "copiar_erro": "選択してコピー", "instalar": "インストール", "lead": "<b>ほとんど重さのない<\/b>ブラウザ自動化。コードは CDP で Chrome と直接話し、間には何もありません。", "st_ram": "アイドル時", "st_click": "クリック", "st_start": "起動", "num_h": "本当に軽い", "num_lead": "ブラウザ全体がアイドル時 159 MB に収まります。クリックは 5.3 ms。", "ficha": "Linux (Ubuntu 24.04) · Xeon 2.1 GHz、4 コア · 16 GB · Chrome 159 · Vigia 0.4.1、seguro プリセット（既定） · Python 3.13 · RAM：Python + Chrome の PSS · 10 回の中央値", "grande_sub": "クリック 1 回", "cifras": [["159 MB", "アイドル時の RAM", "Python + Chrome"], ["327 MB", "重いページでのピーク", "画像 120 枚、3,000 行、100 ms ごとの JS"], ["6", "アイドル時のプロセス数", ""], ["0.08 s", "ブラウザ起動", ""], ["5.3 ms", "クリック", ""], ["5.4 ms", "入力", ""], ["2.6 ms", "要素を探してテキストを読む", ""], ["1.25 ms", "JS 実行", ""], ["12 ms", "ページ移動", ""], ["137 MB", "アイドル時の RAM（leve プリセット）", ""]], "rec_h": "Vigia がすでにできること", "recursos": [["CDP 直結、driver 不要", "JS 実行は 1.25 ms、要素検索は 2.6 ms。依存は <code>websocket-client<\/code> だけ。"], ["見慣れた API", "<code>find_element<\/code>、<code>By<\/code>、<code>Keys<\/code>、<code>send_keys<\/code>、<code>execute_script<\/code>、cookies、iframe、alert、タブ。名前はいつもどおり。"], ["必要な場所に wait", "どの検索にも <code>timeout=<\/code>、<code>wait_visible<\/code>、<code>wait_for_url<\/code>、<code>wait_for_network_idle<\/code>、implicit wait。"], ["ネットワークのインターセプト", "<code>nav.route()<\/code> で request に応答・ブロック・変更。request、response、ページの console も監視できます。"], ["HAR の記録と再生", "<code>start_har<\/code> で通信を記録し、<code>route_from_har<\/code> でサーバーを止めたまま再生。"], ["Recorder", "<code>vigia-gravar URL<\/code> で Chrome が開き、サイトを操作するとスクリプトを書いてくれます。"], ["Async", "<code>vigia.aio<\/code>：同じ API を await で。複数タブを同時に。"], ["pytest プラグイン", "<code>aba<\/code> と <code>navegador<\/code> の fixtures。テストが失敗すると screenshot と HTML を保存。"], ["エミュレーション", "モバイル、GPS、タイムゾーン、言語、dark mode、オフライン、低速回線。"], ["セッション", "ログインの保存と読み込み、永続プロファイル、分離されたシークレットタブ、起動中の Chrome への接続。"], ["本物のマウスとキーボード", "Drag and drop（HTML5 とマウス）、hover、ダブルクリック、右クリック、upload、select。"], ["Linux と Windows", "OS ごとに flags が変わり、インストーラーが正しいパッケージを取得します。"]], "tut_h": "8 ステップのチュートリアル", "tut_intro": "開いて閉じるまでの Vigia のコマンドと構文。ステップ 2 以降のコードはステップ 1 の <code>with<\/code> の中に書きます。", "passos": [["開いて閉じる", "<code>with<\/code> でブラウザを開き、最後に閉じます。使わない場合は <code>nav.quit()<\/code> を呼びます。"], ["移動", "<code>get<\/code>、<code>back<\/code>、<code>forward<\/code>、<code>refresh<\/code>、<code>title<\/code>、<code>current_url<\/code>。"], ["要素を探す", "<code>By.ID<\/code>、<code>NAME<\/code>、<code>CSS_SELECTOR<\/code>、<code>XPATH<\/code>、<code>TAG_NAME<\/code>、<code>CLASS_NAME<\/code>、<code>LINK_TEXT<\/code>。<code>timeout=<\/code> を付けると出現を待ちます。"], ["入力、選択、upload", "<code>fill<\/code> は消してから入力。<code>send_keys<\/code> は <code>Keys.ENTER<\/code>、<code>Keys.TAB<\/code> などのキーに対応。"], ["Wait", "すべてに効く implicit wait、または要素・JavaScript・URL ごとの wait。"], ["ページを読む", "<code>text<\/code>、<code>get_attribute<\/code>、<code>is_displayed<\/code>、戻り値のある JavaScript。"], ["Alert、iframe、タブ", "<code>wait_alert<\/code>、<code>frame(el)<\/code>、<code>new_tab<\/code>、<code>switch_to_tab<\/code>、<code>close_tab<\/code>。"], ["Screenshot と PDF", "<code>save_screenshot<\/code>（<code>full_page<\/code> あり・なし）。<code>print_page<\/code> は PDF のバイト列を返します。"]], "ling_h": "言語", "ling_p": "Python：ネイティブ。Node.js、Rust、Go、Java、C#：CDP で Vigia のブラウザに接続。", "nativo": "ネイティブ", "via_cdp": "CDP 経由", "java_nota": "実行時：PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1", "rust_cmt": "# ネットワークと cookies のレシピ用", "p_instale": "インストール", "p_subir": "Vigia のブラウザを起動", "p_inicio": "クイックスタート", "p_receitas": "レシピ", "p_ref": "クイックリファレンス", "subir_txt": "Headless shell：<code>vigia-instalar<\/code>、または <code>npx @puppeteer/browsers install chrome-headless-shell@stable<\/code> を使い、<code>VIGIA_CHROME<\/code> にバイナリのパスを設定。スクリプトは leve preset の flags でブラウザを起動し、CDP はポート 9222 です。", "sistema": "OS", "rode_com": "実行", "aviso": "<b>ポート 9222 はブラウザを完全に操作できます。<\/b>Chrome は 127.0.0.1 だけで待ち受けます。このポートをネットワークに公開しないでください。", "inicio_txt": "ログインページを開き、ユーザー名とパスワードを入力してクリック、パネルを待って screenshot を撮り、閉じます。", "ref_txt": "nav オブジェクト（現在のタブ）と要素のメソッド。", "receitas": {"esperas": "Wait", "rede": "ネットワークのインターセプト", "cookies": "Cookies とログイン", "downloads": "ダウンロード"}, "ref": [["開いて閉じる", ["ブラウザを開きます。\"with\" と使うと自動で閉じます。オプション：pasta_download、perfil、proxy、bloquear_imagens、js_compacto、headless。", "起動中のブラウザに接続（ポート 9222）。", "閉じる。conectar() の場合は切断のみ。"]], ["移動", ["ページを開き、履歴を移動。", "ページのタイトル、URL、HTML。", "ナビゲーションの開始と終了を待つ。"]], ["要素を探す", ["1 つ探す。timeout 付きなら出現を待つ。By：ID、NAME、CSS_SELECTOR、XPATH、TAG_NAME、CLASS_NAME、LINK_TEXT。", "すべて探す。", "表示されるまで待ち、要素を返す。", "すべての検索に効く implicit wait。"]], ["要素を使う", ["クリック、消して入力、キー送信。", "要素を読む。", "マウス。", "Select と upload。"]], ["Wait", ["JS の式が真になるまで。", "URL が変わるまで。", "ネットワークが落ち着くまで。", "Alert。"]], ["JavaScript", ["ページで JS を実行。要素を引数に渡せます。", "各ページの読み込み前に実行。", "ページから Python 関数を呼ぶ。"]], ["ネットワーク", ["インターセプト。fn は req を受け取り req.fulfill()、req.abort()、req.continue_() を呼ぶ。", "通信を監視。", "Headers と HTTP 認証。", "オフラインまたは低速回線。"]], ["セッション", ["Cookies。", "ログインを保存して再読み込み（cookies と localStorage）。", "分離されたシークレットタブ。"]], ["タブ、frame、ファイル", ["タブ。", "iframe の中で作業。", "Screenshot と PDF。", "ダウンロードを待ってパスを返す。"]], ["エミュレーションと記録", ["モバイル、GPS、タイムゾーン、言語。", "通信を記録して再生。", "ページの console とエラー。", "任意の CDP コマンドをそのまま。"]]], "cmp_h": "Vigia とほかのツール", "cmp_p": "項目ごとに：Vigia が勝つところ、負けるところ、まだ測っていないところ。", "cmp_todos": "すべて", "cmp_mais": "Vigia が上", "cmp_menos": "Vigia が下", "cmp_filtro": "絞り込み", "cmp_baixar_csv": "CSV をダウンロード", "cmp_baixar_xlsx": "XLSX をダウンロード", "cmp_ponto": "項目", "cmp_res": "Vigia の結果", "leg_mais": "上", "leg_menos": "下", "leg_igual": "同程度", "leg_nm": "比較できる測定なし", "cmp_ficha": "すべて同じマシンで benchmarks/run.py を使って測定し、各ツールは既定のブラウザ（Chrome 159）で動かしました：Vigia 0.4.1 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4。Cypress は未測定です（テストマシンでバイナリをダウンロードできませんでした）。Linux (Ubuntu 24.04) · Xeon 2.1 GHz、4 コア · 16 GB · Python 3.13 · RAM：プロセスツリー全体の PSS（ランタイム + driver + Chrome）· 10 回の中央値。ばらつきを含む JSON と CSV はリポジトリの benchmarks/resultados フォルダにあります。", "cmp_fontes": "バージョン、ライセンス、依存関係：PyPI、npm、Go モジュールプロキシ（2026-12-24 時点）。直接依存のみ、extras なし。", "cmp_fora": "表に含めないもの：pyppeteer（最終リリース 2024 年 2 月、プロジェクト自身が Playwright を推奨）と undetected-chromedriver（最終リリース 2024 年 2 月、積極的なメンテナンスなし）。", "cmp_outros_nm": "ほかのツール：未測定", "cmp": {"g_med": "測定", "g_inst": "インストール", "g_alc": "対応範囲", "g_rec": "機能", "g_proj": "プロジェクト", "r_ram": "アイドル時の RAM", "r_peak": "重いページでのピーク", "r_tabs": "タブ 5 つ", "r_proc": "アイドル時のプロセス数", "r_start": "ブラウザ起動", "r_click": "クリック", "r_type": "入力", "r_find": "要素を探してテキストを読む", "r_js": "JS 実行", "r_jspure": "純粋な JS ベンチマーク", "r_disk": "インストールサイズ（ブラウザを除く）", "r_deps": "直接依存", "r_driver": "別の driver", "r_langs": "言語", "r_browsers": "ブラウザ", "r_os": "OS", "r_async": "Async", "r_net": "ネットワークのインターセプト", "r_har": "HAR", "r_rec": "Recorder", "r_runner": "Test runner", "r_mobile": "モバイルエミュレーション", "r_version": "最新バージョン", "r_maint": "メンテナー", "r_lic": "ライセンス", "nm": "未測定", "yes": "あり", "no": "なし", "none": "独自のものなし", "own": "独自", "v_sel_mais": "Selenium より上。ほかは未測定", "v_sel_menos": "Selenium より下。ほかは未測定", "v_nm": "ほかのツールは未測定", "v_deps": "Playwright、chromedp と並んで最少", "v_driver": "Puppeteer、chromedp、DrissionPage と同じ", "v_langs": "ネイティブは Python だけ", "v_browsers": "Chromium のみ：Firefox、Safari、WebKit なし", "v_os": "macOS は未テスト", "v_async": "Playwright、Puppeteer と同じ", "v_net": "Playwright、Puppeteer、Cypress、chromedp と同じ", "v_har": "記録と再生ができるのは Vigia と Playwright だけ", "v_rec": "Playwright、SeleniumBase、Selenium IDE と同じ", "v_runner": "pytest。SeleniumBase、pytest-playwright と同じ", "v_mobile": "Playwright、Puppeteer、chromedp と同じ", "v_version": "新しいプロジェクトで、リリースはまだ少ない", "v_maint": "新しいプロジェクトで、コミュニティはまだない", "v_lic": "SeleniumBase、Cypress、chromedp、Helium と同じ", "disk_vigia": "パッケージ：100 KB · chrome-headless-shell：281 MB（en-US と pt-BR のみなら 234 MB）· ダウンロード：132 MB", "n1_py": "1（Python）", "n6_npm": "6（npm）", "n38_npm": "38（npm）", "n1_go": "1（Go）", "n1_sel": "1（selenium）", "sel_driver": "必要：chromedriver、geckodriver…（Selenium Manager が取得）", "pw_driver": "不要。独自のブラウザを取得", "sb_driver": "chromedriver。CDP モードでは不要", "cy_driver": "不要。ブラウザ内で動作", "he_driver": "必要（Selenium 経由）", "vigia_langs": "Python はネイティブ。Node.js、Rust、Go、Java、C# は CDP 経由", "cy_browsers": "Chrome、Edge、Electron、Firefox。WebKit は実験的", "vigia_os": "Linux、Windows（macOS は未テスト）", "yes_aio": "あり（vigia.aio）", "sel_async": "なし（Python は同期 API）", "sb_cdp": "あり（CDP モード）", "cy_async": "独自のコマンドキュー", "go_async": "goroutines", "sel_net": "あり（WebDriver BiDi）", "dp_listen": "監視のみ", "no_own": "なし（Selenium 経由のみ）", "har_both": "記録と再生", "sel_ide": "Selenium IDE（拡張機能）", "pup_rec": "Chrome DevTools Recorder から出力", "vigia_pytest": "pytest プラグイン", "lang_runner": "言語標準のもの", "sel_mobile": "あり（Chrome のみ）", "viewport": "画面サイズのみ", "ua_only": "user agent のみ", "unpub": "未公開", "vigia_maint": "新しいプロジェクト", "community": "コミュニティ", "he_maint": "Michael Herrmann。作者によるとメンテナンスは少なめ", "nolic": "未定", "dp_lic": "個人・学習用途。商用は許可が必要", "r_nav": "ページ移動", "r_ram_leve": "アイドル時の RAM（leve プリセット）", "v_menor": "測定したなかで最小", "v_rapido": "測定したなかで最速", "v_proc": "Playwright と並んで最少", "v_find": "最速の chromedp と Playwright に近い", "v_js": "2 位。chromedp だけが速い"}, "mig_txt": "ほかのツールのスクリプトがありますか？", "mig_sel": "ガイド：Selenium から移行", "compat_h": "互換性", "compat": [["ブラウザ", "Chrome、Chromium、Edge。デフォルト：chrome-headless-shell。"], ["Firefox と WebKit", "非対応。"], ["OS", "Linux と Windows。macOS は未テスト。"], ["Python", "3.10 以降。"], ["依存", "websocket-client。"], ["WebGL", "chrome-headless-shell では非対応。"], ["Presets", "leve：2 プロセス、Linux では sandbox なし。seguro：Chrome の sandbox あり。"], ["leve preset のタブ", "1 つのレンダラープロセスを共有。"], ["V8 の調整", "--optimize-for-size が有効。Navegador(js_compacto=False) で無効。"], ["ほかの言語", "Node.js、Rust、Go、Java、C#（CDP 経由）。"]], "rod_pacote": "パッケージ vigia-browser 0.4.1 · Python 3.10 以降 · Linux と Windows", "rod_sobre": "プロジェクトについて", "rod_inicio": "トップへ戻る", "mig_h": "Selenium から移行", "mig_intro": "ほとんどは同じです。違うのは、ブラウザの作成、wait、alert、iframe、タブです。", "sel_col_a": "Selenium", "sel_col_b": "Vigia", "igual": "同じ", "muda": "違う", "sel_iguais": "同じ", "sel_timeout": "同じ＋timeout=", "sel_fill": "同じ＋fill(text)", "sel_b64": "（base64 テキスト）", "sel_bytes": "（PDF バイト列）", "mig_lado": "同じスクリプトを両方で", "n_ficha": "概要", "n_como": "しくみ", "n_versoes": "バージョン", "pecas_h": "軽量ブラウザの 3 つの部品", "p2_h": "leve preset の flags", "p2_linux": "（Linux）", "p3_h": "V8 の調整", "p3_pico": "重いページでのピーク：269 MB。"}</script>
+<script src="../vigia.js"></script>
+</body>
+</html>

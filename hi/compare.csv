@@ -1,0 +1,25 @@
+﻿,बिंदु,Vigia का नतीजा,Vigia,Selenium,Playwright,Puppeteer,SeleniumBase,Cypress,chromedp,DrissionPage,Helium
+मापा गया,idle पर RAM,▲ मापे गए सभी में सबसे कम,159 MB,310 MB,294 MB,312 MB,342 MB,नहीं मापा,304 MB,389 MB,364 MB
+मापा गया,भारी पेज पर पीक,▲ मापे गए सभी में सबसे कम,327 MB,478 MB,466 MB,477 MB,523 MB,नहीं मापा,465 MB,547 MB,534 MB
+मापा गया,idle पर प्रोसेस,= Playwright के साथ सबसे कम,6,11,6,11,11,नहीं मापा,13,14,11
+मापा गया,ब्राउज़र खोलना,▲ मापे गए सभी में सबसे तेज़,0.08 s,0.45 s,0.43 s,0.25 s,0.43 s,नहीं मापा,0.30 s,0.56 s,0.62 s
+मापा गया,क्लिक,▲ मापे गए सभी में सबसे तेज़,5.3 ms,76.3 ms,36.9 ms,33.0 ms,112.7 ms,नहीं मापा,7.5 ms,264.9 ms,349.2 ms
+मापा गया,टाइप करना,▲ मापे गए सभी में सबसे तेज़,5.4 ms,44.7 ms,6.9 ms,16.3 ms,50.4 ms,नहीं मापा,13.4 ms,24.1 ms,191.1 ms
+मापा गया,एलिमेंट ढूँढना और टेक्स्ट पढ़ना,= सबसे तेज़ chromedp और Playwright के करीब,2.6 ms,21.8 ms,2.5 ms,6.9 ms,46.2 ms,नहीं मापा,2.3 ms,9.7 ms,82.0 ms
+मापा गया,JS चलाना,▼ दूसरा; सिर्फ़ chromedp तेज़ है,1.25 ms,8.13 ms,2.09 ms,1.39 ms,8.64 ms,नहीं मापा,0.49 ms,1.40 ms,9.86 ms
+मापा गया,पेज पर जाना,▲ मापे गए सभी में सबसे तेज़,12 ms,27 ms,13 ms,21 ms,29 ms,नहीं मापा,21 ms,40 ms,41 ms
+इंस्टॉलेशन,"इंस्टॉल का आकार, ब्राउज़र के बिना",▲ मापे गए सभी में सबसे कम,1.0 MB,40.9 MB,168.8 MB,26.3 MB,101.6 MB,नहीं मापा,5.5 MB,23.8 MB,41.2 MB
+इंस्टॉलेशन,सीधी dependencies,= Playwright और chromedp के साथ सबसे कम,1,6,1 (Python),6 (npm),58,38 (npm),1 (Go),9,1 (selenium)
+इंस्टॉलेशन,अलग driver,"= Puppeteer, chromedp और DrissionPage की तरह",नहीं,"हाँ: chromedriver, geckodriver… (Selenium Manager डाउनलोड करता है)",नहीं; अपने ब्राउज़र डाउनलोड करता है,नहीं,chromedriver; CDP मोड में ज़रूरत नहीं,नहीं; ब्राउज़र के अंदर चलता है,नहीं,नहीं,"हाँ, Selenium के ज़रिए"
+पहुँच,भाषाएँ,▼ सिर्फ़ Python नेटिव है,"Python नेटिव; Node.js, Rust, Go, Java और C# CDP से","Java, Python, C#, Ruby, JavaScript","JavaScript, TypeScript, Python, Java, .NET","JavaScript, TypeScript",Python,"JavaScript, TypeScript",Go,Python,Python
+पहुँच,ब्राउज़र,"▼ सिर्फ़ Chromium: Firefox, Safari या WebKit नहीं","Chrome, Chromium, Edge","Chrome, Edge, Firefox, Safari","Chromium, Firefox, WebKit","Chrome, Firefox","Chrome, Edge, Firefox, Safari","Chrome, Edge, Electron, Firefox; WebKit प्रायोगिक","Chrome, Chromium","Chrome, Edge","Chrome, Firefox"
+पहुँच,सिस्टम,▼ macOS पर अभी टेस्ट नहीं हुआ,"Linux, Windows (macOS टेस्ट नहीं हुआ)","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows"
+फ़ीचर,Async,= Playwright और Puppeteer की तरह,हाँ (vigia.aio),नहीं (Python में sync API),हाँ,हाँ,"हाँ, CDP मोड में",अपनी कमांड कतार,goroutines,नहीं,नहीं
+फ़ीचर,नेटवर्क इंटरसेप्ट,"= Playwright, Puppeteer, Cypress और chromedp की तरह",हाँ,"हाँ, WebDriver BiDi से",हाँ,हाँ,"हाँ, CDP मोड में",हाँ,हाँ,सिर्फ़ सुनता है,नहीं (सिर्फ़ Selenium से)
+फ़ीचर,HAR,▲ सिर्फ़ Vigia और Playwright रिकॉर्ड और रीप्ले करते हैं,रिकॉर्ड और रीप्ले,नहीं,रिकॉर्ड और रीप्ले,नहीं,नहीं,नहीं,नहीं,नहीं,नहीं
+फ़ीचर,Recorder,"= Playwright, SeleniumBase और Selenium IDE की तरह",vigia-gravar,Selenium IDE (एक्सटेंशन),codegen,Chrome DevTools Recorder एक्सपोर्ट करता है,Recorder Mode,Cypress Studio,नहीं,नहीं,नहीं
+फ़ीचर,Test runner,"= pytest, SeleniumBase और pytest-playwright की तरह",pytest प्लगइन,भाषा का अपना,"Playwright Test, pytest-playwright",अपना कोई नहीं,"pytest, pynose, behave",अपना,भाषा का अपना,अपना कोई नहीं,अपना कोई नहीं
+फ़ीचर,मोबाइल इम्यूलेशन,"= Playwright, Puppeteer और chromedp की तरह",हाँ,"हाँ, Chrome में",हाँ,हाँ,हाँ,सिर्फ़ स्क्रीन साइज़,हाँ,सिर्फ़ user agent,नहीं (सिर्फ़ Selenium से)
+प्रोजेक्ट,नवीनतम वर्ज़न,"▼ नया प्रोजेक्ट, अभी कम रिलीज़",0.4.1 (2026-12-24),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
+प्रोजेक्ट,मेंटेनर,"▼ नया प्रोजेक्ट, अभी कोई कम्युनिटी नहीं",नया प्रोजेक्ट,Selenium Project,Microsoft,Google,Michael Mintz,Cypress.io,कम्युनिटी,g1879,Michael Herrmann; लेखक के अनुसार कम मेंटेनेंस
+प्रोजेक्ट,लाइसेंस,"= SeleniumBase, Cypress, chromedp और Helium वाला ही लाइसेंस",MIT,Apache-2.0,Apache-2.0,Apache-2.0,MIT,MIT,MIT,निजी और पढ़ाई के लिए; व्यावसायिक उपयोग अनुमति से,MIT

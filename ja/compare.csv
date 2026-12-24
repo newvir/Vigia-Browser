@@ -1,0 +1,25 @@
+﻿,項目,Vigia の結果,Vigia,Selenium,Playwright,Puppeteer,SeleniumBase,Cypress,chromedp,DrissionPage,Helium
+測定,アイドル時の RAM,▲ 測定したなかで最小,159 MB,310 MB,294 MB,312 MB,342 MB,未測定,304 MB,389 MB,364 MB
+測定,重いページでのピーク,▲ 測定したなかで最小,327 MB,478 MB,466 MB,477 MB,523 MB,未測定,465 MB,547 MB,534 MB
+測定,アイドル時のプロセス数,= Playwright と並んで最少,6,11,6,11,11,未測定,13,14,11
+測定,ブラウザ起動,▲ 測定したなかで最速,0.08 s,0.45 s,0.43 s,0.25 s,0.43 s,未測定,0.30 s,0.56 s,0.62 s
+測定,クリック,▲ 測定したなかで最速,5.3 ms,76.3 ms,36.9 ms,33.0 ms,112.7 ms,未測定,7.5 ms,264.9 ms,349.2 ms
+測定,入力,▲ 測定したなかで最速,5.4 ms,44.7 ms,6.9 ms,16.3 ms,50.4 ms,未測定,13.4 ms,24.1 ms,191.1 ms
+測定,要素を探してテキストを読む,= 最速の chromedp と Playwright に近い,2.6 ms,21.8 ms,2.5 ms,6.9 ms,46.2 ms,未測定,2.3 ms,9.7 ms,82.0 ms
+測定,JS 実行,▼ 2 位。chromedp だけが速い,1.25 ms,8.13 ms,2.09 ms,1.39 ms,8.64 ms,未測定,0.49 ms,1.40 ms,9.86 ms
+測定,ページ移動,▲ 測定したなかで最速,12 ms,27 ms,13 ms,21 ms,29 ms,未測定,21 ms,40 ms,41 ms
+インストール,インストールサイズ（ブラウザを除く）,▲ 測定したなかで最小,1.0 MB,40.9 MB,168.8 MB,26.3 MB,101.6 MB,未測定,5.5 MB,23.8 MB,41.2 MB
+インストール,直接依存,= Playwright、chromedp と並んで最少,1,6,1（Python）,6（npm）,58,38（npm）,1（Go）,9,1（selenium）
+インストール,別の driver,= Puppeteer、chromedp、DrissionPage と同じ,なし,必要：chromedriver、geckodriver…（Selenium Manager が取得）,不要。独自のブラウザを取得,なし,chromedriver。CDP モードでは不要,不要。ブラウザ内で動作,なし,なし,必要（Selenium 経由）
+対応範囲,言語,▼ ネイティブは Python だけ,Python はネイティブ。Node.js、Rust、Go、Java、C# は CDP 経由,"Java, Python, C#, Ruby, JavaScript","JavaScript, TypeScript, Python, Java, .NET","JavaScript, TypeScript",Python,"JavaScript, TypeScript",Go,Python,Python
+対応範囲,ブラウザ,▼ Chromium のみ：Firefox、Safari、WebKit なし,"Chrome, Chromium, Edge","Chrome, Edge, Firefox, Safari","Chromium, Firefox, WebKit","Chrome, Firefox","Chrome, Edge, Firefox, Safari",Chrome、Edge、Electron、Firefox。WebKit は実験的,"Chrome, Chromium","Chrome, Edge","Chrome, Firefox"
+対応範囲,OS,▼ macOS は未テスト,Linux、Windows（macOS は未テスト）,"Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows"
+機能,Async,= Playwright、Puppeteer と同じ,あり（vigia.aio）,なし（Python は同期 API）,あり,あり,あり（CDP モード）,独自のコマンドキュー,goroutines,なし,なし
+機能,ネットワークのインターセプト,= Playwright、Puppeteer、Cypress、chromedp と同じ,あり,あり（WebDriver BiDi）,あり,あり,あり（CDP モード）,あり,あり,監視のみ,なし（Selenium 経由のみ）
+機能,HAR,▲ 記録と再生ができるのは Vigia と Playwright だけ,記録と再生,なし,記録と再生,なし,なし,なし,なし,なし,なし
+機能,Recorder,= Playwright、SeleniumBase、Selenium IDE と同じ,vigia-gravar,Selenium IDE（拡張機能）,codegen,Chrome DevTools Recorder から出力,Recorder Mode,Cypress Studio,なし,なし,なし
+機能,Test runner,= pytest。SeleniumBase、pytest-playwright と同じ,pytest プラグイン,言語標準のもの,"Playwright Test, pytest-playwright",独自のものなし,"pytest, pynose, behave",独自,言語標準のもの,独自のものなし,独自のものなし
+機能,モバイルエミュレーション,= Playwright、Puppeteer、chromedp と同じ,あり,あり（Chrome のみ）,あり,あり,あり,画面サイズのみ,あり,user agent のみ,なし（Selenium 経由のみ）
+プロジェクト,最新バージョン,▼ 新しいプロジェクトで、リリースはまだ少ない,0.4.1 (2026-12-24),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
+プロジェクト,メンテナー,▼ 新しいプロジェクトで、コミュニティはまだない,新しいプロジェクト,Selenium Project,Microsoft,Google,Michael Mintz,Cypress.io,コミュニティ,g1879,Michael Herrmann。作者によるとメンテナンスは少なめ
+プロジェクト,ライセンス,= SeleniumBase、Cypress、chromedp、Helium と同じ,MIT,Apache-2.0,Apache-2.0,Apache-2.0,MIT,MIT,MIT,個人・学習用途。商用は許可が必要,MIT

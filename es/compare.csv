@@ -1,0 +1,25 @@
+﻿,Punto,Resultado de Vigia,Vigia,Selenium,Playwright,Puppeteer,SeleniumBase,Cypress,chromedp,DrissionPage,Helium
+Medido,RAM en reposo,▲ El menor de todos los medidos,159 MB,310 MB,294 MB,312 MB,342 MB,no medido,304 MB,389 MB,364 MB
+Medido,Pico en una página pesada,▲ El menor de todos los medidos,327 MB,478 MB,466 MB,477 MB,523 MB,no medido,465 MB,547 MB,534 MB
+Medido,Procesos en reposo,= Empata con Playwright como el que usa menos,6,11,6,11,11,no medido,13,14,11
+Medido,Abrir el navegador,▲ El más rápido de todos los medidos,"0,08 s","0,45 s","0,43 s","0,25 s","0,43 s",no medido,"0,30 s","0,56 s","0,62 s"
+Medido,Clic,▲ El más rápido de todos los medidos,"5,3 ms","76,3 ms","36,9 ms","33,0 ms","112,7 ms",no medido,"7,5 ms","264,9 ms","349,2 ms"
+Medido,Escribir,▲ El más rápido de todos los medidos,"5,4 ms","44,7 ms","6,9 ms","16,3 ms","50,4 ms",no medido,"13,4 ms","24,1 ms","191,1 ms"
+Medido,Buscar elemento y leer texto,"= Cerca de los más rápidos, chromedp y Playwright","2,6 ms","21,8 ms","2,5 ms","6,9 ms","46,2 ms",no medido,"2,3 ms","9,7 ms","82,0 ms"
+Medido,Ejecutar JS,▼ Segundo; solo chromedp es más rápido,"1,25 ms","8,13 ms","2,09 ms","1,39 ms","8,64 ms",no medido,"0,49 ms","1,40 ms","9,86 ms"
+Medido,Navegar a una página,▲ El más rápido de todos los medidos,12 ms,27 ms,13 ms,21 ms,29 ms,no medido,21 ms,40 ms,41 ms
+Instalación,"Tamaño instalado, sin el navegador",▲ El menor de todos los medidos,"1,0 MB","40,9 MB","168,8 MB","26,3 MB","101,6 MB",no medido,"5,5 MB","23,8 MB","41,2 MB"
+Instalación,Dependencias directas,= Empata en el mínimo con Playwright y chromedp,1,6,1 (Python),6 (npm),58,38 (npm),1 (Go),9,1 (selenium)
+Instalación,Driver aparte,"= Como Puppeteer, chromedp y DrissionPage",no,"sí: chromedriver, geckodriver… (Selenium Manager los descarga)",no; descarga sus propios navegadores,no,chromedriver; el modo CDP no lo necesita,no; corre dentro del navegador,no,no,"sí, a través de Selenium"
+Alcance,Lenguajes,▼ Solo Python es nativo,"Python nativo; Node.js, Rust, Go, Java y C# por CDP","Java, Python, C#, Ruby, JavaScript","JavaScript, TypeScript, Python, Java, .NET","JavaScript, TypeScript",Python,"JavaScript, TypeScript",Go,Python,Python
+Alcance,Navegadores,"▼ Solo Chromium: sin Firefox, Safari ni WebKit","Chrome, Chromium, Edge","Chrome, Edge, Firefox, Safari","Chromium, Firefox, WebKit","Chrome, Firefox","Chrome, Edge, Firefox, Safari","Chrome, Edge, Electron, Firefox; WebKit experimental","Chrome, Chromium","Chrome, Edge","Chrome, Firefox"
+Alcance,Sistemas,▼ macOS aún sin probar,"Linux, Windows (macOS sin probar)","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows"
+Funciones,Async,= Como Playwright y Puppeteer,sí (vigia.aio),no (API síncrona en Python),sí,sí,"sí, en modo CDP",cola de comandos propia,goroutines,no,no
+Funciones,Interceptar la red,"= Como Playwright, Puppeteer, Cypress y chromedp",sí,"sí, con WebDriver BiDi",sí,sí,"sí, en modo CDP",sí,sí,solo escucha,no (solo a través de Selenium)
+Funciones,HAR,▲ Solo Vigia y Playwright graban y reproducen,graba y reproduce,no,graba y reproduce,no,no,no,no,no,no
+Funciones,Recorder,"= Como Playwright, SeleniumBase y Selenium IDE",vigia-gravar,Selenium IDE (extensión),codegen,Recorder de Chrome DevTools exporta,Recorder Mode,Cypress Studio,no,no,no
+Funciones,Test runner,"= pytest, como SeleniumBase y pytest-playwright",plugin de pytest,el del lenguaje,"Playwright Test, pytest-playwright",ninguno propio,"pytest, pynose, behave",propio,el del lenguaje,ninguno propio,ninguno propio
+Funciones,Emulación móvil,"= Como Playwright, Puppeteer y chromedp",sí,"sí, en Chrome",sí,sí,sí,solo tamaño de pantalla,sí,solo user agent,no (solo a través de Selenium)
+Proyecto,Última versión,"▼ Proyecto nuevo, con pocas versiones",0.4.1 (2026-12-24),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
+Proyecto,Quién lo mantiene,"▼ Proyecto nuevo, aún sin comunidad",proyecto nuevo,Selenium Project,Microsoft,Google,Michael Mintz,Cypress.io,comunidad,g1879,"Michael Herrmann; poco mantenimiento, según el autor"
+Proyecto,Licencia,"= La misma licencia que SeleniumBase, Cypress, chromedp y Helium",MIT,Apache-2.0,Apache-2.0,Apache-2.0,MIT,MIT,MIT,uso personal y de estudio; comercial solo con autorización,MIT

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if (location.hostname.endsWith(".github.io")) { const p = location.pathname.split("/")[1]; if (p) document.write('<base href="/' + p + '/">'); }</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · Vigia</title>
+<meta name="description" content="The URL may have changed or be misspelled.">
+<meta name="claude:search" content="Website and docs for Vigia (vigia-browser), a lightweight Python library that drives Chrome directly over CDP. Memory and speed numbers, features, an 8-step tutorial, examples in Python, Node.js, Rust, Go, Java and C#, a comparison table against Selenium, Playwright, Puppeteer and other tools, compatibility, and versions in several languages.">
+<script>
+(() => {
+  const r = document.documentElement;
+  const sistema = () => matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro';
+  const doVisor = () => r.dataset.theme === 'light' ? 'claro' : r.dataset.theme === 'dark' ? 'escuro' : sistema();
+  let salvo = null;
+  try { salvo = localStorage.getItem('vigia-tema'); } catch (e) {}
+  r.dataset.tema = salvo || doVisor();
+  if (!salvo) {
+    new MutationObserver(() => { r.dataset.tema = doVisor(); }).observe(r, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (!r.dataset.temaFixo) r.dataset.tema = doVisor(); });
+  }
+})();
+</script>
+<link rel="icon" href="favicon.png">
+<meta property="og:title" content="Vigia">
+<meta property="og:description" content="Lightweight browser automation: 159 MB idle, 5.3 ms per click.">
+<meta property="og:image" content="vigia-og.jpg">
+<meta property="og:locale" content="en_US">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vigia.css">
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="marca" href="index.html" aria-label="Vigia, go to home page"><img src="icone.png" alt=""> <span>Vigia</span></a>
+  <div class="links"><a href="index.html#tutorial">Tutorial</a><a href="index.html#como-usar">Languages</a><a href="about.html">About</a></div>
+  <details class="idioma"><summary aria-label="Language"><span aria-hidden="true">文A</span> EN</summary><ul><li><a href="index.html" hreflang="en" lang="en">English<small>EN</small></a></li><li><a href="pt/index.html" hreflang="pt-BR" lang="pt-BR">Português<small>PT</small></a></li><li><a href="es/index.html" hreflang="es" lang="es">Español<small>ES</small></a></li><li><a href="zh/index.html" hreflang="zh-Hans" lang="zh-Hans">简体中文<small>ZH</small></a></li><li><a href="ja/index.html" hreflang="ja" lang="ja">日本語<small>JA</small></a></li><li><a href="hi/index.html" hreflang="hi" lang="hi">हिन्दी<small>HI</small></a></li><li><a href="ru/index.html" hreflang="ru" lang="ru">Русский<small>RU</small></a></li><li><a href="fr/index.html" hreflang="fr" lang="fr">Français<small>FR</small></a></li><li><a href="de/index.html" hreflang="de" lang="de">Deutsch<small>DE</small></a></li><li><a href="ko/index.html" hreflang="ko" lang="ko">한국어<small>KO</small></a></li></ul></details>
+  <button id="tema" type="button" data-claro="Light" data-escuro="Dark" data-a-claro="Switch to light mode" data-a-escuro="Switch to dark mode"><i aria-hidden="true"></i><span>Light</span></button>
+</div></nav>
+<main class="band erro">
+  <div>
+    <div class="n404">404</div>
+    <h1 data-e="e_h">This page doesn't exist</h1>
+    <p data-e="e_p">The URL may have changed or be misspelled.</p>
+    <img class="grav" src="erro-404.webp" width="620" height="620" alt="Engraving of the Vigia mascot shrugging next to a broken browser window" data-e-alt="alt_404">
+    <div class="ir"><a href="index.html" data-e="e_inicio" data-e-href="index.html">Back to home</a><a href="index.html#tutorial" data-e="e_tut" data-e-href="index.html#tutorial">See the tutorial</a></div>
+  </div>
+</main>
+<footer class="band">
+  <div class="wrap">
+    <img loading="lazy" decoding="async" src="adesivo.webp" width="620" height="754" alt="">
+    <div><div class="f1">Vigia</div><p>Package vigia-browser 0.4.1 · Python 3.10 or newer · Linux and Windows · MIT © 2026 Newvir</p></div>
+    <p class="dir"><a href="index.html">Back to home</a></p>
+  </div>
+</footer>
+<script type="application/json" id="t">{"_lang": "en", "copiar": "Copy", "copiado": "Copied", "copiar_erro": "Select and copy"}</script>
+<script type="application/json" id="e404">{"en": {"_lang": "en", "_dir": "", "e_title": "Page not found · Vigia", "e_h": "This page doesn't exist", "e_p": "The URL may have changed or be misspelled.", "e_inicio": "Back to home", "e_tut": "See the tutorial", "alt_404": "Engraving of the Vigia mascot shrugging next to a broken browser window"}, "pt": {"_lang": "pt-BR", "_dir": "pt", "e_title": "Página não encontrada · Vigia", "e_h": "Essa página não existe", "e_p": "A URL pode ter mudado ou estar escrita errado.", "e_inicio": "Voltar ao início", "e_tut": "Ver o tutorial", "alt_404": "Gravura da mascote do Vigia dando de ombros ao lado de uma janela de navegador quebrada"}, "es": {"_lang": "es", "_dir": "es", "e_title": "Página no encontrada · Vigia", "e_h": "Esta página no existe", "e_p": "La URL puede haber cambiado o estar mal escrita.", "e_inicio": "Volver al inicio", "e_tut": "Ver el tutorial", "alt_404": "Grabado de la mascota de Vigia encogiéndose de hombros junto a una ventana de navegador rota"}, "zh": {"_lang": "zh-Hans", "_dir": "zh", "e_title": "页面未找到 · Vigia", "e_h": "这个页面不存在", "e_p": "URL 可能已经变化或拼写有误。", "e_inicio": "回到首页", "e_tut": "查看教程", "alt_404": "版画风格的 Vigia 吉祥物耸着肩，旁边是一个破碎的浏览器窗口"}, "ja": {"_lang": "ja", "_dir": "ja", "e_title": "ページが見つかりません · Vigia", "e_h": "このページは存在しません", "e_p": "URL が変わったか、つづりが違うかもしれません。", "e_inicio": "トップへ戻る", "e_tut": "チュートリアルを見る", "alt_404": "壊れたブラウザウィンドウの横で肩をすくめる Vigia マスコットの版画"}, "hi": {"_lang": "hi", "_dir": "hi", "e_title": "पेज नहीं मिला · Vigia", "e_h": "यह पेज मौजूद नहीं है", "e_p": "URL बदल गया होगा या उसकी वर्तनी गलत है।", "e_inicio": "होम पर वापस", "e_tut": "ट्यूटोरियल देखें", "alt_404": "टूटी ब्राउज़र विंडो के पास कंधे उचकाती Vigia मैस्कॉट की नक्काशी"}, "ru": {"_lang": "ru", "_dir": "ru", "e_title": "Страница не найдена · Vigia", "e_h": "Такой страницы нет", "e_p": "Возможно, URL изменился или в нём опечатка.", "e_inicio": "На главную", "e_tut": "Открыть учебник", "alt_404": "Гравюра: маскот Vigia пожимает плечами рядом с разбитым окном браузера"}, "fr": {"_lang": "fr", "_dir": "fr", "e_title": "Page introuvable · Vigia", "e_h": "Cette page n'existe pas", "e_p": "L'URL a peut-être changé ou contient une faute.", "e_inicio": "Retour à l'accueil", "e_tut": "Voir le tutoriel", "alt_404": "Gravure de la mascotte de Vigia qui hausse les épaules à côté d'une fenêtre de navigateur cassée"}, "de": {"_lang": "de", "_dir": "de", "e_title": "Seite nicht gefunden · Vigia", "e_h": "Diese Seite gibt es nicht", "e_p": "Die URL hat sich vielleicht geändert oder ist falsch geschrieben.", "e_inicio": "Zur Startseite", "e_tut": "Zum Tutorial", "alt_404": "Stich des Vigia-Maskottchens, das neben einem kaputten Browserfenster mit den Schultern zuckt"}, "ko": {"_lang": "ko", "_dir": "ko", "e_title": "페이지를 찾을 수 없음 · Vigia", "e_h": "이 페이지는 없습니다", "e_p": "URL이 바뀌었거나 철자가 틀렸을 수 있습니다.", "e_inicio": "홈으로 돌아가기", "e_tut": "튜토리얼 보기", "alt_404": "깨진 브라우저 창 옆에서 어깨를 으쓱하는 Vigia 마스코트 판화"}}</script>
+<script src="vigia.js"></script>
+</body>
+</html>

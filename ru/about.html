@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>О Vigia · Vigia</title>
+<meta name="description" content="Карточка Vigia: пакет, версии, как он общается с Chrome, лёгкий браузер и модули.">
+<meta name="claude:search" content="Сайт и документация Vigia (vigia-browser) — лёгкой библиотеки Python, которая управляет Chrome напрямую через CDP. Цифры по памяти и скорости, возможности, учебник из 8 шагов, примеры на Python, Node.js, Rust, Go, Java и C#, сравнительная таблица с Selenium, Playwright, Puppeteer и другими инструментами, совместимость и версии на нескольких языках.">
+<script>
+(() => {
+  const r = document.documentElement;
+  const sistema = () => matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro';
+  const doVisor = () => r.dataset.theme === 'light' ? 'claro' : r.dataset.theme === 'dark' ? 'escuro' : sistema();
+  let salvo = null;
+  try { salvo = localStorage.getItem('vigia-tema'); } catch (e) {}
+  r.dataset.tema = salvo || doVisor();
+  if (!salvo) {
+    new MutationObserver(() => { r.dataset.tema = doVisor(); }).observe(r, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (!r.dataset.temaFixo) r.dataset.tema = doVisor(); });
+  }
+})();
+</script>
+<link rel="icon" href="../favicon.png">
+<link rel="alternate" hreflang="en" href="../about.html">
+<link rel="alternate" hreflang="pt-BR" href="../pt/about.html">
+<link rel="alternate" hreflang="es" href="../es/about.html">
+<link rel="alternate" hreflang="zh-Hans" href="../zh/about.html">
+<link rel="alternate" hreflang="ja" href="../ja/about.html">
+<link rel="alternate" hreflang="hi" href="../hi/about.html">
+<link rel="alternate" hreflang="ru" href="../ru/about.html">
+<link rel="alternate" hreflang="fr" href="../fr/about.html">
+<link rel="alternate" hreflang="de" href="../de/about.html">
+<link rel="alternate" hreflang="ko" href="../ko/about.html">
+<link rel="alternate" hreflang="x-default" href="../about.html">
+<meta property="og:title" content="Vigia">
+<meta property="og:description" content="Лёгкая автоматизация браузера: 159 МБ в простое, 5,3 мс на клик.">
+<meta property="og:image" content="../vigia-og.jpg">
+<meta property="og:locale" content="ru_RU">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vigia.css">
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="marca" href="index.html" aria-label="Vigia, на главную"><img src="../icone.png" alt=""> <span>Vigia</span></a>
+  <div class="links"><a href="index.html#tutorial">Учебник</a><a href="index.html#como-usar">Языки</a><a href="index.html#comparar">Сравнение</a><a href="#ficha">Карточка</a><a href="#como-funciona">Как работает</a><a href="#versoes">Версии</a></div>
+  <details class="idioma"><summary aria-label="Язык"><span aria-hidden="true">文A</span> RU</summary><ul><li><a href="../about.html" hreflang="en" lang="en">English<small>EN</small></a></li><li><a href="../pt/about.html" hreflang="pt-BR" lang="pt-BR">Português<small>PT</small></a></li><li><a href="../es/about.html" hreflang="es" lang="es">Español<small>ES</small></a></li><li><a href="../zh/about.html" hreflang="zh-Hans" lang="zh-Hans">简体中文<small>ZH</small></a></li><li><a href="../ja/about.html" hreflang="ja" lang="ja">日本語<small>JA</small></a></li><li><a href="../hi/about.html" hreflang="hi" lang="hi">हिन्दी<small>HI</small></a></li><li><a href="../ru/about.html" hreflang="ru" lang="ru" aria-current="page">Русский<small>RU</small></a></li><li><a href="../fr/about.html" hreflang="fr" lang="fr">Français<small>FR</small></a></li><li><a href="../de/about.html" hreflang="de" lang="de">Deutsch<small>DE</small></a></li><li><a href="../ko/about.html" hreflang="ko" lang="ko">한국어<small>KO</small></a></li></ul></details>
+  <button id="tema" type="button" data-claro="Светлая" data-escuro="Тёмная" data-a-claro="Включить светлую тему" data-a-escuro="Включить тёмную тему"><i aria-hidden="true"></i><span>Светлая</span></button>
+</div></nav>
+<header class="band papel s-hero" id="ficha">
+  <div class="wrap">
+    <div>
+      <h1>О Vigia</h1>
+      <svg class="pincel" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13 C 80 3, 180 21, 260 9 S 370 7, 396 11" fill="none" stroke="#1b1714" stroke-width="7" stroke-linecap="round" opacity=".85"/></svg>
+      <p class="lead">Библиотека Python, которая управляет Chrome напрямую через Chrome DevTools Protocol (CDP), со знакомым API и возможностями для сети, HAR, recorder и async.</p>
+      <dl class="ficha-t">
+        <div><dt>Пакет</dt><dd>vigia-browser</dd></div>
+        <div><dt>Версия</dt><dd>0.4.1</dd></div>
+        <div><dt>Import</dt><dd>import vigia</dd></div>
+        <div><dt>Python</dt><dd>3.10 или новее</dd></div>
+        <div><dt>Зависимость</dt><dd>websocket-client</dd></div>
+        <div><dt>Системы</dt><dd>Linux, Windows</dd></div>
+        <div><dt>Браузер по умолчанию</dt><dd>chrome-headless-shell</dd></div>
+        <div><dt>Команды</dt><dd>vigia-instalar, vigia-gravar</dd></div>
+        <div><dt>pytest</dt><dd>fixtures aba и navegador</dd></div>
+      </dl>
+    </div>
+    <img loading="lazy" decoding="async" src="../sumi-b.webp" width="466" height="1000" alt="Маскот Vigia, нарисованный тушью суми, в длинном пальто и сапогах">
+  </div>
+</header>
+<section class="band" id="como-funciona">
+  <div class="wrap">
+    <h2>Как он общается с Chrome</h2>
+    <div class="fluxo">
+      <div class="trilho v"><b>Vigia</b><span>ваш скрипт</span><i>WebSocket CDP →</i><span>chrome-headless-shell</span><span class="fim">2 процесса · 137 МБ в простое</span></div>
+    </div>
+  </div>
+</section>
+<section class="band papel" id="pecas">
+  <div class="wrap">
+    <div class="pecas-topo"><h2>Три части лёгкого браузера</h2><img loading="lazy" decoding="async" src="../sumi-a.webp" width="446" height="1000" alt="Маскот Vigia тушью суми, смотрит через плечо"></div>
+    <div class="pecas">
+      <div><h3><span>1</span>chrome-headless-shell</h3><ul><li>Chrome без интерфейса, из Chrome for Testing.</li><li>Диск: 281 МБ, или 234 МБ только с en-US и pt-BR.</li><li>Загрузка: 132 МБ, или 103 МБ.</li></ul></div>
+      <div><h3><span>2</span>Flags preset leve</h3><ul>
+        <li><code>--no-zygote</code>, <code>--no-sandbox</code> (Linux)</li>
+        <li><code>--in-process-gpu</code>, <code>--renderer-process-limit=1</code></li>
+        <li><code>NetworkServiceInProcess2</code>, <code>site-per-process</code> off</li>
+        <li><code>--disk-cache-size=1</code>, <code>--aggressive-cache-discard</code></li></ul></div>
+      <div><h3><span>3</span>Настройка V8</h3><ul>
+        <li><code>--max-old-space-size=256</code></li>
+        <li><code>--optimize-for-size</code></li>
+        <li>Пик на тяжёлой странице: 269 МБ.</li></ul></div>
+    </div>
+  </div>
+</section>
+<section class="band" id="modulos">
+  <div class="wrap dois">
+    <div><h2>Модули пакета</h2>
+      <div class="scroll" style="margin-top:20px"><table class="mods"><tbody><tr><td>navegador.py</td><td>Navegador, Tab, Element, By, Keys и исключения</td></tr><tr><td>recursos.py</td><td>сеть, эмуляция, HAR, сессии, клавиатура, мышь и shadow DOM</td></tr><tr><td>cdp.py</td><td>WebSocket-соединение с браузером</td></tr><tr><td>flags.py</td><td>presets leve и seguro</td></tr><tr><td>aio.py</td><td>async-версия</td></tr><tr><td>gravar.py</td><td>vigia-gravar</td></tr><tr><td>instalar.py</td><td>vigia-instalar</td></tr><tr><td>pytest_plugin.py</td><td>fixtures для pytest</td></tr></tbody></table></div></div>
+    <div id="versoes" class="papel" style="padding:24px;border-radius:12px"><h2>Версии</h2>
+      <ol class="versoes"><li><b>0.1</b><span>Прямой CDP, без driver, и настройка V8.</span></li><li><b>0.2</b><span>Сеть, wait, эмуляция, сессии, drag and drop, upload, shadow DOM.</span></li><li><b>0.3</b><span>Windows, async, HAR, recorder и плагин pytest.</span></li><li><b>0.4</b><span>Новое имя vigia-browser и import vigia.</span></li></ol></div>
+  </div>
+</section>
+<footer class="band">
+  <div class="wrap">
+    <img loading="lazy" decoding="async" src="../adesivo.webp" width="620" height="754" alt="">
+    <div><div class="f1">Vigia</div><p>Пакет vigia-browser 0.4.1 · Python 3.10 или новее · Linux и Windows · MIT © 2026 Newvir</p></div>
+    <p class="dir"><a href="index.html">На главную</a></p>
+  </div>
+</footer>
+<script type="application/json" id="t">{"_lang": "ru", "_nome": "Русский", "_dir": "ru", "n_num": "Цифры", "n_rec": "Возможности", "n_tut": "Учебник", "n_ling": "Языки", "n_cmp": "Сравнение", "n_compat": "Совместимость", "n_sobre": "О проекте", "n_mig": "Миграция", "marca_aria": "Vigia, наверх", "marca_inicio": "Vigia, на главную", "tema_claro": "Светлая", "tema_escuro": "Тёмная", "tema_a_claro": "Включить светлую тему", "tema_a_escuro": "Включить тёмную тему", "idioma": "Язык", "copiar": "Копировать", "copiado": "Скопировано", "copiar_erro": "Выделите и скопируйте", "instalar": "Установка", "lead": "Автоматизация браузера, которая <b>почти ничего не весит<\/b>. Ваш код говорит с Chrome напрямую через CDP, без посредников.", "st_ram": "в простое", "st_click": "на клик", "st_start": "на запуск", "num_h": "По-настоящему лёгкий", "num_lead": "Весь браузер в простое умещается в 159 МБ. Клик занимает 5,3 мс.", "ficha": "Linux (Ubuntu 24.04) · Xeon 2,1 ГГц, 4 ядра · 16 ГБ · Chrome 159 · Vigia 0.4.1, пресет seguro (по умолчанию) · Python 3.13 · RAM: PSS Python + Chrome · медиана 10 прогонов", "grande_sub": "на клик", "cifras": [["159 МБ", "RAM в простое", "Python + Chrome"], ["327 МБ", "Пик на тяжёлой странице", "120 картинок, 3000 строк, JS каждые 100 мс"], ["6", "Процессов в простое", ""], ["0,08 с", "Запуск браузера", ""], ["5,3 мс", "Клик", ""], ["5,4 мс", "Ввод текста", ""], ["2,6 мс", "Найти элемент и прочитать текст", ""], ["1,25 мс", "Выполнить JS", ""], ["12 мс", "Переход на страницу", ""], ["137 МБ", "RAM в простое, пресет leve", ""]], "rec_h": "Всё, что Vigia уже умеет", "recursos": [["Прямой CDP, без driver", "JS выполняется за 1,25 мс, элемент находится за 2,6 мс. Одна зависимость: <code>websocket-client<\/code>."], ["Знакомый API", "<code>find_element<\/code>, <code>By<\/code>, <code>Keys<\/code>, <code>send_keys<\/code>, <code>execute_script<\/code>, cookies, iframe, alert и вкладки — с привычными именами."], ["Wait там, где нужно", "<code>timeout=<\/code> в любом поиске, <code>wait_visible<\/code>, <code>wait_for_url<\/code>, <code>wait_for_network_idle<\/code> и implicit wait."], ["Перехват сети", "<code>nav.route()<\/code> отвечает на request, блокирует или изменяет его. Также слушает request, response и console страницы."], ["Запись и воспроизведение HAR", "<code>start_har<\/code> записывает трафик; <code>route_from_har<\/code> воспроизводит всё при выключенном сервере."], ["Recorder", "<code>vigia-gravar URL<\/code> открывает Chrome, вы работаете с сайтом, а он пишет скрипт."], ["Async", "<code>vigia.aio<\/code>: тот же API с await, много вкладок одновременно."], ["Плагин pytest", "Fixtures <code>aba<\/code> и <code>navegador<\/code>. Если тест падает, сохраняет screenshot и HTML."], ["Эмуляция", "Мобильные устройства, GPS, часовой пояс, язык, dark mode, офлайн и медленная сеть."], ["Сессии", "Сохранение и загрузка логина, постоянный профиль, изолированная вкладка инкогнито и подключение к уже открытому Chrome."], ["Настоящие мышь и клавиатура", "Drag and drop (HTML5 и мышью), hover, двойной клик, правый клик, upload и select."], ["Linux и Windows", "Flags меняются под систему, а установщик скачивает нужный пакет для каждой."]], "tut_h": "Учебник из 8 шагов", "tut_intro": "Команды и синтаксис Vigia от открытия до закрытия. Начиная с шага 2, код пишется внутри <code>with<\/code> из шага 1.", "passos": [["Открыть и закрыть", "<code>with<\/code> открывает браузер и закрывает его в конце. Без него вызовите <code>nav.quit()<\/code>."], ["Навигация", "<code>get<\/code>, <code>back<\/code>, <code>forward<\/code>, <code>refresh<\/code>, <code>title<\/code> и <code>current_url<\/code>."], ["Поиск элементов", "<code>By.ID<\/code>, <code>NAME<\/code>, <code>CSS_SELECTOR<\/code>, <code>XPATH<\/code>, <code>TAG_NAME<\/code>, <code>CLASS_NAME<\/code>, <code>LINK_TEXT<\/code>. С <code>timeout=<\/code> ждёт появления элемента."], ["Ввод, выбор и upload", "<code>fill<\/code> очищает и вводит. <code>send_keys<\/code> принимает <code>Keys.ENTER<\/code>, <code>Keys.TAB<\/code> и другие клавиши."], ["Wait", "Один implicit wait на всё или wait по элементу, по JavaScript или по URL."], ["Чтение страницы", "<code>text<\/code>, <code>get_attribute<\/code>, <code>is_displayed<\/code> и JavaScript с возвращаемым значением."], ["Alert, iframe и вкладки", "<code>wait_alert<\/code>, <code>frame(el)<\/code>, <code>new_tab<\/code>, <code>switch_to_tab<\/code> и <code>close_tab<\/code>."], ["Screenshot и PDF", "<code>save_screenshot<\/code> с <code>full_page<\/code> или без; <code>print_page<\/code> возвращает байты PDF."]], "ling_h": "Языки", "ling_p": "Python: нативно. Node.js, Rust, Go, Java и C#: через CDP, с подключением к браузеру Vigia.", "nativo": "нативно", "via_cdp": "через CDP", "java_nota": "Для запуска: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1", "rust_cmt": "# только для рецептов сети и cookies", "p_instale": "Установите", "p_subir": "Запустите браузер Vigia", "p_inicio": "Быстрый старт", "p_receitas": "Рецепты", "p_ref": "Краткий справочник", "subir_txt": "Headless shell: <code>vigia-instalar<\/code> или <code>npx @puppeteer/browsers install chrome-headless-shell@stable<\/code>, а <code>VIGIA_CHROME<\/code> указывает на бинарник. Скрипт запускает браузер с flags preset leve, CDP на порту 9222.", "sistema": "Система", "rode_com": "запуск", "aviso": "<b>Порт 9222 даёт полный контроль над браузером.<\/b> Chrome слушает только 127.0.0.1; не открывайте этот порт в сеть.", "inicio_txt": "Открывает логин, вводит имя и пароль, кликает, ждёт панель, делает screenshot и закрывается.", "ref_txt": "Методы объекта nav (текущая вкладка) и элементов.", "receitas": {"esperas": "Wait", "rede": "Перехват сети", "cookies": "Cookies и логин", "downloads": "Загрузки"}, "ref": [["Открыть и закрыть", ["Открывает браузер. С \"with\" закрывается сам. Опции: pasta_download, perfil, proxy, bloquear_imagens, js_compacto, headless.", "Подключается к уже открытому браузеру (порт 9222).", "Закрывает или только отключается, если был conectar()."]], ["Навигация", ["Открывает страницу и ходит по истории.", "Заголовок, URL и HTML страницы.", "Ждёт начала и конца навигации."]], ["Поиск элементов", ["Находит один; с timeout ждёт появления. By: ID, NAME, CSS_SELECTOR, XPATH, TAG_NAME, CLASS_NAME, LINK_TEXT.", "Находит все.", "Ждёт видимости и возвращает элемент.", "Implicit wait для всех поисков."]], ["Работа с элементом", ["Клик, очистить и ввести, отправить клавиши.", "Прочитать элемент.", "Мышь.", "Select и upload."]], ["Wait", ["Пока JS-выражение не станет истинным.", "Пока не сменится URL.", "Пока сеть не затихнет.", "Alert."]], ["JavaScript", ["Выполняет JS на странице; принимает элементы как аргументы.", "Выполняется перед загрузкой каждой страницы.", "Страница вызывает функцию Python."]], ["Сеть", ["Перехват; fn получает req и вызывает req.fulfill(), req.abort() или req.continue_().", "Слушает трафик.", "Headers и HTTP-авторизация.", "Офлайн или медленная сеть."]], ["Сессия", ["Cookies.", "Сохраняет и загружает логин (cookies и localStorage).", "Изолированная вкладка инкогнито."]], ["Вкладки, frame и файлы", ["Вкладки.", "Работа внутри iframe.", "Screenshot и PDF.", "Ждёт загрузку и возвращает путь."]], ["Эмуляция и запись", ["Мобильные устройства, GPS, часовой пояс и язык.", "Записывает и воспроизводит трафик.", "Console и ошибки страницы.", "Любая команда CDP как есть."]]], "cmp_h": "Vigia и другие инструменты", "cmp_p": "Пункт за пунктом: где Vigia выигрывает, где проигрывает и где измерений пока нет.", "cmp_todos": "Все", "cmp_mais": "Vigia лучше", "cmp_menos": "Vigia хуже", "cmp_filtro": "Фильтр", "cmp_baixar_csv": "Скачать CSV", "cmp_baixar_xlsx": "Скачать XLSX", "cmp_ponto": "Пункт", "cmp_res": "Результат Vigia", "leg_mais": "лучше", "leg_menos": "хуже", "leg_igual": "примерно так же", "leg_nm": "нет измерений для сравнения", "cmp_ficha": "Всё измерено на одной машине скриптом benchmarks/run.py, каждый инструмент со своим браузером по умолчанию (Chrome 159): Vigia 0.4.1 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4. Cypress не измерялся: его бинарник не удалось скачать на тестовой машине. Linux (Ubuntu 24.04) · Xeon 2,1 ГГц, 4 ядра · 16 ГБ · Python 3.13 · RAM: PSS всего дерева процессов (runtime + driver + Chrome) · медиана 10 прогонов. JSON и CSV с разбросом лежат в папке benchmarks/resultados репозитория.", "cmp_fontes": "Версии, лицензии и зависимости: PyPI, npm и прокси модулей Go, на 24.12.2026. Только прямые зависимости, без extras.", "cmp_fora": "Не вошли в таблицу: pyppeteer (последний релиз в феврале 2024; сам проект рекомендует Playwright) и undetected-chromedriver (последний релиз в феврале 2024, активно не поддерживается).", "cmp_outros_nm": "Остальные: не измерено", "cmp": {"g_med": "Измерено", "g_inst": "Установка", "g_alc": "Охват", "g_rec": "Возможности", "g_proj": "Проект", "r_ram": "RAM в простое", "r_peak": "Пик на тяжёлой странице", "r_tabs": "5 открытых вкладок", "r_proc": "Процессов в простое", "r_start": "Запуск браузера", "r_click": "Клик", "r_type": "Ввод текста", "r_find": "Найти элемент и прочитать текст", "r_js": "Выполнить JS", "r_jspure": "Бенчмарк чистого JS", "r_disk": "Размер установки без браузера", "r_deps": "Прямые зависимости", "r_driver": "Отдельный driver", "r_langs": "Языки", "r_browsers": "Браузеры", "r_os": "Системы", "r_async": "Async", "r_net": "Перехват сети", "r_har": "HAR", "r_rec": "Recorder", "r_runner": "Test runner", "r_mobile": "Эмуляция мобильных", "r_version": "Последняя версия", "r_maint": "Кто поддерживает", "r_lic": "Лицензия", "nm": "не измерено", "yes": "да", "no": "нет", "none": "своего нет", "own": "свой", "v_sel_mais": "Лучше Selenium; остальные не измерялись", "v_sel_menos": "Хуже Selenium; остальные не измерялись", "v_nm": "Других измерений нет", "v_deps": "Меньше всех, наравне с Playwright и chromedp", "v_driver": "Как Puppeteer, chromedp и DrissionPage", "v_langs": "Нативно только Python", "v_browsers": "Только Chromium: без Firefox, Safari и WebKit", "v_os": "macOS пока не проверен", "v_async": "Как Playwright и Puppeteer", "v_net": "Как Playwright, Puppeteer, Cypress и chromedp", "v_har": "Записывают и воспроизводят только Vigia и Playwright", "v_rec": "Как Playwright, SeleniumBase и Selenium IDE", "v_runner": "pytest, как SeleniumBase и pytest-playwright", "v_mobile": "Как Playwright, Puppeteer и chromedp", "v_version": "Молодой проект, мало версий", "v_maint": "Новый проект, сообщества пока нет", "v_lic": "Та же лицензия, что у SeleniumBase, Cypress, chromedp и Helium", "disk_vigia": "пакет: 100 КБ · chrome-headless-shell: 281 МБ (234 МБ только с en-US и pt-BR) · загрузка: 132 МБ", "n1_py": "1 (Python)", "n6_npm": "6 (npm)", "n38_npm": "38 (npm)", "n1_go": "1 (Go)", "n1_sel": "1 (selenium)", "sel_driver": "да: chromedriver, geckodriver… (их скачивает Selenium Manager)", "pw_driver": "нет; скачивает свои браузеры", "sb_driver": "chromedriver; в режиме CDP не нужен", "cy_driver": "нет; работает внутри браузера", "he_driver": "да, через Selenium", "vigia_langs": "Python нативно; Node.js, Rust, Go, Java и C# через CDP", "cy_browsers": "Chrome, Edge, Electron, Firefox; WebKit экспериментально", "vigia_os": "Linux, Windows (macOS не проверен)", "yes_aio": "да (vigia.aio)", "sel_async": "нет (синхронный API в Python)", "sb_cdp": "да, в режиме CDP", "cy_async": "своя очередь команд", "go_async": "goroutines", "sel_net": "да, через WebDriver BiDi", "dp_listen": "только прослушивание", "no_own": "нет (только через Selenium)", "har_both": "запись и воспроизведение", "sel_ide": "Selenium IDE (расширение)", "pup_rec": "экспорт из Recorder в Chrome DevTools", "vigia_pytest": "плагин pytest", "lang_runner": "встроенный в язык", "sel_mobile": "да, в Chrome", "viewport": "только размер экрана", "ua_only": "только user agent", "unpub": "не опубликован", "vigia_maint": "новый проект", "community": "сообщество", "he_maint": "Michael Herrmann; по словам автора, поддержки мало", "nolic": "ещё не выбрана", "dp_lic": "личное и учебное использование; коммерческое только с разрешения", "r_nav": "Переход на страницу", "r_ram_leve": "RAM в простое, пресет leve", "v_menor": "Меньше всех измеренных", "v_rapido": "Быстрее всех измеренных", "v_proc": "Меньше всех, наравне с Playwright", "v_find": "Близко к самым быстрым, chromedp и Playwright", "v_js": "Второе место; быстрее только chromedp"}, "mig_txt": "Уже есть скрипты в другом инструменте?", "mig_sel": "Гайд: переход с Selenium", "compat_h": "Совместимость", "compat": [["Браузеры", "Chrome, Chromium и Edge. По умолчанию: chrome-headless-shell."], ["Firefox и WebKit", "Нет."], ["Системы", "Linux и Windows. macOS не проверен."], ["Python", "3.10 или новее."], ["Зависимости", "websocket-client."], ["WebGL", "Нет, в chrome-headless-shell."], ["Presets", "leve: 2 процесса, без sandbox в Linux. seguro: с sandbox Chrome."], ["Вкладки в preset leve", "Делят один процесс рендеринга."], ["Настройка V8", "--optimize-for-size включён. Navegador(js_compacto=False) выключает."], ["Другие языки", "Node.js, Rust, Go, Java и C#, через CDP."]], "rod_pacote": "Пакет vigia-browser 0.4.1 · Python 3.10 или новее · Linux и Windows", "rod_sobre": "О проекте", "rod_inicio": "На главную", "mig_h": "Переход с Selenium", "mig_intro": "Почти всё то же самое. Меняется: создание браузера, wait, alert, iframe и вкладки.", "sel_col_a": "Selenium", "sel_col_b": "Vigia", "igual": "так же", "muda": "иначе", "sel_iguais": "так же", "sel_timeout": "так же, плюс timeout=", "sel_fill": "так же, плюс fill(text)", "sel_b64": "(текст в base64)", "sel_bytes": "(байты PDF)", "mig_lado": "Один и тот же скрипт в обоих", "n_ficha": "Карточка", "n_como": "Как работает", "n_versoes": "Версии", "pecas_h": "Три части лёгкого браузера", "p2_h": "Flags preset leve", "p2_linux": "(Linux)", "p3_h": "Настройка V8", "p3_pico": "Пик на тяжёлой странице: 269 МБ.", "_u": {"MB": "МБ", "ms": "мс", "s": "с", "KB": "КБ"}}</script>
+<script src="../vigia.js"></script>
+</body>
+</html>
