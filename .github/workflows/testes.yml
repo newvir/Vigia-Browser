@@ -1,0 +1,38 @@
+# Roda os testes no Linux e no Windows (GitHub Actions). Repositório: github.com/newvir/Vigia-Browser.
+# Suba esta pasta num repositório
+# do GitHub e os testes rodam a cada push, em máquinas Linux e Windows de verdade.
+name: testes
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  testes:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.9", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install .[pytest]
+      - run: python -m vigia.instalar
+      - run: python -m vigia.instalar --completo
+      - name: caminhos dos navegadores
+        shell: python
+        run: |
+          import os
+          from vigia.instalar import binario_instalado
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"SHELL_BIN={binario_instalado()}\n")
+              f.write(f"CHROME_BIN={binario_instalado(completo=True)}\n")
+      - run: python tests/test_funcoes.py --chrome "${{ env.SHELL_BIN }}"
+      - run: python tests/test_recursos.py --chrome "${{ env.SHELL_BIN }}"
+      - run: python tests/test_v03.py --chrome "${{ env.SHELL_BIN }}" --chrome-completo "${{ env.CHROME_BIN }}"
+      - run: pytest tests/test_com_pytest.py --vigia-chrome "${{ env.SHELL_BIN }}"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: falhas-${{ matrix.os }}-${{ matrix.python }}
+          path: vigia-falhas
