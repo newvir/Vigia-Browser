@@ -1,0 +1,12 @@
+codigo,grupo,titulo,status,motivo,escala,operacoes,sucessos,falhas_inesperadas,falhas_esperadas,taxa_sucesso,media_ms,p50_ms,p95_ms,p99_ms,max_ms,pico_python_mb,pico_chrome_mb,pico_threads,duracao_s,processos_chrome_orfaos,futures_pendentes_antes_de_fechar,ouvintes,entrada_pico,entrada_descartados,criterios_falhos
+T006,B,Ciclos de navegador,aprovado,,completa,500,500,0,0,1.0,260.57,260.92,300.97,328.93,363.31,34.0,162.0,6,131.9,0,,,,,
+T008,B,Navegações consecutivas,aprovado,,completa,10000,10000,0,0,1.0,51.88,51.46,57.76,63.08,101.27,35.4,321.0,6,521.9,0,0,9,5,0,
+T009,B,Ciclos de contextos anônimos,aprovado,,completa,10000,10000,0,0,1.0,72.66,71.68,85.72,96.07,140.05,35.5,213.6,7,727.5,0,0,11,8,0,
+T011,C,10 abas simultâneas,aprovado,,completa,2020,2020,0,0,1.0,50.87,49.89,60.68,84.33,157.01,34.1,356.1,21,12.1,0,0,69,22,0,
+T012,C,30 abas simultâneas com durações diferentes,aprovado,,completa,3060,3060,0,0,1.0,106.78,103.83,144.12,297.99,372.82,38.0,688.5,41,15.8,0,0,189,12,0,
+T013,C,50 abas mudando de conteúdo e navegando,aprovado,,completa,4050,4050,0,0,1.0,238.06,228.9,354.31,515.59,734.88,41.0,1080.9,61,23.4,0,0,309,21,0,
+T016,D,Tempestade de requisições,aprovado,,completa,5,5,0,0,1.0,129051.44,70913.45,354543.21,354543.21,354543.21,46.8,368.8,14,653.4,0,0,11,3,0,
+T017,D,Tempestade de console,aprovado,,completa,0,0,0,0,,,,,,,89.3,205.5,6,21.7,0,0,11,361,0,
+T018,D,Eventos CDP em massa,aprovado,,completa,2000,2000,0,0,1.0,51.82,51.81,56.0,58.54,99.79,70.6,323.8,28,239.2,0,0,25,111,0,
+T019,D,Carga mista extrema,aprovado,,completa,20960,20960,0,0,1.0,20.16,10.46,51.58,78.15,159.68,85.1,1483.8,78,380.3,0,0,9,222,0,
+T020,D,Saturação das filas,aprovado,,completa,1,1,0,0,1.0,40123.49,40123.49,40123.49,40123.49,40123.49,80.4,261.1,28,41.4,0,1,14,203,48641,

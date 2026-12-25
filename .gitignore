@@ -7,3 +7,5 @@ vigia-falhas/
 *.har
 benchmarks/node_modules/
 benchmarks/resultados/*.tmp
+benchmarks/cypress/node_modules/
+benchmarks/cypress/cypress/

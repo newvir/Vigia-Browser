@@ -1,0 +1,107 @@
+{
+ "codigo": "T015",
+ "grupo": "C",
+ "titulo": "Contextos isolados",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "pequena",
+ "operacoes": 0,
+ "sucessos": 0,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 0,
+ "taxa_sucesso": null,
+ "taxa_falha_inesperada": null,
+ "latencia": {},
+ "pico_python_mb": 43.1,
+ "pico_chrome_mb": 391.7,
+ "pico_threads": 15,
+ "criterios": [
+  {
+   "criterio": "cada contexto só vê o próprio cookie, localStorage e HTTP",
+   "ok": true,
+   "detalhe": []
+  },
+  {
+   "criterio": "o contexto normal não recebeu nada",
+   "ok": true,
+   "detalhe": []
+  },
+  {
+   "criterio": "sessionStorage é por aba",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "todos os contextos fechados",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {},
+ "motivos_de_falha": {},
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 0,
+  "ouvintes": 11,
+  "entrada_pico": 7,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 17.4,
+  "duracao_s": 2.6
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 40.0,
+   "chrome_mb": 224.0,
+   "threads": 11
+  },
+  {
+   "s": 1.1,
+   "python_mb": 40.1,
+   "chrome_mb": 304.7,
+   "threads": 15
+  },
+  {
+   "s": 1.6,
+   "python_mb": 43.1,
+   "chrome_mb": 391.7,
+   "threads": 15
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "pequena",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:26:06"
+  }
+ }
+}

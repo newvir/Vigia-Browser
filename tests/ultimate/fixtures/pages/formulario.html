@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Formulário</title></head><body>
+<form id="f" onsubmit="event.preventDefault(); resumo.textContent = JSON.stringify(Object.fromEntries(new FormData(f)))">
+  <label for="nome">Nome</label><input id="nome" name="nome">
+  <label for="email">E-mail</label><input id="email" name="email" type="email">
+  <label for="nasc">Nascimento</label><input id="nasc" name="nasc" type="date">
+  <label for="obs">Observações</label><textarea id="obs" name="obs"></textarea>
+  <label><input type="checkbox" name="aceito" id="aceito" value="sim"> Aceito os termos</label>
+  <label><input type="radio" name="plano" value="basico" id="p1"> Básico</label>
+  <label><input type="radio" name="plano" value="pro" id="p2"> Pro</label>
+  <label for="pais">País</label><select id="pais" name="pais"><option value="br">Brasil</option><option value="pt">Portugal</option></select>
+  <label for="arq">Arquivo</label><input id="arq" name="arq" type="file">
+  <label for="faixa">Volume</label><input id="faixa" name="faixa" type="range">
+  <label for="so">Somente leitura</label><input id="so" name="so" readonly value="fixo">
+  <div id="ce" contenteditable="true" aria-label="Editor">texto</div>
+  <button type="submit">Enviar</button>
+</form>
+<pre id="resumo"></pre>
+</body></html>

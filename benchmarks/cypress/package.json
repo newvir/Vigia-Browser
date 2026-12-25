@@ -1,0 +1,8 @@
+{
+  "name": "vigia-bench-cypress",
+  "private": true,
+  "description": "Medidor do Cypress para o benchmark do Vigia (benchmarks/run.py).",
+  "devDependencies": {
+    "cypress": "16.7.0"
+  }
+}

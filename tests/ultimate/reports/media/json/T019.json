@@ -1,0 +1,969 @@
+{
+ "codigo": "T019",
+ "grupo": "D",
+ "titulo": "Carga mista extrema",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "media",
+ "operacoes": 4200,
+ "sucessos": 4200,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 0,
+ "taxa_sucesso": 1.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 4200,
+  "media_ms": 18.68,
+  "p50_ms": 11.06,
+  "p95_ms": 51.38,
+  "p99_ms": 59.5,
+  "max_ms": 148.4
+ },
+ "pico_python_mb": 64.0,
+ "pico_chrome_mb": 1004.9,
+ "pico_threads": 58,
+ "criterios": [
+  {
+   "criterio": "10 abas: todas terminaram sem exceção",
+   "ok": true,
+   "detalhe": []
+  },
+  {
+   "criterio": "10 abas: cliques e navegações SPA contaram certo",
+   "ok": true,
+   "detalhe": []
+  },
+  {
+   "criterio": "10 abas: nenhum evento crítico descartado",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "30 abas: todas terminaram sem exceção",
+   "ok": true,
+   "detalhe": []
+  },
+  {
+   "criterio": "30 abas: cliques e navegações SPA contaram certo",
+   "ok": true,
+   "detalhe": []
+  },
+  {
+   "criterio": "30 abas: nenhum evento crítico descartado",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {
+  "etapas": [
+   {
+    "abas": 10,
+    "segundos": 40.0,
+    "erros": [],
+    "entrada_pico": 347,
+    "descartados": 0
+   },
+   {
+    "abas": 30,
+    "segundos": 37.8,
+    "erros": [],
+    "entrada_pico": 347,
+    "descartados": 0
+   }
+  ]
+ },
+ "motivos_de_falha": {},
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 0,
+  "ouvintes": 9,
+  "entrada_pico": 347,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 1040,
+  "eventos_sem_vaga": 454,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 31.1,
+  "duracao_s": 80.3
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 62.2,
+   "chrome_mb": 262.6,
+   "threads": 19
+  },
+  {
+   "s": 1.2,
+   "python_mb": 62.2,
+   "chrome_mb": 478.3,
+   "threads": 21
+  },
+  {
+   "s": 1.7,
+   "python_mb": 62.2,
+   "chrome_mb": 532.8,
+   "threads": 21
+  },
+  {
+   "s": 2.3,
+   "python_mb": 62.5,
+   "chrome_mb": 666.6,
+   "threads": 38
+  },
+  {
+   "s": 2.9,
+   "python_mb": 63.0,
+   "chrome_mb": 738.5,
+   "threads": 38
+  },
+  {
+   "s": 3.5,
+   "python_mb": 63.0,
+   "chrome_mb": 748.4,
+   "threads": 38
+  },
+  {
+   "s": 4.0,
+   "python_mb": 63.0,
+   "chrome_mb": 748.3,
+   "threads": 38
+  },
+  {
+   "s": 4.5,
+   "python_mb": 63.0,
+   "chrome_mb": 748.0,
+   "threads": 38
+  },
+  {
+   "s": 5.1,
+   "python_mb": 63.0,
+   "chrome_mb": 746.5,
+   "threads": 38
+  },
+  {
+   "s": 5.6,
+   "python_mb": 63.0,
+   "chrome_mb": 746.2,
+   "threads": 38
+  },
+  {
+   "s": 6.1,
+   "python_mb": 63.0,
+   "chrome_mb": 744.7,
+   "threads": 38
+  },
+  {
+   "s": 6.7,
+   "python_mb": 63.0,
+   "chrome_mb": 743.5,
+   "threads": 38
+  },
+  {
+   "s": 7.2,
+   "python_mb": 63.0,
+   "chrome_mb": 743.2,
+   "threads": 38
+  },
+  {
+   "s": 7.7,
+   "python_mb": 63.0,
+   "chrome_mb": 742.7,
+   "threads": 38
+  },
+  {
+   "s": 8.3,
+   "python_mb": 63.0,
+   "chrome_mb": 740.4,
+   "threads": 38
+  },
+  {
+   "s": 8.8,
+   "python_mb": 63.0,
+   "chrome_mb": 738.8,
+   "threads": 38
+  },
+  {
+   "s": 9.4,
+   "python_mb": 63.0,
+   "chrome_mb": 737.4,
+   "threads": 38
+  },
+  {
+   "s": 9.9,
+   "python_mb": 63.0,
+   "chrome_mb": 736.9,
+   "threads": 38
+  },
+  {
+   "s": 10.4,
+   "python_mb": 63.0,
+   "chrome_mb": 736.5,
+   "threads": 38
+  },
+  {
+   "s": 11.0,
+   "python_mb": 63.0,
+   "chrome_mb": 735.2,
+   "threads": 38
+  },
+  {
+   "s": 11.5,
+   "python_mb": 63.0,
+   "chrome_mb": 732.7,
+   "threads": 38
+  },
+  {
+   "s": 12.0,
+   "python_mb": 63.0,
+   "chrome_mb": 730.1,
+   "threads": 38
+  },
+  {
+   "s": 12.6,
+   "python_mb": 63.0,
+   "chrome_mb": 729.0,
+   "threads": 38
+  },
+  {
+   "s": 13.1,
+   "python_mb": 63.0,
+   "chrome_mb": 728.0,
+   "threads": 38
+  },
+  {
+   "s": 13.7,
+   "python_mb": 63.0,
+   "chrome_mb": 727.3,
+   "threads": 38
+  },
+  {
+   "s": 14.2,
+   "python_mb": 63.0,
+   "chrome_mb": 725.4,
+   "threads": 38
+  },
+  {
+   "s": 14.7,
+   "python_mb": 63.0,
+   "chrome_mb": 723.2,
+   "threads": 38
+  },
+  {
+   "s": 15.3,
+   "python_mb": 63.0,
+   "chrome_mb": 720.0,
+   "threads": 38
+  },
+  {
+   "s": 15.8,
+   "python_mb": 63.0,
+   "chrome_mb": 717.4,
+   "threads": 38
+  },
+  {
+   "s": 16.3,
+   "python_mb": 63.0,
+   "chrome_mb": 715.6,
+   "threads": 38
+  },
+  {
+   "s": 16.9,
+   "python_mb": 63.0,
+   "chrome_mb": 714.2,
+   "threads": 38
+  },
+  {
+   "s": 17.4,
+   "python_mb": 63.0,
+   "chrome_mb": 711.8,
+   "threads": 38
+  },
+  {
+   "s": 17.9,
+   "python_mb": 63.0,
+   "chrome_mb": 713.5,
+   "threads": 38
+  },
+  {
+   "s": 18.5,
+   "python_mb": 63.0,
+   "chrome_mb": 710.9,
+   "threads": 38
+  },
+  {
+   "s": 19.0,
+   "python_mb": 63.0,
+   "chrome_mb": 711.5,
+   "threads": 38
+  },
+  {
+   "s": 19.5,
+   "python_mb": 63.0,
+   "chrome_mb": 710.4,
+   "threads": 38
+  },
+  {
+   "s": 20.0,
+   "python_mb": 63.0,
+   "chrome_mb": 709.9,
+   "threads": 38
+  },
+  {
+   "s": 20.6,
+   "python_mb": 63.0,
+   "chrome_mb": 707.0,
+   "threads": 38
+  },
+  {
+   "s": 21.1,
+   "python_mb": 63.0,
+   "chrome_mb": 705.4,
+   "threads": 38
+  },
+  {
+   "s": 21.6,
+   "python_mb": 63.0,
+   "chrome_mb": 700.7,
+   "threads": 38
+  },
+  {
+   "s": 22.2,
+   "python_mb": 63.0,
+   "chrome_mb": 696.3,
+   "threads": 38
+  },
+  {
+   "s": 22.7,
+   "python_mb": 63.0,
+   "chrome_mb": 694.9,
+   "threads": 38
+  },
+  {
+   "s": 23.2,
+   "python_mb": 63.0,
+   "chrome_mb": 693.5,
+   "threads": 38
+  },
+  {
+   "s": 23.8,
+   "python_mb": 63.0,
+   "chrome_mb": 688.9,
+   "threads": 38
+  },
+  {
+   "s": 24.3,
+   "python_mb": 63.0,
+   "chrome_mb": 685.5,
+   "threads": 38
+  },
+  {
+   "s": 24.8,
+   "python_mb": 63.0,
+   "chrome_mb": 680.6,
+   "threads": 38
+  },
+  {
+   "s": 25.3,
+   "python_mb": 63.0,
+   "chrome_mb": 674.5,
+   "threads": 38
+  },
+  {
+   "s": 25.9,
+   "python_mb": 63.0,
+   "chrome_mb": 668.3,
+   "threads": 38
+  },
+  {
+   "s": 26.4,
+   "python_mb": 63.0,
+   "chrome_mb": 663.1,
+   "threads": 38
+  },
+  {
+   "s": 26.9,
+   "python_mb": 63.0,
+   "chrome_mb": 649.3,
+   "threads": 38
+  },
+  {
+   "s": 27.5,
+   "python_mb": 63.0,
+   "chrome_mb": 637.9,
+   "threads": 38
+  },
+  {
+   "s": 28.0,
+   "python_mb": 63.0,
+   "chrome_mb": 627.1,
+   "threads": 38
+  },
+  {
+   "s": 28.5,
+   "python_mb": 63.0,
+   "chrome_mb": 620.0,
+   "threads": 38
+  },
+  {
+   "s": 29.1,
+   "python_mb": 63.0,
+   "chrome_mb": 612.4,
+   "threads": 38
+  },
+  {
+   "s": 29.6,
+   "python_mb": 63.0,
+   "chrome_mb": 600.3,
+   "threads": 38
+  },
+  {
+   "s": 30.2,
+   "python_mb": 63.0,
+   "chrome_mb": 594.3,
+   "threads": 38
+  },
+  {
+   "s": 30.7,
+   "python_mb": 63.0,
+   "chrome_mb": 541.2,
+   "threads": 38
+  },
+  {
+   "s": 31.2,
+   "python_mb": 63.0,
+   "chrome_mb": 530.0,
+   "threads": 38
+  },
+  {
+   "s": 31.8,
+   "python_mb": 63.0,
+   "chrome_mb": 515.9,
+   "threads": 38
+  },
+  {
+   "s": 32.3,
+   "python_mb": 63.0,
+   "chrome_mb": 505.6,
+   "threads": 38
+  },
+  {
+   "s": 32.8,
+   "python_mb": 63.0,
+   "chrome_mb": 494.5,
+   "threads": 38
+  },
+  {
+   "s": 33.4,
+   "python_mb": 63.0,
+   "chrome_mb": 485.7,
+   "threads": 38
+  },
+  {
+   "s": 33.9,
+   "python_mb": 63.0,
+   "chrome_mb": 475.3,
+   "threads": 38
+  },
+  {
+   "s": 34.4,
+   "python_mb": 63.0,
+   "chrome_mb": 464.7,
+   "threads": 38
+  },
+  {
+   "s": 35.0,
+   "python_mb": 63.0,
+   "chrome_mb": 454.2,
+   "threads": 38
+  },
+  {
+   "s": 35.5,
+   "python_mb": 63.0,
+   "chrome_mb": 449.9,
+   "threads": 38
+  },
+  {
+   "s": 36.1,
+   "python_mb": 63.0,
+   "chrome_mb": 446.5,
+   "threads": 38
+  },
+  {
+   "s": 36.7,
+   "python_mb": 63.1,
+   "chrome_mb": 441.7,
+   "threads": 38
+  },
+  {
+   "s": 37.2,
+   "python_mb": 63.1,
+   "chrome_mb": 443.6,
+   "threads": 38
+  },
+  {
+   "s": 37.8,
+   "python_mb": 63.1,
+   "chrome_mb": 446.1,
+   "threads": 38
+  },
+  {
+   "s": 38.4,
+   "python_mb": 63.1,
+   "chrome_mb": 447.6,
+   "threads": 38
+  },
+  {
+   "s": 38.9,
+   "python_mb": 63.1,
+   "chrome_mb": 449.9,
+   "threads": 38
+  },
+  {
+   "s": 39.5,
+   "python_mb": 63.1,
+   "chrome_mb": 452.6,
+   "threads": 38
+  },
+  {
+   "s": 40.1,
+   "python_mb": 63.1,
+   "chrome_mb": 455.0,
+   "threads": 38
+  },
+  {
+   "s": 40.6,
+   "python_mb": 62.9,
+   "chrome_mb": 213.6,
+   "threads": 28
+  },
+  {
+   "s": 41.1,
+   "python_mb": 62.9,
+   "chrome_mb": 362.7,
+   "threads": 28
+  },
+  {
+   "s": 41.7,
+   "python_mb": 62.9,
+   "chrome_mb": 509.9,
+   "threads": 58
+  },
+  {
+   "s": 42.5,
+   "python_mb": 63.3,
+   "chrome_mb": 686.8,
+   "threads": 58
+  },
+  {
+   "s": 43.4,
+   "python_mb": 63.3,
+   "chrome_mb": 860.2,
+   "threads": 58
+  },
+  {
+   "s": 44.1,
+   "python_mb": 63.5,
+   "chrome_mb": 975.7,
+   "threads": 58
+  },
+  {
+   "s": 44.6,
+   "python_mb": 63.5,
+   "chrome_mb": 1004.7,
+   "threads": 58
+  },
+  {
+   "s": 45.2,
+   "python_mb": 63.5,
+   "chrome_mb": 1004.9,
+   "threads": 58
+  },
+  {
+   "s": 45.7,
+   "python_mb": 63.5,
+   "chrome_mb": 1004.6,
+   "threads": 58
+  },
+  {
+   "s": 46.3,
+   "python_mb": 63.5,
+   "chrome_mb": 1004.6,
+   "threads": 58
+  },
+  {
+   "s": 46.9,
+   "python_mb": 63.5,
+   "chrome_mb": 1003.8,
+   "threads": 58
+  },
+  {
+   "s": 47.4,
+   "python_mb": 63.5,
+   "chrome_mb": 1003.2,
+   "threads": 58
+  },
+  {
+   "s": 48.0,
+   "python_mb": 63.5,
+   "chrome_mb": 1002.3,
+   "threads": 58
+  },
+  {
+   "s": 48.6,
+   "python_mb": 63.5,
+   "chrome_mb": 1001.9,
+   "threads": 58
+  },
+  {
+   "s": 49.1,
+   "python_mb": 63.5,
+   "chrome_mb": 1000.4,
+   "threads": 58
+  },
+  {
+   "s": 49.7,
+   "python_mb": 63.5,
+   "chrome_mb": 999.1,
+   "threads": 58
+  },
+  {
+   "s": 50.3,
+   "python_mb": 63.5,
+   "chrome_mb": 996.9,
+   "threads": 58
+  },
+  {
+   "s": 50.8,
+   "python_mb": 63.5,
+   "chrome_mb": 995.2,
+   "threads": 58
+  },
+  {
+   "s": 51.4,
+   "python_mb": 63.5,
+   "chrome_mb": 992.7,
+   "threads": 58
+  },
+  {
+   "s": 51.9,
+   "python_mb": 63.5,
+   "chrome_mb": 991.8,
+   "threads": 58
+  },
+  {
+   "s": 52.5,
+   "python_mb": 63.5,
+   "chrome_mb": 990.1,
+   "threads": 58
+  },
+  {
+   "s": 53.1,
+   "python_mb": 63.5,
+   "chrome_mb": 988.9,
+   "threads": 58
+  },
+  {
+   "s": 53.6,
+   "python_mb": 63.5,
+   "chrome_mb": 986.1,
+   "threads": 58
+  },
+  {
+   "s": 54.2,
+   "python_mb": 63.5,
+   "chrome_mb": 984.1,
+   "threads": 58
+  },
+  {
+   "s": 54.8,
+   "python_mb": 63.5,
+   "chrome_mb": 980.9,
+   "threads": 58
+  },
+  {
+   "s": 55.3,
+   "python_mb": 63.5,
+   "chrome_mb": 977.8,
+   "threads": 58
+  },
+  {
+   "s": 55.9,
+   "python_mb": 63.5,
+   "chrome_mb": 974.7,
+   "threads": 58
+  },
+  {
+   "s": 56.5,
+   "python_mb": 63.5,
+   "chrome_mb": 971.8,
+   "threads": 58
+  },
+  {
+   "s": 57.0,
+   "python_mb": 63.5,
+   "chrome_mb": 968.4,
+   "threads": 58
+  },
+  {
+   "s": 57.6,
+   "python_mb": 63.5,
+   "chrome_mb": 965.3,
+   "threads": 58
+  },
+  {
+   "s": 58.2,
+   "python_mb": 63.5,
+   "chrome_mb": 961.1,
+   "threads": 58
+  },
+  {
+   "s": 58.8,
+   "python_mb": 63.5,
+   "chrome_mb": 964.8,
+   "threads": 58
+  },
+  {
+   "s": 59.4,
+   "python_mb": 63.5,
+   "chrome_mb": 963.4,
+   "threads": 58
+  },
+  {
+   "s": 59.9,
+   "python_mb": 63.5,
+   "chrome_mb": 962.8,
+   "threads": 58
+  },
+  {
+   "s": 60.5,
+   "python_mb": 63.5,
+   "chrome_mb": 959.3,
+   "threads": 58
+  },
+  {
+   "s": 61.1,
+   "python_mb": 63.6,
+   "chrome_mb": 958.2,
+   "threads": 58
+  },
+  {
+   "s": 61.7,
+   "python_mb": 63.6,
+   "chrome_mb": 955.5,
+   "threads": 58
+  },
+  {
+   "s": 62.3,
+   "python_mb": 63.6,
+   "chrome_mb": 951.7,
+   "threads": 58
+  },
+  {
+   "s": 62.8,
+   "python_mb": 63.6,
+   "chrome_mb": 946.4,
+   "threads": 58
+  },
+  {
+   "s": 63.4,
+   "python_mb": 63.6,
+   "chrome_mb": 942.3,
+   "threads": 58
+  },
+  {
+   "s": 64.0,
+   "python_mb": 63.6,
+   "chrome_mb": 938.3,
+   "threads": 58
+  },
+  {
+   "s": 64.5,
+   "python_mb": 63.6,
+   "chrome_mb": 939.5,
+   "threads": 58
+  },
+  {
+   "s": 65.1,
+   "python_mb": 63.6,
+   "chrome_mb": 934.4,
+   "threads": 58
+  },
+  {
+   "s": 65.6,
+   "python_mb": 63.6,
+   "chrome_mb": 931.8,
+   "threads": 58
+  },
+  {
+   "s": 66.2,
+   "python_mb": 63.6,
+   "chrome_mb": 928.0,
+   "threads": 58
+  },
+  {
+   "s": 66.8,
+   "python_mb": 63.6,
+   "chrome_mb": 924.8,
+   "threads": 58
+  },
+  {
+   "s": 67.4,
+   "python_mb": 63.6,
+   "chrome_mb": 919.8,
+   "threads": 58
+  },
+  {
+   "s": 67.9,
+   "python_mb": 63.6,
+   "chrome_mb": 912.3,
+   "threads": 58
+  },
+  {
+   "s": 68.5,
+   "python_mb": 63.6,
+   "chrome_mb": 906.8,
+   "threads": 58
+  },
+  {
+   "s": 69.1,
+   "python_mb": 63.6,
+   "chrome_mb": 902.8,
+   "threads": 58
+  },
+  {
+   "s": 69.6,
+   "python_mb": 63.6,
+   "chrome_mb": 899.6,
+   "threads": 58
+  },
+  {
+   "s": 70.2,
+   "python_mb": 63.6,
+   "chrome_mb": 895.5,
+   "threads": 58
+  },
+  {
+   "s": 70.8,
+   "python_mb": 63.6,
+   "chrome_mb": 893.6,
+   "threads": 58
+  },
+  {
+   "s": 71.3,
+   "python_mb": 63.6,
+   "chrome_mb": 888.7,
+   "threads": 58
+  },
+  {
+   "s": 71.9,
+   "python_mb": 63.6,
+   "chrome_mb": 873.2,
+   "threads": 58
+  },
+  {
+   "s": 72.5,
+   "python_mb": 63.6,
+   "chrome_mb": 823.5,
+   "threads": 58
+  },
+  {
+   "s": 73.1,
+   "python_mb": 63.6,
+   "chrome_mb": 804.9,
+   "threads": 58
+  },
+  {
+   "s": 73.6,
+   "python_mb": 63.7,
+   "chrome_mb": 803.3,
+   "threads": 58
+  },
+  {
+   "s": 74.3,
+   "python_mb": 63.7,
+   "chrome_mb": 808.6,
+   "threads": 58
+  },
+  {
+   "s": 74.9,
+   "python_mb": 63.7,
+   "chrome_mb": 808.7,
+   "threads": 58
+  },
+  {
+   "s": 75.5,
+   "python_mb": 63.8,
+   "chrome_mb": 809.9,
+   "threads": 58
+  },
+  {
+   "s": 76.1,
+   "python_mb": 63.8,
+   "chrome_mb": 811.2,
+   "threads": 58
+  },
+  {
+   "s": 76.8,
+   "python_mb": 63.8,
+   "chrome_mb": 810.2,
+   "threads": 58
+  },
+  {
+   "s": 77.4,
+   "python_mb": 63.8,
+   "chrome_mb": 808.5,
+   "threads": 58
+  },
+  {
+   "s": 78.0,
+   "python_mb": 63.9,
+   "chrome_mb": 808.0,
+   "threads": 58
+  },
+  {
+   "s": 78.6,
+   "python_mb": 64.0,
+   "chrome_mb": 814.7,
+   "threads": 58
+  },
+  {
+   "s": 79.2,
+   "python_mb": 64.0,
+   "chrome_mb": 816.7,
+   "threads": 58
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "media",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:00:38"
+  }
+ }
+}

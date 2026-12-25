@@ -21,14 +21,21 @@ os callbacks de route/on_request/on_response/expose_function continuam sendo fun
 import asyncio
 import functools
 
+from . import localizador as _l
 from . import navegador as _n
 from . import recursos as _r
 
-_ENVOLVER = (_n.Navegador, _n.Tab, _n.Element, _n.Frame, _r.ShadowRoot, _r.Mouse, _r.Teclado)
+_ENVOLVER = (_n.Navegador, _n.Tab, _n.Element, _n.Frame, _r.ShadowRoot, _r.Mouse, _r.Teclado,
+             _l.Locator, _l.FrameLocator, _l._Expect)
+_TARDIOS = ("Contexto", "SessaoHTTP", "Resposta")   # carregados só quando usados
+# Montar localizadores não fala com o Chrome: fica síncrono (nav.get_by_role(...) sem await).
+_CONSTRUTORES = {"locator", "get_by_role", "get_by_text", "get_by_label", "get_by_placeholder", "get_by_alt_text",
+                 "get_by_title", "get_by_test_id", "frame_locator", "filter", "nth", "first", "last", "or_", "and_",
+                 "not_"}
 
 
 def _envolver(v):
-    if isinstance(v, _ENVOLVER):
+    if isinstance(v, _ENVOLVER) or type(v).__name__ in _TARDIOS and type(v).__module__.startswith("vigia."):
         return Async(v)
     if isinstance(v, list) and v and all(isinstance(x, _ENVOLVER) for x in v):
         return [Async(x) for x in v]
@@ -56,6 +63,12 @@ class Async:
         obj = self._obj
         if isinstance(obj, _n.Navegador) and not hasattr(type(obj), nome) and nome not in obj.__dict__:
             return getattr(Async(obj.current_tab), nome)  # o navegador repassa para a aba atual
+        if nome in _CONSTRUTORES and isinstance(obj, (_n._Scope, _l.Locator, _l.FrameLocator, _l._Expect, _n.Navegador)):
+            v = getattr(obj, nome) if not isinstance(obj, _n.Navegador) else getattr(obj.current_tab, nome)
+            if not callable(v) or isinstance(v, (_l.Locator, _l._Expect)):
+                return _envolver(v)
+            return lambda *a, **kw: _envolver(v(*[_desembrulhar(x) for x in a],
+                                                 **{k: _desembrulhar(x) for k, x in kw.items()}))
         prop = getattr(type(obj), nome, None)
         if isinstance(prop, property):
             return _rodar(prop.fget, obj)          # use: await el.text
@@ -77,7 +90,16 @@ class Async:
         return self
 
     async def __aexit__(self, *exc):
-        await _rodar(self._obj.quit)
+        # Navegador fecha com quit(); Contexto (e o que mais tiver) com close().
+        fim = getattr(self._obj, "quit", None) or getattr(self._obj, "close", None)
+        if fim is None:
+            raise TypeError(f"{type(self._obj).__name__} não pode ser usado com async with")
+        await _rodar(fim)
+
+
+def expect(alvo, mensagem=None):
+    """await expect(nav.get_by_text('Pronto')).to_be_visible()"""
+    return Async(_l.expect(_desembrulhar(alvo), mensagem))
 
 
 async def iniciar(*args, **kwargs):

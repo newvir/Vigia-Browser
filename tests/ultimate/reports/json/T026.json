@@ -1,0 +1,279 @@
+{
+ "codigo": "T026",
+ "grupo": "E",
+ "titulo": "Rede lenta e instável",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "pequena",
+ "operacoes": 3,
+ "sucessos": 0,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 3,
+ "taxa_sucesso": 0.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {},
+ "pico_python_mb": 46.8,
+ "pico_chrome_mb": 171.2,
+ "pico_threads": 11,
+ "criterios": [
+  {
+   "criterio": "lenta 500 ms: navega e clica",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "lenta 500 ms: a latência foi aplicada",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "muito lenta 2 s: navega e clica",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "muito lenta 2 s: a latência foi aplicada",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "perda 1%: navega e clica",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "perda 5%: navega e clica",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "oscilação 100 a 2.000 ms: o HTTP do Vigia completa",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "oscilação: a navegação completa",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "conexões caindo (30%): o download retoma e termina íntegro",
+   "ok": true,
+   "detalhe": [
+    4194304,
+    true,
+    0
+   ]
+  },
+  {
+   "criterio": "fora do ar: o HTTP falha com erro, sem pendurar",
+   "ok": true,
+   "detalhe": [
+    "URLError",
+    0.0
+   ]
+  },
+  {
+   "criterio": "fora do ar: a navegação mostra erro ou dá timeout, sem pendurar",
+   "ok": true,
+   "detalhe": 0.01
+  },
+  {
+   "criterio": "a rede volta: HTTP funciona de novo",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "a rede volta: navegação funciona de novo",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "offline e de volta: navegação recupera",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "DNS que não resolve: erro claro no HTTP, sem pendurar",
+   "ok": true,
+   "detalhe": [
+    "URLError",
+    0.0
+   ]
+  },
+  {
+   "criterio": "DNS que não resolve: a navegação não pendura",
+   "ok": true,
+   "detalhe": 0.01
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {
+  "conexoes_derrubadas": 0,
+  "cenarios": {
+   "lenta 500 ms": {
+    "ok": true,
+    "s": 0.58
+   },
+   "muito lenta 2 s": {
+    "ok": true,
+    "s": 2.06
+   },
+   "perda 1%": {
+    "ok": true,
+    "s": 0.12
+   },
+   "perda 5%": {
+    "ok": true,
+    "s": 0.1
+   }
+  }
+ },
+ "motivos_de_falha": {
+  "(esperada) rede fora do ar": 1,
+  "(esperada) offline": 1,
+  "(esperada) DNS": 1
+ },
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 0,
+  "ouvintes": 14,
+  "entrada_pico": 7,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 7.8,
+  "duracao_s": 9.3
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 46.3,
+   "chrome_mb": 148.1,
+   "threads": 7
+  },
+  {
+   "s": 1.0,
+   "python_mb": 46.3,
+   "chrome_mb": 166.3,
+   "threads": 7
+  },
+  {
+   "s": 1.5,
+   "python_mb": 46.3,
+   "chrome_mb": 166.3,
+   "threads": 7
+  },
+  {
+   "s": 2.0,
+   "python_mb": 46.3,
+   "chrome_mb": 166.3,
+   "threads": 7
+  },
+  {
+   "s": 2.6,
+   "python_mb": 46.3,
+   "chrome_mb": 166.3,
+   "threads": 7
+  },
+  {
+   "s": 3.1,
+   "python_mb": 46.3,
+   "chrome_mb": 171.2,
+   "threads": 11
+  },
+  {
+   "s": 3.6,
+   "python_mb": 46.3,
+   "chrome_mb": 171.2,
+   "threads": 10
+  },
+  {
+   "s": 4.1,
+   "python_mb": 46.3,
+   "chrome_mb": 169.8,
+   "threads": 11
+  },
+  {
+   "s": 4.9,
+   "python_mb": 46.8,
+   "chrome_mb": 169.2,
+   "threads": 9
+  },
+  {
+   "s": 5.4,
+   "python_mb": 46.8,
+   "chrome_mb": 153.1,
+   "threads": 9
+  },
+  {
+   "s": 5.9,
+   "python_mb": 46.8,
+   "chrome_mb": 153.1,
+   "threads": 9
+  },
+  {
+   "s": 6.5,
+   "python_mb": 46.8,
+   "chrome_mb": 153.1,
+   "threads": 9
+  },
+  {
+   "s": 7.0,
+   "python_mb": 46.8,
+   "chrome_mb": 153.1,
+   "threads": 9
+  },
+  {
+   "s": 7.5,
+   "python_mb": 46.8,
+   "chrome_mb": 153.1,
+   "threads": 9
+  },
+  {
+   "s": 8.0,
+   "python_mb": 46.8,
+   "chrome_mb": 153.1,
+   "threads": 8
+  },
+  {
+   "s": 8.5,
+   "python_mb": 46.8,
+   "chrome_mb": 165.9,
+   "threads": 8
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "pequena",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:26:06"
+  }
+ }
+}

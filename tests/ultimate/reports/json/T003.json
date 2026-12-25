@@ -1,0 +1,196 @@
+{
+ "codigo": "T003",
+ "grupo": "A",
+ "titulo": "Elementos dinâmicos",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "pequena",
+ "operacoes": 43,
+ "sucessos": 25,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 18,
+ "taxa_sucesso": 0.5814,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 43,
+  "media_ms": 202.08,
+  "p50_ms": 336.14,
+  "p95_ms": 369.04,
+  "p99_ms": 373.17,
+  "max_ms": 373.17
+ },
+ "pico_python_mb": 32.2,
+ "pico_chrome_mb": 166.3,
+ "pico_threads": 6,
+ "criterios": [
+  {
+   "criterio": "cliques foram no elemento novo, nunca num antigo",
+   "ok": true,
+   "detalhe": "12/12"
+  },
+  {
+   "criterio": "Element antigo avisa que ficou velho",
+   "ok": true,
+   "detalhe": "StaleElementReferenceException"
+  },
+  {
+   "criterio": "Locator acha o elemento novo",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {},
+ "motivos_de_falha": {
+  "TimeoutError: Locator(role=button name='Alvo'): não achou nenhum elemento (esperou 0.3 s)": 12,
+  "TimeoutError: Locator(role=button name='Alvo'): está desabilitado (esperou 0.3 s)": 6
+ },
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 1,
+  "ouvintes": 9,
+  "entrada_pico": 5,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 6.4,
+  "duracao_s": 9.6
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 32.1,
+   "chrome_mb": 162.8,
+   "threads": 6
+  },
+  {
+   "s": 1.0,
+   "python_mb": 32.1,
+   "chrome_mb": 163.1,
+   "threads": 6
+  },
+  {
+   "s": 1.5,
+   "python_mb": 32.1,
+   "chrome_mb": 163.5,
+   "threads": 6
+  },
+  {
+   "s": 2.0,
+   "python_mb": 32.1,
+   "chrome_mb": 164.4,
+   "threads": 6
+  },
+  {
+   "s": 2.6,
+   "python_mb": 32.2,
+   "chrome_mb": 164.6,
+   "threads": 6
+  },
+  {
+   "s": 3.1,
+   "python_mb": 32.2,
+   "chrome_mb": 164.8,
+   "threads": 6
+  },
+  {
+   "s": 3.6,
+   "python_mb": 32.2,
+   "chrome_mb": 164.9,
+   "threads": 6
+  },
+  {
+   "s": 4.1,
+   "python_mb": 32.2,
+   "chrome_mb": 165.3,
+   "threads": 6
+  },
+  {
+   "s": 4.6,
+   "python_mb": 32.2,
+   "chrome_mb": 165.5,
+   "threads": 6
+  },
+  {
+   "s": 5.1,
+   "python_mb": 32.2,
+   "chrome_mb": 165.6,
+   "threads": 6
+  },
+  {
+   "s": 5.6,
+   "python_mb": 32.2,
+   "chrome_mb": 165.8,
+   "threads": 6
+  },
+  {
+   "s": 6.2,
+   "python_mb": 32.2,
+   "chrome_mb": 165.9,
+   "threads": 6
+  },
+  {
+   "s": 6.7,
+   "python_mb": 32.2,
+   "chrome_mb": 166.0,
+   "threads": 6
+  },
+  {
+   "s": 7.2,
+   "python_mb": 32.2,
+   "chrome_mb": 166.0,
+   "threads": 6
+  },
+  {
+   "s": 7.7,
+   "python_mb": 32.2,
+   "chrome_mb": 166.2,
+   "threads": 6
+  },
+  {
+   "s": 8.2,
+   "python_mb": 32.2,
+   "chrome_mb": 166.3,
+   "threads": 6
+  },
+  {
+   "s": 8.7,
+   "python_mb": 32.2,
+   "chrome_mb": 166.3,
+   "threads": 6
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "pequena",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:26:06"
+  }
+ }
+}

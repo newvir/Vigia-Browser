@@ -1,6 +1,6 @@
 # Benchmarks do Vigia
 
-Compara o Vigia com Selenium, Playwright, Puppeteer, SeleniumBase, chromedp, DrissionPage e Helium
+Compara o Vigia com Selenium, Playwright, Puppeteer, SeleniumBase, Cypress, chromedp, DrissionPage e Helium
 na mesma máquina, com o mesmo Chrome e as mesmas páginas. Um comando:
 
 ```
@@ -34,6 +34,7 @@ As páginas são servidas por um servidor local (`paginas.py`), então a interne
 | Puppeteer | `page.$eval("#b", e => e.innerText)` | `page.click("#b")` | `page.type("#i", "abc")` |
 | chromedp | `Text(CSS("#b"))` | `Click(CSS("#b"))` | `SendKeys(CSS("#i"), "abc")` |
 | DrissionPage | `ele("#b").text` | `ele("#b").click()` | `ele("#i").input("abc")` |
+| Cypress | `cy.get("#b").invoke("text")` | `cy.get("#b").click()` | `cy.get("#i").type("abc")` |
 
 Playwright, Puppeteer e SeleniumBase checam se o elemento está visível e parado antes de clicar, o que torna o clique mais lento
 e mais seguro. O Vigia checa visibilidade e se há algo por cima, mas não espera animações terminarem.
@@ -42,7 +43,11 @@ e mais seguro. O Vigia checa visibilidade e se há algo por cima, mas não esper
 
 - `--modo padrao` (padrão): cada biblioteca com o navegador que ela usa por padrão. Selenium, Puppeteer, chromedp,
   SeleniumBase, DrissionPage e Helium usam o Chrome completo sem janela; Playwright e Vigia usam o chrome-headless-shell.
-- `--modo shell`: todas no chrome-headless-shell, para comparar só o custo da biblioteca.
+- `--modo shell`: todas no chrome-headless-shell, para comparar só o custo da biblioteca. O DrissionPage não conecta no
+  headless-shell e o Cypress usa o navegador dele, então os dois ficam fora deste modo.
+- No modo padrão, o Chrome completo pesa bem mais que o headless-shell, e o peso dele mudou de uma medição para outra na
+  mesma máquina (cerca de 90 MB entre a medição da 0.4.1 e a da 0.4.3, com a parte das bibliotecas igual). Por isso o
+  modo shell é o melhor para comparar as bibliotecas entre si.
 - O Vigia aparece duas vezes: `vigia` (preset padrão, "seguro") e `vigia-leve` (`preset="leve"`).
 
 ## Preparar (Linux ou Windows)
@@ -66,6 +71,8 @@ e mais seguro. O Vigia checa visibilidade e se há algo por cima, mas não esper
 
    Para Puppeteer: com o Node instalado, `npm install puppeteer-core` dentro de `benchmarks/`.
    Para chromedp: com o Go instalado, o `run.py` compila `benchmarks/chromedp` sozinho.
+   Para Cypress: com o Node instalado, `npm install` dentro de `benchmarks/cypress` (baixa também o binário do Cypress;
+   se não baixar, rode `npx cypress install` ali). Confira com `npx cypress verify`.
 
 3. Para medir cada biblioteca num ambiente virtual próprio (instalação mais justa):
    `--python playwright=caminho/do/venv/bin/python` (pode repetir para cada uma).
@@ -74,10 +81,76 @@ Resultados em `benchmarks/resultados/concorrentes_<modo>.json` e `.csv`.
 
 ## O que não foi medido
 
-- **Cypress:** roda os testes dentro do próprio executor e do próprio navegador, sem uma API que um script de fora chame
-  comando a comando. Dá para medir a RAM de uma suíte, mas não a latência de cada comando do mesmo jeito.
-  Além disso, o download do binário do Cypress (download.cypress.io) foi bloqueado no ambiente onde estes números foram medidos.
-- Concorrência (muitas abas ao mesmo tempo) e execução por horas ficam para a 0.5.
+## Estabilidade
+
+```
+python benchmarks/estabilidade.py --navegacoes 10000
+```
+
+Faz milhares de navegações seguidas num navegador só. Em cada uma, abre uma página, clica, e a página faz uma
+requisição que um `route()` responde. A cada 10 há uma navegação sem recarregar (pushState), a cada 100 uma página
+pesada, e a cada 500 uma aba anônima que abre e fecha. A cada 200 navegações (`--amostra`), guarda a RAM do Python e do
+Chrome, as threads, os ouvintes de eventos e as filas. O resultado fica em `benchmarks/resultados/estabilidade.json`, com a
+inclinação da RAM em MB a cada 1.000 navegações. O script termina com erro se alguma navegação falhar.
+
+## Estresse dos handlers
+
+```
+python benchmarks/estresse_handlers.py --requisicoes 10000 --simultaneas 1000 --handler-ms 200
+```
+
+A página faz milhares de requisições, mantendo `--simultaneas` abertas ao mesmo tempo, e um `route()` responde cada uma
+depois de `--handler-ms`. Mede os picos da fila de entrada e dos handlers, a RAM do Python e do Chrome, quantas passaram pelo
+handler e quantas seguiram sem ele, e o tempo de uma navegação comum em outra aba no meio da rajada. O resultado fica em
+`benchmarks/resultados/estresse_handlers.json`. Com 10.000 abertas ao mesmo tempo, o próprio Chrome falha a maior parte delas
+(`Failed to fetch`), mesmo sem interceptar nada; por isso o padrão é 1.000 simultâneas.
+
+## Testes longos
+
+Estes rodam por muito tempo e servem para o seu PC ou uma VPS. Os resultados vão para `benchmarks/resultados/`.
+
+| Script | O que faz |
+|---|---|
+| `estabilidade.py --horas 8 --amostra 1000` | navega sem parar por 8 horas; salva o parcial a cada 10 amostras (`.parcial`) |
+| `abas.py --abas 1,10,50 --minutos 30` | RAM com 1, 10 e 50 abas paradas; depois todas navegando ao mesmo tempo |
+| `estresse_eventos.py --eventos 50000` | dezenas de milhares de eventos com um ouvinte lento: comandos e outra aba continuam rápidos? |
+| `memoria_05.py` | memória dos recursos da 0.5: import, 2.000 ações com localizadores, 500 pedidos HTTP e 100 contextos abertos e fechados |
+| `estresse_handlers.py --requisicoes 10000` | milhares de requisições interceptadas por um handler lento |
+
+Numa VPS de 1 GB, use `--preset leve` no `abas.py` e menos abas (ex.: `--abas 1,10,25`) se a memória apertar.
+
+## Como o Cypress é medido
+
+O Cypress roda os testes dentro do próprio executor, sem uma API que um script de fora chame comando a comando.
+Por isso o `w_cypress.js` inicia `cypress run` com o spec `benchmarks/cypress/bench.cy.js`, que faz as mesmas operações dos
+outros medidores e avisa o `w_cypress.js` em cada ponto de medição por uma conexão HTTP local.
+
+- Navegador: o padrão do Cypress, o Electron que vem com ele, sem janela. Só entra no modo `padrao`.
+- Abrir: do início até o spec começar a rodar, o que inclui a partida do Cypress e do navegador dele.
+- Cada operação é medida com `cy.then()` antes e depois, então inclui a fila de comandos do Cypress.
+- A RAM soma o Node que inicia o Cypress, o processo do Cypress e o navegador dele.
+- Uma rodada do Cypress demora bem mais que as outras (são cerca de 2.800 comandos do Cypress).
+
+## Resultados longos (0.5.1, ainda valem para a 0.5.2)
+
+Os arquivos estão em `resultados/`. Dois pontos da revisão da 0.5.1 pedem explicação:
+
+- **10.000 navegações, 0 erro.** A RAM total foi de 245 MB para 410 MB, uma inclinação de 11,16 MB a cada 1.000
+  navegações. Quase tudo é cache do próprio Chrome (cache de páginas, de ida e volta e de código compilado): depois de
+  liberar esses caches e o lixo do JavaScript (o script pede coleta de lixo, limpa o cache e simula pouca memória), o
+  total volta para 271 MB. O Python cresceu 0,03 MB a cada 1.000 navegações, e threads,
+  ouvintes e comandos pendentes terminaram iguais ao início. Num processo que roda por dias, reabrir o navegador de
+  vez em quando devolve essa memória.
+- **50 abas navegando ao mesmo tempo: não passou nesta máquina.** Das 6.242 navegações, 58 estouraram o prazo, e o
+  Chrome chegou a 7,6 GB. Os erros vêm todos da página pesada, que as 50 abas carregam juntas a cada 100 navegações:
+  50 páginas pesadas em 4 núcleos não carregam em 30 s. Com páginas leves, 50 abas trabalhando juntas passam (teste
+  T013 da suíte em `tests/ultimate`, 8,5 s). Para muitas abas com páginas pesadas, limite quantas carregam de uma vez
+  (por exemplo, 10) ou use uma máquina com mais núcleos e memória.
+
+## O que não foi medido
+
+- Execução por 8 ou 24 horas: o script existe (`estabilidade.py --horas 8`), mas não rodou nesta máquina.
+- Windows: o GitHub Actions roda os testes funcionais, não os benchmarks.
 
 ## Limites
 

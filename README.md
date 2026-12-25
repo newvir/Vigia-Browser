@@ -9,17 +9,16 @@ com os comandos que você já conhece do Selenium e os recursos do Puppeteer e d
 
 | | RAM parado | Pico numa página pesada | Abrir | Clicar | Achar e ler texto |
 |---|---|---|---|---|---|
-| **Vigia** (padrão, preset "seguro") | **159 MB** | **327 MB** | **0,08 s** | **5,3 ms** | 2,6 ms |
-| Vigia, preset "leve" | 137 MB | 269 MB | 0,10 s | 6,6 ms | 3,2 ms |
-| chromedp | 304 MB | 465 MB | 0,30 s | 7,5 ms | **2,3 ms** |
-| Playwright | 294 MB | 466 MB | 0,43 s | 36,9 ms | 2,5 ms |
-| Puppeteer | 312 MB | 477 MB | 0,25 s | 33,0 ms | 6,9 ms |
-| Selenium | 310 MB | 478 MB | 0,45 s | 76,3 ms | 21,8 ms |
-| SeleniumBase | 342 MB | 523 MB | 0,43 s | 112,7 ms | 46,2 ms |
-| DrissionPage | 389 MB | 547 MB | 0,56 s | 264,9 ms | 9,7 ms |
-| Helium | 364 MB | 534 MB | 0,62 s | 349,2 ms | 82,0 ms |
+| **Vigia** (padrão, preset "seguro") | 163 MB | 332 MB | **0,08 s** | **4,1 ms** | **1,2 ms** |
+| Vigia, preset "leve" | **142 MB** | **283 MB** | **0,08 s** | 4,2 ms | 1,4 ms |
+| chromedp | 154 MB | 318 MB | 0,09 s | 5,1 ms | 1,6 ms |
+| Selenium | 191 MB | 345 MB | 0,23 s | 61,6 ms | 17,4 ms |
+| SeleniumBase | 224 MB | 389 MB | 0,37 s | 80,9 ms | 35,5 ms |
+| Puppeteer | 230 MB | 391 MB | 0,10 s | 16,8 ms | 4,9 ms |
+| Helium | 243 MB | 397 MB | 0,47 s | 316,7 ms | 48,8 ms |
+| Playwright | 298 MB | 470 MB | 0,42 s | 33,4 ms | 2,1 ms |
 
-Mediana de 10 rodadas na mesma máquina (Linux, 4 núcleos, 16 GB, Chrome 159), cada biblioteca com o navegador que usa por padrão. A variação, os outros números e o script para medir na sua máquina estão em [benchmarks/](https://github.com/newvir/Vigia-Browser/tree/main/benchmarks). O Cypress não foi medido.
+Números do Vigia medidos na versão 0.5.0, em 24/12/2026. Na 0.5.2 medi de novo em 25/12: a RAM ficou igual (160 MB parado e 332 MB de pico) e os tempos ficaram na mesma proporção do chromedp medido na mesma hora, então a tabela continua valendo. Todas as bibliotecas no mesmo navegador (o chrome-headless-shell 159), mediana de 10 rodadas na mesma máquina (Linux, 4 núcleos, 16 GB). O DrissionPage não roda no headless-shell e o Cypress ainda não foi medido. Com cada biblioteca no navegador que usa por padrão, o Vigia fica em 163 MB parado e 4,1 ms por clique, e as que usam o Chrome completo ficam entre 390 e 475 MB. A variação, o modo padrão, o teste de 10.000 navegações e o script para medir na sua máquina estão em [benchmarks/](https://github.com/newvir/Vigia-Browser/tree/main/benchmarks).
 
 ## Instalar
 
@@ -27,6 +26,8 @@ Mediana de 10 rodadas na mesma máquina (Linux, 4 núcleos, 16 GB, Chrome 159), 
 pip install vigia-browser
 vigia-instalar
 ```
+
+Com muitos eventos (console, rede), `pip install vigia-browser[rapido]` instala o orjson, que lê as mensagens do Chrome cerca de 3 vezes mais rápido. É opcional.
 
 O segundo comando baixa um Chrome enxuto (o chrome-headless-shell) só para o Vigia. Se você já tem Chrome ou Edge, ele usa o que estiver instalado.
 
@@ -47,6 +48,10 @@ with Navegador() as nav:
 
 ## O que ele faz
 
+- **Localizadores:** `nav.get_by_role("button", name="Entrar").click()`, `get_by_label`, `get_by_text` e outros, que esperam o elemento ficar pronto antes de agir. `expect(...)` confere repetindo até passar.
+- **Contextos:** `nav.new_context()` abre várias contas isoladas no mesmo Chrome, cada uma com várias abas, cookies e proxy próprios.
+- **HTTP com a sessão:** faça login pela página e use `nav.http.get(url).json()` ou `nav.http.download(url, "pasta/")` sem abrir aba.
+- **Extração:** `nav.extract_all(".noticia", {"titulo": "h2", "link": "a@href"})` devolve uma lista de dicionários, ou de objetos Pydantic ou dataclass.
 - **Tudo do Selenium:** achar, clicar, digitar, JavaScript, screenshot, PDF, cookies, iframes, alertas, abas, downloads e upload.
 - **Interação completa:** drag and drop, hover, duplo clique, botão direito, atalhos de teclado e shadow DOM.
 - **Rede:** interceptar e simular respostas, bloquear anúncios e imagens, gravar e reproduzir HAR, proxy com senha.
@@ -84,6 +89,23 @@ nav.emulate_device("iPhone 13")
 ```
 
 ```python
+# Login pela página, depois a API direto, com a mesma sessão
+from vigia import Navegador, expect
+
+with Navegador() as nav:
+    nav.get("https://site.com/login")
+    nav.get_by_label("E-mail").fill("eu@exemplo.com")
+    nav.get_by_label("Senha").fill("...")
+    nav.get_by_role("button", name="Entrar").click()
+    expect(nav.get_by_text("Bem-vindo")).to_be_visible()
+    noticias = nav.http.get("https://site.com/api/noticias").json()
+
+    # Duas contas ao mesmo tempo, sem misturar cookies
+    conta2 = nav.new_context()
+    aba = conta2.new_page("https://site.com/login")
+```
+
+```python
 # pytest
 def test_busca(aba):
     aba.get("https://www.wikipedia.org")
@@ -103,6 +125,7 @@ def test_busca(aba):
 - `limite_renderizadores=N` escolhe quantos processos de renderização o Chrome pode abrir.
 - Requer Python 3.10 ou mais novo.
 - O Vigia é para o Chrome. Se você precisa de Firefox ou Safari, o Playwright é a melhor escolha.
+- `tests/ultimate` tem 35 testes de carga, falhas e segurança, com relatório em HTML: `python tests/ultimate/rodar.py --chrome CAMINHO`.
 
 Tudo em detalhe, com cada método e opção: [docs/referencia.md](https://github.com/newvir/Vigia-Browser/blob/main/docs/referencia.md).
 

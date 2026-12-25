@@ -1,0 +1,32 @@
+{
+ "maquina": {
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "python": "3.13.18"
+ },
+ "resumo": {
+  "versao_vigia": "0.5.1",
+  "leitor_json": "json (biblioteca padrão)",
+  "eventos_console": 50000,
+  "requisicoes": 5000,
+  "ouvinte_ms": 2.0,
+  "segundos": 13.0,
+  "comando_ms_mediana": 0.7,
+  "comando_ms_p95": 22.0,
+  "comando_ms_max": 163.4,
+  "navegacoes_outra_aba": 12,
+  "navegacoes_com_timeout": 0,
+  "navegacao_ms_mediana": 62.9,
+  "ouvinte_recebeu": 5762,
+  "python_mb_max": 91.4,
+  "fila": {
+   "entrada_pico": 19921,
+   "entrada_limite": 10000,
+   "entrada_descartados": 40182,
+   "entrada_juntados": 0,
+   "entrada_criticos_pico": 9922,
+   "entrada_criticos_descartados": 0
+  }
+ }
+}

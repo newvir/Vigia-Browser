@@ -11,6 +11,8 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         python: ["3.10", "3.13"]
     runs-on: ${{ matrix.os }}
+    env:
+      VIGIA_EXIGIR_PYDANTIC: "1"   # sem o Pydantic instalado, os testes de extração falham em vez de pular
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,7 +21,7 @@ jobs:
       - name: liberar o sandbox do Chrome (Ubuntu 23.10+ restringe por AppArmor)
         if: runner.os == 'Linux'
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - run: pip install .[pytest]
+      - run: pip install ".[pytest,extrair]"
       - run: python -m vigia.instalar
       - run: python -m vigia.instalar --completo
       - name: caminhos dos navegadores
@@ -33,6 +35,14 @@ jobs:
       - run: python tests/test_funcoes.py --chrome "${{ env.SHELL_BIN }}"
       - run: python tests/test_recursos.py --chrome "${{ env.SHELL_BIN }}"
       - run: python tests/test_regressao_041.py --chrome "${{ env.SHELL_BIN }}"
+      - run: python tests/test_regressao_042.py --chrome "${{ env.SHELL_BIN }}"
+      - run: python tests/test_regressao_043.py --chrome "${{ env.SHELL_BIN }}"
+      - run: python tests/test_regressao_044.py --chrome "${{ env.SHELL_BIN }}"
+      - run: python tests/test_regressao_045.py --chrome "${{ env.SHELL_BIN }}"
+      - run: python tests/test_regressao_046.py --chrome "${{ env.SHELL_BIN }}"
+      - run: python tests/test_050.py --chrome "${{ env.SHELL_BIN }}"
+      - run: python tests/test_regressao_051.py --chrome "${{ env.SHELL_BIN }}"
+      - run: python tests/test_regressao_052.py --chrome "${{ env.SHELL_BIN }}"
       - run: python tests/test_v03.py --chrome "${{ env.SHELL_BIN }}" --chrome-completo "${{ env.CHROME_BIN }}"
       - run: pytest tests/test_com_pytest.py --vigia-chrome "${{ env.SHELL_BIN }}"
       - uses: actions/upload-artifact@v4
@@ -40,3 +50,24 @@ jobs:
         with:
           name: falhas-${{ matrix.os }}-${{ matrix.python }}
           path: vigia-falhas
+
+  # Suíte completa (T001 a T035) na escala pequena, só no Linux: os testes leem /proc para medir memória e processos.
+  suite:
+    runs-on: ubuntu-latest
+    env:
+      VIGIA_EXIGIR_PYDANTIC: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - run: pip install ".[pytest,extrair]" build psutil   # psutil só para a suíte medir memória e processos
+      - run: python -m vigia.instalar
+      - name: suíte (reprovado falha o job; inconclusivo não)
+        run: python tests/ultimate/rodar.py --chrome "$(python -c 'from vigia.instalar import binario_instalado as b; print(b())')" --escala pequena --saida relatorio-suite
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorio-suite
+          path: relatorio-suite/

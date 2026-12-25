@@ -1,0 +1,9 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Contador</title></head><body>
+<h1>Contador</h1>
+<p>Cliques: <span id="valor" data-testid="valor">0</span></p>
+<button id="mais" onclick="valor.textContent = +valor.textContent + 1">Somar</button>
+<button id="zerar" onclick="valor.textContent = 0">Zerar</button>
+<label for="nome">Nome</label><input id="nome" placeholder="Seu nome">
+<button id="salvar" onclick="saida.textContent = nome.value">Salvar</button>
+<p id="saida"></p>
+</body></html>

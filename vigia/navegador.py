@@ -1,5 +1,6 @@
 """API parecida com a do Selenium, falando direto com o Chrome pelo CDP."""
 import base64
+import collections
 import contextlib
 from concurrent import futures
 import json
@@ -14,6 +15,7 @@ import time
 
 from . import flags as _flags
 from .cdp import CDPError, Connection
+from .localizador import Locator, LocalizadorMixin, _passo_seletor
 from .recursos import ElementoExtras, NavegadorExtras, TabExtras
 
 
@@ -93,7 +95,7 @@ def _cdp_arg(a):
     return {"value": a}
 
 
-class _Scope:
+class _Scope(LocalizadorMixin):
     """Algo onde dá para achar elementos e rodar JS: a aba (frame principal) ou um iframe."""
     tab = None
     context_id = None
@@ -110,17 +112,18 @@ class _Scope:
         self._win_cache = oid  # some quando a página navega (Page.frameNavigated)
         return oid
 
-    def _call(self, fn, args=(), this_oid=None, await_promise=False):
-        """Chama uma função JS e devolve o RemoteObject do resultado."""
+    def _call(self, fn, args=(), this_oid=None, await_promise=False, by_value=False, timeout=None):
+        """Chama uma função JS e devolve o RemoteObject do resultado. timeout: quanto esperar a resposta do Chrome
+        (padrão: o timeout do Navegador); scripts assíncronos longos passam um maior."""
         params = {"functionDeclaration": fn, "arguments": [_cdp_arg(a) for a in args],
-                  "awaitPromise": await_promise, "returnByValue": False, "userGesture": True}
+                  "awaitPromise": await_promise, "returnByValue": by_value, "userGesture": True}
         try:
-            res = self.tab._send("Runtime.callFunctionOn", dict(params, objectId=this_oid or self._window_oid()))
+            res = self.tab._send("Runtime.callFunctionOn", dict(params, objectId=this_oid or self._window_oid()), timeout)
         except CDPError:
             if this_oid:
                 raise
             self._win_cache = None  # a página mudou desde o último comando: pega o window novo
-            res = self.tab._send("Runtime.callFunctionOn", dict(params, objectId=self._window_oid()))
+            res = self.tab._send("Runtime.callFunctionOn", dict(params, objectId=self._window_oid()), timeout)
         if "exceptionDetails" in res:
             d = res["exceptionDetails"]
             msg = d.get("exception", {}).get("description") or d.get("text")
@@ -164,7 +167,8 @@ class _Scope:
         fn = ("function(){const a=Array.from(arguments);return new Promise((res,rej)=>{"
               "const t=setTimeout(()=>rej(new Error('script assíncrono passou do tempo')),%d);"
               "a.push(v=>{clearTimeout(t);res(v)});(function(){%s\n}).apply(this,a)})}" % (timeout * 1000, script))
-        return self._to_python(self._call(fn, args, await_promise=True))
+        # o Chrome só responde quando o script termina: espera o prazo do script, com folga, e não o padrão de 30 s
+        return self._to_python(self._call(fn, args, await_promise=True, timeout=timeout + 10))
 
     # -- achar elementos ----------------------------------------------------
     def _find(self, by, value, all_, root_oid=None, timeout=0):
@@ -240,6 +244,20 @@ class Element(ElementoExtras):
     @property
     def _tab(self):
         return self._scope.tab
+
+    def _value_promise(self, fn, *args):
+        """Como _value, mas espera a Promise que a função devolver."""
+        res = self._tab._send("Runtime.callFunctionOn", {
+            "functionDeclaration": fn, "objectId": self._oid, "arguments": [_cdp_arg(a) for a in args],
+            "returnByValue": True, "awaitPromise": True, "userGesture": True})
+        if "exceptionDetails" in res:
+            d = res["exceptionDetails"]
+            raise JavascriptException(d.get("exception", {}).get("description") or d.get("text"))
+        return res["result"].get("value")
+
+    def locator(self, seletor):
+        """Localizador que procura dentro deste elemento (CSS, 'xpath=...' ou 'text=...')."""
+        return Locator(self._scope, [_passo_seletor(seletor)], raiz=self)
 
     def _value(self, fn, *args):
         # Confere se o nó ainda está na página antes de usar (como o "stale element" do Selenium).
@@ -325,20 +343,30 @@ class Element(ElementoExtras):
                 if time.monotonic() >= fim:
                     raise
                 time.sleep(0.05)
+        self._clicar_xy(x, y, mover_mouse=mover_mouse)
+
+    def _clicar_xy(self, x, y, button="left", cliques=1, modificadores=None, mover_mouse=False):
         t = self._tab
+        mods = 0
+        for m in (modificadores or ()):
+            mods |= {"alt": 1, "control": 2, "ctrl": 2, "meta": 4, "shift": 8}[m.lower()]
+        base = {"x": x, "y": y, "button": button, "modifiers": mods}
         if mover_mouse:
-            t._send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y})
-        t._send("Input.dispatchMouseEvent", {"type": "mousePressed", "x": x, "y": y, "button": "left", "clickCount": 1})
-        # Se o clique abrir um alert(), o Chrome só responde depois que o alerta for fechado:
-        # então não esperamos a resposta quando um diálogo abre.
-        t._dialog_event.clear()
-        fut = t._conn.send_async("Input.dispatchMouseEvent", {"type": "mouseReleased", "x": x, "y": y,
-                                                              "button": "left", "clickCount": 1}, t.session_id)
-        fim = time.monotonic() + t._conn.timeout
-        while not fut.done() and not t._dialog_event.is_set() and time.monotonic() < fim:
-            futures.wait([fut], timeout=0.02)
-        if fut.done():
-            fut.result()
+            t._send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y, "modifiers": mods})
+        for n in range(1, cliques + 1):
+            t._send("Input.dispatchMouseEvent", dict(base, type="mousePressed", clickCount=n))
+            # Se o clique abrir um alert(), o Chrome só responde depois que o alerta for fechado:
+            # então não esperamos a resposta quando um diálogo abre.
+            t._dialog_event.clear()
+            fut = t._conn.send_async("Input.dispatchMouseEvent", dict(base, type="mouseReleased", clickCount=n),
+                                     t.session_id)
+            fim = time.monotonic() + t._conn.timeout
+            while not fut.done() and not t._dialog_event.is_set() and time.monotonic() < fim:
+                futures.wait([fut], timeout=0.02)
+            if fut.done():
+                fut.result()
+            else:
+                return
 
     def clear(self):
         self._value("function(){this.focus();if('value' in this){this.value=''}else{this.textContent=''}"
@@ -389,12 +417,47 @@ class Element(ElementoExtras):
         return f"<Element {self.tag_name}>"
 
 
+def _rejeitar_binding(conn):
+    """Fila cheia numa chamada de expose_function(): rejeita a Promise na página, para ela não ficar pendurada."""
+    def rejeitar(p, sid):
+        if not str(p.get("name", "")).startswith("__sl_"):
+            return
+        try:
+            cid = json.loads(p["payload"])["id"]
+        except (ValueError, KeyError, TypeError):
+            return
+        msg = "Vigia: fila de eventos cheia; a chamada de %s foi recusada" % p["name"][5:]
+        js = ("(()=>{const t=window.__sl_cb,c=t&&t[%s];if(c){delete t[%s];c[1](new Error(%s))}})()"
+              % (json.dumps(cid), json.dumps(cid), json.dumps(msg)))
+        conn.send_async("Runtime.evaluate", {"expression": js, "contextId": p["executionContextId"]}, sid)
+    return rejeitar
+
+
+class Navegacao:
+    """O que expect_navigation() devolve: a URL nova e se a navegação foi sem recarregar (hash, pushState)."""
+
+    def __init__(self):
+        self.url, self.mesmo_documento = None, None
+
+    def __repr__(self):
+        return f"Navegacao(url={self.url!r}, mesmo_documento={self.mesmo_documento})"
+
+
 class Tab(TabExtras, _Scope):
     """Uma aba. O Navegador repassa para a aba atual os métodos que você chamar nele."""
 
     def __init__(self, browser, target_id):
         self.browser, self._conn, self.target_id, self.tab = browser, browser._conn, target_id, self
         self.session_id = self._conn.send("Target.attachToTarget", {"targetId": target_id, "flatten": True})["sessionId"]
+        try:
+            self._preparar(browser)
+        except BaseException:
+            # A aba fechou no meio da preparação (um popup que abre e fecha na hora): solta os ouvintes que já
+            # foram registrados, senão ficam para sempre.
+            self._conn.off_session(self.session_id)
+            raise
+
+    def _preparar(self, browser):
         self._dialog = None
         self._dialog_event = threading.Event()
         self._conn.on("Page.javascriptDialogOpening", self._on_dialog, self.session_id)
@@ -405,24 +468,50 @@ class Tab(TabExtras, _Scope):
         self._nav_cv = threading.Condition()
         self._loader = None
         self._carregados = []
+        self._nav_seq = 0              # sobe a cada navegação do frame principal, com ou sem recarregar
+        self._nav_url_mesmo_doc = None
         self.browser_context_id = None
+        self._contexto, self.opener = None, None
         self._conn.on("Page.lifecycleEvent", self._ev_ciclo, self.session_id)
+        # hash, history.pushState() e replaceState(): navegação sem recarregar (comum em SPA)
+        self._conn.on("Page.navigatedWithinDocument", self._ev_mesmo_doc, self.session_id)
         self._init_extras()
+        # Se o processo da página cair, o Chrome avisa por aqui; sem isso, cada comando esperaria o timeout inteiro.
+        self._caiu = False
+        self._conn.on("Inspector.targetCrashed", self._ao_cair, self.session_id)
+        self._send("Inspector.enable")
         self._send("Page.enable")
         self._send("Page.setLifecycleEventsEnabled", {"enabled": True})
         self._send("Page.setInterceptFileChooserDialog", {"enabled": False})
         for js in getattr(browser, "_init_scripts", []):
             self.add_init_script(js)
 
+    _MUDAM_UA = ("Network.setUserAgentOverride", "Emulation.setUserAgentOverride", "Emulation.setLocaleOverride")
+    _RECUPERAM = ("Page.navigate", "Page.reload", "Page.enable", "Page.setLifecycleEventsEnabled", "Inspector.enable",
+                  "Page.stopLoading", "Page.getNavigationHistory", "Page.navigateToHistoryEntry")
+    _MSG_CAIU = "a aba caiu (o processo da página terminou); use get() ou refresh() para carregar de novo"
+
+    def _ao_cair(self, p):
+        self._caiu = True
+        self._conn.falhar_sessao(self.session_id, self._MSG_CAIU)
+
     def _send(self, method, params=None, timeout=None):
+        if getattr(self, "_caiu", False) and method not in self._RECUPERAM:
+            raise CDPError(self._MSG_CAIU)
+        if method in self._MUDAM_UA:  # o cliente HTTP relê o User-Agent e o idioma no próximo pedido
+            self._ua_versao = getattr(self, "_ua_versao", 0) + 1
         return self._conn.send(method, params, self.session_id, timeout)
 
     def _on_nav(self, p):
         f = p.get("frame", {})
         if not f.get("parentId"):
             self._win_cache = None
+            self._caiu = False  # carregou de novo: a página tem um processo novo
             with self._nav_cv:
-                self._loader = f.get("loaderId") or self._loader
+                novo = f.get("loaderId")
+                if novo and novo != self._loader:
+                    self._loader = novo
+                    self._nav_seq += 1
                 self._nav_cv.notify_all()
 
     def _ev_ciclo(self, p):
@@ -430,10 +519,20 @@ class Tab(TabExtras, _Scope):
             return
         with self._nav_cv:
             if p["name"] == "init":
+                if p.get("loaderId") != self._loader:
+                    self._nav_seq += 1
                 self._loader = p.get("loaderId")
             elif p["name"] == "load":
                 self._carregados.append(p.get("loaderId"))
                 del self._carregados[:-50]
+            self._nav_cv.notify_all()
+
+    def _ev_mesmo_doc(self, p):
+        if p.get("frameId") != self.target_id:
+            return
+        with self._nav_cv:
+            self._nav_seq += 1
+            self._nav_url_mesmo_doc = p.get("url")
             self._nav_cv.notify_all()
 
     def _on_dialog(self, p):
@@ -485,21 +584,34 @@ class Tab(TabExtras, _Scope):
     def expect_navigation(self, timeout=30):
         """Espera a navegação que o bloco provocar, sem depender de tempo:
 
-            with nav.expect_navigation():
+            with nav.expect_navigation() as navegacao:
                 nav.find_element(By.ID, "entrar").click()
-        """
+            print(navegacao.url, navegacao.mesmo_documento)
+
+        Vale para uma página nova (espera o 'load' dela) e para navegação sem recarregar, comum em SPA:
+        mudança de #hash, history.pushState() e history.replaceState() (aí volta assim que a URL muda).
+        Nenhuma navegação no prazo: TimeoutError."""
+        info = Navegacao()
         with self._nav_cv:
-            antes = self._loader
-        yield
+            antes_seq, antes_loader = self._nav_seq, self._loader
+        yield info
         fim = time.monotonic() + timeout
         with self._nav_cv:
-            while self._loader == antes:
+            while self._nav_seq == antes_seq:
                 resto = fim - time.monotonic()
                 if resto <= 0:
                     raise TimeoutError("nenhuma navegação começou no prazo")
                 self._nav_cv.wait(min(resto, 0.1))
             loader = self._loader
-        self._esperar_carregar(loader, fim, "a navegação")
+            info.mesmo_documento = loader == antes_loader
+            if info.mesmo_documento:
+                info.url = self._nav_url_mesmo_doc
+        if not info.mesmo_documento:
+            self._esperar_carregar(loader, fim, "a navegação")
+            try:
+                info.url = self.current_url
+            except Exception:  # noqa: BLE001
+                pass
 
     def back(self):
         self.execute_script("history.back()"); time.sleep(0.1); self.wait_load()
@@ -629,6 +741,22 @@ def _achar_binario(binario):
                             "ou passe binario=... / defina VIGIA_CHROME.")
 
 
+def _membros_vivos(pg):
+    """PIDs do grupo de processos `pg` que ainda não saíram (lendo /proc; zumbis não contam)."""
+    vivos = []
+    for nome in os.listdir("/proc"):
+        if not nome.isdigit():
+            continue
+        try:
+            with open(f"/proc/{nome}/stat", "rb") as f:
+                campos = f.read().rsplit(b")", 1)[1].split()
+            if int(campos[2]) == pg and campos[0] != b"Z":
+                vivos.append(int(nome))
+        except (OSError, IndexError, ValueError):
+            pass
+    return vivos
+
+
 class Navegador(NavegadorExtras):
     """Abre um Chrome (de preferência o chrome-headless-shell) e controla pelo CDP.
 
@@ -640,10 +768,20 @@ class Navegador(NavegadorExtras):
 
     def __init__(self, binario=None, preset="seguro", js_heap_mb=256, bloquear_imagens=False, js_compacto=True,
                  extra_flags=(), pasta_download=None, tamanho_janela=(1366, 768), timeout=30,
-                 perfil=None, proxy=None, espera_implicita=0, headless=True, limite_renderizadores=None):
+                 perfil=None, proxy=None, espera_implicita=0, headless=True, limite_renderizadores=None,
+                 prazo_route=30, fila_eventos=1024, fila_entrada=10000):
         """perfil: pasta para guardar logins entre execuções (None = perfil temporário).
-        proxy: 'http://host:porta', 'socks5://host:porta' ou 'http://usuario:senha@host:porta'."""
+        proxy: 'http://host:porta', 'socks5://host:porta' ou 'http://usuario:senha@host:porta'.
+        prazo_route: segundos que um handler de route() tem para responder; passou, a requisição segue sem mudança
+        (None = sem prazo). fila_eventos: quantos eventos de route/autenticação/expose_function podem esperar por um
+        handler livre; acima disso a requisição segue sem passar pelo handler (e a Promise do expose_function é
+        rejeitada), sem nenhuma thread esperar e com a memória previsível. fila_entrada: quantos eventos descartáveis
+        (rede, console, quadros de screencast) podem esperar a thread de despacho; acima disso o mais antigo sai e é
+        contado. Eventos de navegação, alertas, abas e downloads nunca são descartados."""
+        self.prazo_route, self._fila_eventos = prazo_route, fila_eventos
         self._espera = espera_implicita
+        self._iniciar_05()
+        self._proxy_url = proxy
         self._dono = True
         self.binario = _achar_binario(binario)
         shell = "headless-shell" in os.path.basename(self.binario)
@@ -676,7 +814,8 @@ class Navegador(NavegadorExtras):
             kw["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
         self.process = subprocess.Popen(cmd, **kw)
         ws = self._esperar_porta(timeout)
-        self._conn = Connection(ws, timeout=timeout)
+        self._conn = Connection(ws, timeout=timeout, max_fila=fila_eventos, max_entrada=fila_entrada)
+        self._preparar_conexao()
         self._init_downloads()
         self.tabs = []
         pages = [t for t in self._conn.send("Target.getTargets")["targetInfos"] if t["type"] == "page"]
@@ -689,19 +828,78 @@ class Navegador(NavegadorExtras):
         if proxy_auth:
             self.current_tab.authenticate(*proxy_auth)
 
+    def _preparar_conexao(self):
+        """Resposta padrão quando a fila de eventos lota: a requisição segue sem mudança e a autenticação
+        fica com o comportamento padrão do Chrome, para nada ficar pendurado."""
+        c = self._conn
+        c.ao_lotar["Fetch.requestPaused"] = lambda p, sid: c.send_async(
+            "Fetch.continueRequest", {"requestId": p["requestId"]}, sid)
+        c.ao_lotar["Fetch.authRequired"] = lambda p, sid: c.send_async(
+            "Fetch.continueWithAuth", {"requestId": p["requestId"], "authChallengeResponse": {"response": "Default"}}, sid)
+        c.ao_lotar["Runtime.bindingCalled"] = _rejeitar_binding(c)
+        # Aba fechada fora do Vigia (window.close(), o próprio Chrome, o contexto apagado): sai das listas.
+        c.on("Target.detachedFromTarget", self._ao_desligar)
+
+    def _ao_desligar(self, p):
+        if getattr(self, "_fechando", False):
+            return
+        # A aba sumiu: comandos que esperavam resposta dela falham agora (o Chrome não responde mais por essa sessão,
+        # e um popup que fecha enquanto é preparado ficaria 30 s com os ouvintes presos esperando o prazo).
+        if p.get("sessionId"):
+            self._conn.falhar_sessao(p["sessionId"], "a aba foi fechada")
+        tab = next((t for t in list(self.tabs) if t.session_id == p.get("sessionId")), None)
+        if tab is None:  # ainda não entrou na lista (popup sendo adotado): quem adota confere isto depois
+            self._desligados.append(p.get("sessionId"))
+            return
+        if not getattr(tab, "_fechando", False):
+            self._esquecer_aba(tab)
+            if not self.tabs:  # como no close_tab: o navegador continua com uma aba usável
+                threading.Thread(target=self._aba_reserva, daemon=True, name="vigia-aba").start()
+
+    def _aba_reserva(self):
+        try:
+            if not self.tabs and not getattr(self, "_fechando", False):
+                self.new_tab()
+        except Exception:
+            pass
+
+    def _esquecer_aba(self, tab):
+        """Tira a aba de todas as listas e solta os ouvintes dela."""
+        tab.fechada = True
+        self._conn.off_session(tab.session_id)
+        ctx = getattr(tab, "_contexto", None)
+        if ctx is not None and tab in ctx.pages:
+            ctx.pages.remove(tab)
+        obs = getattr(self, "_observador", None)
+        if obs is not None:
+            obs.esquecer(tab.target_id)
+        if tab in self.tabs:
+            self.tabs.remove(tab)
+        if self.current_tab is tab and self.tabs:
+            self.current_tab = self.tabs[-1]
+
+    def fila_eventos(self):
+        """Estado das filas de eventos: handlers rodando e esperando (e os picos), a fila de entrada (críticos,
+        descartáveis, juntados, descartados) e os prazos. Veja Connection.fila()."""
+        return self._conn.fila()
+
     @classmethod
-    def conectar(cls, endereco, timeout=30):
+    def conectar(cls, endereco, timeout=30, prazo_route=30, fila_eventos=1024, fila_entrada=10000):
         """Conecta num Chrome já aberto com --remote-debugging-port (ex.: 'http://127.0.0.1:9222' ou a URL ws://).
         quit() só desconecta; o Chrome continua aberto."""
         import urllib.request
         nav = cls.__new__(cls)
         nav._espera, nav._dono, nav.process, nav._udd, nav._perfil_temp = 0, False, None, None, False
+        nav._iniciar_05()
+        nav._proxy_url = None
         nav.binario, nav.flags = None, []
         ws = endereco
         if not endereco.startswith("ws"):
             op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             ws = json.loads(op.open(endereco.rstrip("/") + "/json/version", timeout=timeout).read())["webSocketDebuggerUrl"]
-        nav._conn = Connection(ws, timeout=timeout)
+        nav.prazo_route = prazo_route
+        nav._conn = Connection(ws, timeout=timeout, max_fila=fila_eventos, max_entrada=fila_entrada)
+        nav._preparar_conexao()
         nav._init_downloads()
         nav.tabs = []
         pages = [t for t in nav._conn.send("Target.getTargets")["targetInfos"] if t["type"] == "page"]
@@ -710,6 +908,38 @@ class Navegador(NavegadorExtras):
         nav.current_tab = Tab(nav, pages[0]["targetId"])
         nav.tabs.append(nav.current_tab)
         return nav
+
+    def _iniciar_05(self):
+        self.contexts, self._observador = [], None
+        self._desligados = collections.deque(maxlen=256)  # sessões que fecharam antes de entrar em self.tabs
+        self._timeout_padrao, self._atributo_test_id = 30, "data-testid"
+
+    def set_default_timeout(self, segundos):
+        """Quanto os localizadores (click, fill, wait_for...) esperam por padrão. Começa em 30 s."""
+        self._timeout_padrao = segundos
+
+    def set_test_id_attribute(self, nome):
+        """Atributo usado por get_by_test_id (padrão 'data-testid')."""
+        self._atributo_test_id = nome
+
+    # -- contextos e abas novas ------------------------------------------------------
+    def new_context(self, **opcoes):
+        """Contexto isolado (cookies, armazenamento e cache próprios), com várias abas. Veja vigia.contexto.Contexto.
+        Opções: proxy, user_agent, locale, timezone, viewport=(largura, altura), extra_headers,
+        geolocation=(lat, lon), permissions=[...], offline, storage_state (arquivo ou dict), http_credentials,
+        color_scheme."""
+        from .contexto import Contexto
+        return Contexto(self, **opcoes)
+
+    def on_page(self, fn):
+        """fn(aba) a cada aba que abrir sozinha (popup, target=_blank), em qualquer contexto."""
+        from .contexto import _observador
+        _observador(self).ao_abrir.setdefault("*", []).append(fn)
+
+    def expect_page(self, timeout=30):
+        """with nav.expect_page() as info: nav.get_by_text('Abrir').click()  ->  info.value é a aba nova."""
+        from .contexto import _observador
+        return _observador(self).esperar("*", timeout)
 
     def implicitly_wait(self, segundos):
         """Igual ao Selenium: find_element e click esperam até `segundos` pelo elemento."""
@@ -768,28 +998,26 @@ class Navegador(NavegadorExtras):
         """Fecha a aba, remove os ouvintes dela e, se era anônima, apaga o contexto (cookies etc.).
         Se era a última aba, abre uma em branco para o navegador continuar usável."""
         tab = tab or self.current_tab
+        tab._fechando = True  # o aviso de "aba fechada" que o Chrome manda agora fica com a gente, não com _ao_desligar
         try:
             self._conn.send("Target.closeTarget", {"targetId": tab.target_id})
         except CDPError:
             pass  # já estava fechada
-        self._conn.off_session(tab.session_id)
-        if tab.browser_context_id:
+        ctx = getattr(tab, "_contexto", None)
+        self._esquecer_aba(tab)
+        if tab.browser_context_id and ctx is None and not getattr(tab, "_contexto_emprestado", False):
             try:
                 self._conn.send("Target.disposeBrowserContext", {"browserContextId": tab.browser_context_id})
             except CDPError:
                 pass
-        if tab in self.tabs:
-            self.tabs.remove(tab)
         if not self.tabs:
             self.new_tab()
-        elif self.current_tab is tab:
-            self.current_tab = self.tabs[-1]
 
     # -- downloads -----------------------------------------------------------------
     def set_download_dir(self, path):
         os.makedirs(path, exist_ok=True)
         self._pasta_download = os.path.abspath(path)
-        self._conn.send("Browser.setDownloadBehavior", {"behavior": "allow", "downloadPath": os.path.abspath(path),
+        self._conn.send("Browser.setDownloadBehavior", {"behavior": "allowAndName", "downloadPath": os.path.abspath(path),
                                                         "eventsEnabled": True})
 
     def cdp_browser(self, method, params=None):
@@ -797,7 +1025,29 @@ class Navegador(NavegadorExtras):
         return self._conn.send(method, params)
 
     # -- fechar ----------------------------------------------------------------------
+    def _esperar_grupo(self, segundos=3):
+        """O processo principal saiu, mas os filhos (zigoto, GPU, renderizadores) ainda podem estar fechando.
+        No Linux, espera o grupo inteiro sair (um zumbi já saiu: só falta o sistema recolher), para quit() só voltar
+        com o Chrome todo fechado; quem passar do prazo é morto."""
+        if not os.path.isdir("/proc/self"):
+            return
+        pg = self.process.pid
+        fim = time.monotonic() + segundos
+        while True:
+            vivos = _membros_vivos(pg)
+            if not vivos:
+                return
+            if time.monotonic() >= fim:
+                for pid in vivos:
+                    try:
+                        os.kill(pid, signal.SIGKILL)
+                    except (ProcessLookupError, PermissionError):
+                        pass
+                return
+            time.sleep(0.02)
+
     def quit(self):
+        self._fechando = True
         if not self._dono:  # conectado com conectar(): só desconecta
             self._conn.close()
             return
@@ -817,6 +1067,8 @@ class Navegador(NavegadorExtras):
             else:
                 subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.process.pid)], capture_output=True)
             self.process.wait(3)
+        if os.name == "posix":
+            self._esperar_grupo()
         try:
             self._log_chrome.close(); os.remove(self._log_chrome.name)
         except (AttributeError, OSError):

@@ -1,0 +1,114 @@
+{
+ "codigo": "T023",
+ "grupo": "E",
+ "titulo": "Chrome encerrado à força",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "media",
+ "operacoes": 2,
+ "sucessos": 0,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 2,
+ "taxa_sucesso": 0.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {},
+ "pico_python_mb": 63.4,
+ "pico_chrome_mb": 155.0,
+ "pico_threads": 8,
+ "criterios": [
+  {
+   "criterio": "a operação em andamento falha logo (< 3 s), sem pendurar",
+   "ok": true,
+   "detalhe": [
+    "CDPError",
+    0.5
+   ]
+  },
+  {
+   "criterio": "comando depois da queda falha na hora",
+   "ok": true,
+   "detalhe": [
+    "CDPError",
+    2.4792000658635516e-05
+   ]
+  },
+  {
+   "criterio": "a conexão aparece como fechada",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "quit() funciona mesmo com o Chrome morto",
+   "ok": true,
+   "detalhe": [
+    null,
+    0.04
+   ]
+  },
+  {
+   "criterio": "um navegador novo funciona depois",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {
+  "detectou_em_s": 0.05
+ },
+ "motivos_de_falha": {
+  "(esperada) Chrome morto": 1,
+  "(esperada) comando depois da queda": 1
+ },
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 0,
+  "ouvintes": 18,
+  "entrada_pico": 5,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 4.7,
+  "duracao_s": 1.5
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 63.4,
+   "chrome_mb": 155.0,
+   "threads": 8
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "media",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:00:38"
+  }
+ }
+}

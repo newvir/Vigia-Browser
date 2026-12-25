@@ -1,0 +1,204 @@
+{
+ "codigo": "T022",
+ "grupo": "E",
+ "titulo": "Comando CDP sem resposta (CDP falso)",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "media",
+ "operacoes": 6,
+ "sucessos": 0,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 6,
+ "taxa_sucesso": 0.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {},
+ "pico_python_mb": 63.4,
+ "pico_chrome_mb": 0.0,
+ "pico_threads": 8,
+ "criterios": [
+  {
+   "criterio": "comando sem resposta expira no prazo (1 s)",
+   "ok": true,
+   "detalhe": [
+    "<class 'TimeoutError'>",
+    1.0004131109999435
+   ]
+  },
+  {
+   "criterio": "o Future expirado sai da lista de pendentes",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "resposta atrasada não vai para outro comando",
+   "ok": true,
+   "detalhe": [
+    {
+     "ok": true,
+     "metodo": "Normal.x",
+     "id": 3
+    },
+    {
+     "ok": true,
+     "metodo": "Normal.y",
+     "id": 4
+    }
+   ]
+  },
+  {
+   "criterio": "resposta duplicada é usada uma vez só",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "resposta com id que ninguém pediu é ignorada (o comando expira)",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "a conexão continua boa depois",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "erro do CDP vira CDPError com a mensagem",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "mensagem inválida é ignorada",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "respostas certas para cada um de muitos comandos",
+   "ok": true,
+   "detalhe": 500
+  },
+  {
+   "criterio": "send_async sem resposta fica pendente (quem chamou é que espera)",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "desconexão durante a espera falha logo (não espera os 10 s)",
+   "ok": true,
+   "detalhe": [
+    "CDPError",
+    0.2
+   ]
+  },
+  {
+   "criterio": "os outros pendentes também falham",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "nenhum Future pendente depois da queda",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "enviar depois da queda falha na hora",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {},
+ "motivos_de_falha": {
+  "(esperada) sem resposta": 1,
+  "(esperada) resposta depois do prazo": 1,
+  "(esperada) id inexistente": 1,
+  "(esperada) erro do CDP": 1,
+  "(esperada) desconexão": 1,
+  "(esperada) enviar com a conexão fechada": 1
+ },
+ "fim": {
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 4.7,
+  "duracao_s": 5.1
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 63.4,
+   "chrome_mb": 0.0,
+   "threads": 7
+  },
+  {
+   "s": 1.0,
+   "python_mb": 63.4,
+   "chrome_mb": 0.0,
+   "threads": 8
+  },
+  {
+   "s": 1.5,
+   "python_mb": 63.4,
+   "chrome_mb": 0.0,
+   "threads": 8
+  },
+  {
+   "s": 2.0,
+   "python_mb": 63.4,
+   "chrome_mb": 0.0,
+   "threads": 8
+  },
+  {
+   "s": 2.5,
+   "python_mb": 63.4,
+   "chrome_mb": 0.0,
+   "threads": 7
+  },
+  {
+   "s": 3.0,
+   "python_mb": 63.4,
+   "chrome_mb": 0.0,
+   "threads": 7
+  },
+  {
+   "s": 3.5,
+   "python_mb": 63.4,
+   "chrome_mb": 0.0,
+   "threads": 7
+  },
+  {
+   "s": 4.0,
+   "python_mb": 63.4,
+   "chrome_mb": 0.0,
+   "threads": 7
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "media",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:00:38"
+  }
+ }
+}

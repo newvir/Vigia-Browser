@@ -1,0 +1,183 @@
+{
+ "codigo": "T031",
+ "grupo": "F",
+ "titulo": "Downloads avançados",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "media",
+ "operacoes": 4,
+ "sucessos": 2,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 2,
+ "taxa_sucesso": 0.5,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 2,
+  "media_ms": 872.3,
+  "p50_ms": 222.84,
+  "p95_ms": 1521.77,
+  "p99_ms": 1521.77,
+  "max_ms": 1521.77
+ },
+ "pico_python_mb": 64.3,
+ "pico_chrome_mb": 147.6,
+ "pico_threads": 24,
+ "criterios": [
+  {
+   "criterio": "200 MB baixados e íntegros (SHA-256)",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "nomes repetidos não sobrescrevem",
+   "ok": true,
+   "detalhe": [
+    "grande (1).bin",
+    "grande (2).bin"
+   ]
+  },
+  {
+   "criterio": "duas quedas no meio: retoma e termina íntegro",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "quedas demais: erro depois das tentativas",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "nenhum .parcial sobrando",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "404 não tenta de novo e não cria arquivo",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "wait_download devolve um caminho diferente para cada download do mesmo nome",
+   "ok": true,
+   "detalhe": [
+    "mesmo.bin",
+    "mesmo (1).bin",
+    "mesmo (2).bin"
+   ]
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {
+  "mb_por_s": 897.3
+ },
+ "motivos_de_falha": {
+  "(esperada) download que nunca termina": 1,
+  "(esperada) 404": 1
+ },
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 0,
+  "ouvintes": 9,
+  "entrada_pico": 5,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 40.1,
+  "duracao_s": 6.1
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 64.3,
+   "chrome_mb": 147.5,
+   "threads": 24
+  },
+  {
+   "s": 1.0,
+   "python_mb": 64.3,
+   "chrome_mb": 147.5,
+   "threads": 24
+  },
+  {
+   "s": 1.5,
+   "python_mb": 64.3,
+   "chrome_mb": 147.5,
+   "threads": 24
+  },
+  {
+   "s": 2.0,
+   "python_mb": 64.3,
+   "chrome_mb": 147.5,
+   "threads": 24
+  },
+  {
+   "s": 2.5,
+   "python_mb": 64.3,
+   "chrome_mb": 147.5,
+   "threads": 24
+  },
+  {
+   "s": 3.1,
+   "python_mb": 64.3,
+   "chrome_mb": 147.5,
+   "threads": 24
+  },
+  {
+   "s": 3.6,
+   "python_mb": 64.3,
+   "chrome_mb": 147.5,
+   "threads": 24
+  },
+  {
+   "s": 4.1,
+   "python_mb": 64.3,
+   "chrome_mb": 147.5,
+   "threads": 24
+  },
+  {
+   "s": 4.6,
+   "python_mb": 64.3,
+   "chrome_mb": 147.6,
+   "threads": 24
+  },
+  {
+   "s": 5.1,
+   "python_mb": 64.3,
+   "chrome_mb": 147.6,
+   "threads": 24
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "media",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:00:38"
+  }
+ }
+}

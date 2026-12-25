@@ -1,0 +1,146 @@
+{
+ "codigo": "T002",
+ "grupo": "A",
+ "titulo": "1.000 operações mistas",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "pequena",
+ "operacoes": 200,
+ "sucessos": 200,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 0,
+ "taxa_sucesso": 1.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 200,
+  "media_ms": 25.66,
+  "p50_ms": 28.95,
+  "p95_ms": 49.02,
+  "p99_ms": 50.66,
+  "max_ms": 52.51
+ },
+ "pico_python_mb": 32.1,
+ "pico_chrome_mb": 174.5,
+ "pico_threads": 6,
+ "criterios": [
+  {
+   "criterio": "leituras sempre iguais à soma dos cliques",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "contador final certo",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {},
+ "motivos_de_falha": {},
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 1,
+  "ouvintes": 9,
+  "entrada_pico": 3,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 11.9,
+  "duracao_s": 6.0
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 32.1,
+   "chrome_mb": 167.4,
+   "threads": 6
+  },
+  {
+   "s": 1.0,
+   "python_mb": 32.1,
+   "chrome_mb": 169.0,
+   "threads": 6
+  },
+  {
+   "s": 1.5,
+   "python_mb": 32.1,
+   "chrome_mb": 170.1,
+   "threads": 6
+  },
+  {
+   "s": 2.0,
+   "python_mb": 32.1,
+   "chrome_mb": 171.0,
+   "threads": 6
+  },
+  {
+   "s": 2.6,
+   "python_mb": 32.1,
+   "chrome_mb": 171.5,
+   "threads": 6
+  },
+  {
+   "s": 3.1,
+   "python_mb": 32.1,
+   "chrome_mb": 172.1,
+   "threads": 6
+  },
+  {
+   "s": 3.6,
+   "python_mb": 32.1,
+   "chrome_mb": 172.7,
+   "threads": 6
+  },
+  {
+   "s": 4.1,
+   "python_mb": 32.1,
+   "chrome_mb": 173.2,
+   "threads": 6
+  },
+  {
+   "s": 4.6,
+   "python_mb": 32.1,
+   "chrome_mb": 173.9,
+   "threads": 6
+  },
+  {
+   "s": 5.1,
+   "python_mb": 32.1,
+   "chrome_mb": 174.5,
+   "threads": 6
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "pequena",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:26:06"
+  }
+ }
+}

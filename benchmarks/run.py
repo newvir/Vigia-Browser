@@ -37,6 +37,7 @@ LIBS = {
     "chromedp": (None, "github.com/chromedp/chromedp", "chromedp"),
     "drissionpage": ("DrissionPage", "DrissionPage", "w_drissionpage.py"),
     "helium": ("helium", "helium", "w_helium.py"),
+    "cypress": (None, "cypress", "w_cypress.js"),                # só no modo padrão (usa o Electron dele)
 }
 
 
@@ -67,7 +68,8 @@ def _tipo(p, raiz):
         nome = os.path.basename(p.cmdline()[0]).lower()
     except (psutil.Error, IndexError):
         nome = ""
-    return "chrome" if ("chrome" in nome or "chromium" in nome) and "chromedriver" not in nome else "driver"
+    navegador = ("chrome" in nome or "chromium" in nome or "cypress" in nome or "electron" in nome) and "chromedriver" not in nome
+    return "chrome" if navegador else "driver"  # o Cypress roda o navegador dele (Electron) no próprio processo
 
 
 def memoria(raiz):
@@ -92,7 +94,41 @@ def cpu(raiz, seg):
     a = soma(); time.sleep(seg); return (soma() - a) / seg * 100
 
 
+def _navegadores():
+    """PIDs de navegadores rodando na máquina (qualquer dono do processo)."""
+    out = set()
+    for q in psutil.process_iter(["pid", "name", "cmdline"]):
+        try:
+            nome = os.path.basename((q.info["cmdline"] or [q.info["name"] or ""])[0]).lower()
+        except (IndexError, TypeError):
+            continue
+        if any(x in nome for x in ("chrome", "chromium", "electron", "cypress")) and "chromedriver" not in nome:
+            out.add(q.info["pid"])
+    return out
+
+
+def _matar_sobras(antes):
+    """Alguns medidores deixam o navegador aberto fora da árvore de processos (o DrissionPage faz isso quando falha).
+    Um navegador sobrando divide as páginas compartilhadas e baixa o PSS de quem é medido depois, então fecha."""
+    fim = time.monotonic() + 3  # dá tempo de quem está fechando normalmente terminar
+    while _navegadores() - antes and time.monotonic() < fim:
+        time.sleep(0.1)
+    sobras = []
+    for x in _navegadores() - antes:
+        try:
+            sobras.append(psutil.Process(x))
+        except psutil.Error:
+            pass
+    for q in sobras:
+        try:
+            q.kill()
+        except psutil.Error:
+            pass
+    return len(sobras)
+
+
 def uma_rodada(cmd, env):
+    antes = _navegadores()
     p = subprocess.Popen(cmd, cwd=AQUI, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE, text=True, bufsize=1, encoding="utf-8", errors="replace")
     r, pico, para, err = {}, [0.0], threading.Event(), []
@@ -127,6 +163,9 @@ def uma_rodada(cmd, env):
                 q.kill()
             except psutil.Error:
                 pass
+        n = _matar_sobras(antes)
+        if n:
+            print(f"    (fechei {n} processos de navegador que o medidor deixou abertos)", flush=True)
     if "navegar_ms" not in r:
         raise RuntimeError("".join(err)[-1000:] or "o medidor terminou sem resultado")
     return r
@@ -185,6 +224,22 @@ def preparar(args):
             libs[nome] = {"cmd": [node, os.path.join(AQUI, arq)], "versao": v,
                           "instalacao_mb": tamanho_pasta(nm),
                           "env": {"PUPPETEER_PATH": mod_dir}}
+        elif nome == "cypress":
+            node = shutil.which("node")
+            pasta = os.path.join(AQUI, "cypress")
+            mod_dir = os.path.join(pasta, "node_modules", "cypress")
+            if not node or not os.path.isdir(mod_dir):
+                pulados[nome] = "precisa do Node e de `npm install` dentro de benchmarks/cypress"; continue
+            v = json.load(open(os.path.join(mod_dir, "package.json"), encoding="utf-8"))["version"]
+            cache = os.environ.get("CYPRESS_CACHE_FOLDER") or (
+                os.path.join(os.environ.get("LOCALAPPDATA", ""), "Cypress", "Cache") if WIN else
+                os.path.expanduser("~/Library/Caches/Cypress") if sys.platform == "darwin" else
+                os.path.expanduser("~/.cache/Cypress"))
+            binario = os.path.join(cache, v)
+            if not os.path.isdir(binario):
+                pulados[nome] = f"o binário do Cypress {v} não está instalado (rode `npx cypress install` em benchmarks/cypress)"; continue
+            libs[nome] = {"cmd": [node, os.path.join(AQUI, arq)], "versao": v, "so_padrao": True,
+                          "instalacao_mb": tamanho_pasta(os.path.join(pasta, "node_modules")) + tamanho_pasta(binario)}
         elif nome == "chromedp":
             # o executável fica fora do repositório (na pasta de cache do usuário)
             cache = os.path.join(os.path.expanduser("~"), ".cache", "vigia-bench")
@@ -262,6 +317,10 @@ def main():
                     help="usa outro Python para uma biblioteca (ex.: playwright=venvs/pw/bin/python); pode repetir")
     ap.add_argument("--saida", default=os.path.join(AQUI, "resultados"))
     a = ap.parse_args()
+    ja = _navegadores()
+    if ja:
+        print(f"AVISO: {len(ja)} processos de navegador já estão rodando. Eles dividem a memória compartilhada com os "
+              "medidos e deixam o PSS menor do que é. Feche-os antes de medir.", flush=True)
 
     shell, chrome, driver, versoes = achar_navegadores(a)
     info = maquina(versoes)
@@ -277,6 +336,8 @@ def main():
                     BENCH_DRIVER=driver, NO_PROXY="127.0.0.1,localhost", PYTHONWARNINGS="ignore")
         brutos, linhas = {}, []
         for nome, lib in libs.items():
+            if modo == "shell" and lib.get("so_padrao"):
+                print(f"[{modo}] pulando {nome}: não roda no chrome-headless-shell", flush=True); continue
             env = dict(env0, **lib.get("env", {}))
             for _ in range(a.aquecer):
                 try:

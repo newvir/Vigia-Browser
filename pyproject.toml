@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vigia-browser"
-version = "0.4.1"
+version = "0.5.2"
 description = "Automação de navegador leve e rápida em Python: Chrome direto pelo CDP, sem chromedriver, com API parecida com a do Selenium"
 readme = "README.md"
 license = "MIT"
@@ -31,6 +31,8 @@ Issues = "https://github.com/newvir/Vigia-Browser/issues"
 
 [project.optional-dependencies]
 pytest = ["pytest>=7"]
+rapido = ["orjson>=3.9"]   # opcional: lê o JSON do Chrome ~3x mais rápido numa rajada de eventos
+extrair = ["pydantic>=2"]  # opcional: extract_all(schema=ModeloPydantic); dataclasses funcionam sem ele
 
 [project.entry-points.pytest11]
 vigia = "vigia.pytest_plugin"

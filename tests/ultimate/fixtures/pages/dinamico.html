@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Dinâmico</title>
+<style>#anima{position:relative;left:0;transition:left .5s linear}.oculto{display:none}</style></head><body>
+<div id="area"></div>
+<button id="anima" onclick="r.textContent='anima'">Animado</button>
+<p id="r"></p>
+<script>
+  // window.ciclo(n): troca o botão de 3 formas diferentes a cada chamada
+  let n = 0;
+  window.recriar = (tipo) => {
+    const a = document.getElementById('area');
+    n++;
+    if (tipo === 'remover') { a.innerHTML = ''; return; }
+    a.innerHTML = `<button id="alvo" data-n="${n}" onclick="r.textContent='clicou ${n}'">Alvo</button>`;
+    const b = document.getElementById('alvo');
+    if (tipo === 'oculto') b.classList.add('oculto');
+    if (tipo === 'desabilitado') b.disabled = true;
+  };
+</script></body></html>

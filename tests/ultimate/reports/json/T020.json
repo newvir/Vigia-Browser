@@ -1,0 +1,182 @@
+{
+ "codigo": "T020",
+ "grupo": "D",
+ "titulo": "Saturação das filas",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "pequena",
+ "operacoes": 1,
+ "sucessos": 1,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 0,
+ "taxa_sucesso": 1.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 1,
+  "media_ms": 3893.87,
+  "p50_ms": 3893.87,
+  "p95_ms": 3893.87,
+  "p99_ms": 3893.87,
+  "max_ms": 3893.87
+ },
+ "pico_python_mb": 46.5,
+ "pico_chrome_mb": 191.6,
+ "pico_threads": 28,
+ "criterios": [
+  {
+   "criterio": "a fila de handlers lotou de verdade (o teste satura)",
+   "ok": true,
+   "detalhe": 186
+  },
+  {
+   "criterio": "todas as requisições terminaram com 200 (com ou sem handler)",
+   "ok": true,
+   "detalhe": [
+    500,
+    500
+   ]
+  },
+  {
+   "criterio": "handlers ao mesmo tempo nunca passaram do limite",
+   "ok": true,
+   "detalhe": [
+    24,
+    24
+   ]
+  },
+  {
+   "criterio": "fila de entrada dentro do limite (descartáveis)",
+   "ok": true,
+   "detalhe": 203
+  },
+  {
+   "criterio": "descarte contado, não perdido",
+   "ok": true,
+   "detalhe": 4707
+  },
+  {
+   "criterio": "nenhum evento crítico descartado",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "os handlers esvaziam depois da carga",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "navegar e clicar funcionam logo depois (< 2 s)",
+   "ok": true,
+   "detalhe": 0.09
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {
+  "fila": {
+   "eventos_sem_vaga": 186,
+   "em_uso_pico": 24,
+   "rodando_pico": 16,
+   "esperando_pico": 8,
+   "entrada_pico": 203,
+   "entrada_descartados": 4707,
+   "entrada_limite": 200,
+   "limite": 24
+  },
+  "segundos_da_carga": 3.9
+ },
+ "motivos_de_falha": {},
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 1,
+  "ouvintes": 14,
+  "entrada_pico": 203,
+  "entrada_descartados": 4707,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 24,
+  "eventos_sem_vaga": 186,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 19.6,
+  "duracao_s": 4.8
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 46.5,
+   "chrome_mb": 185.4,
+   "threads": 28
+  },
+  {
+   "s": 1.0,
+   "python_mb": 46.5,
+   "chrome_mb": 186.9,
+   "threads": 28
+  },
+  {
+   "s": 1.5,
+   "python_mb": 46.5,
+   "chrome_mb": 188.0,
+   "threads": 28
+  },
+  {
+   "s": 2.1,
+   "python_mb": 46.5,
+   "chrome_mb": 189.1,
+   "threads": 28
+  },
+  {
+   "s": 2.6,
+   "python_mb": 46.5,
+   "chrome_mb": 190.2,
+   "threads": 28
+  },
+  {
+   "s": 3.1,
+   "python_mb": 46.5,
+   "chrome_mb": 191.6,
+   "threads": 28
+  },
+  {
+   "s": 3.6,
+   "python_mb": 46.5,
+   "chrome_mb": 189.7,
+   "threads": 28
+  },
+  {
+   "s": 4.1,
+   "python_mb": 46.3,
+   "chrome_mb": 112.8,
+   "threads": 3
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "pequena",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:26:06"
+  }
+ }
+}

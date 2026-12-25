@@ -1,0 +1,4 @@
+<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>SPA</title></head><body>
+<nav><a href="#" id="ir" onclick="event.preventDefault(); history.pushState({}, '', '/pagina/spa?p=' + (++window.p)); conteudo.textContent = 'página ' + window.p">Próxima</a></nav>
+<main id="conteudo">página 0</main>
+<script>window.p = 0;</script></body></html>

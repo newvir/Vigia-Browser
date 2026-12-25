@@ -1,0 +1,135 @@
+{
+ "codigo": "T033",
+ "grupo": "F",
+ "titulo": "Extração estruturada",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "media",
+ "operacoes": 2,
+ "sucessos": 1,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 1,
+ "taxa_sucesso": 0.5,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 1,
+  "media_ms": 79.84,
+  "p50_ms": 79.84,
+  "p95_ms": 79.84,
+  "p99_ms": 79.84,
+  "max_ms": 79.84
+ },
+ "pico_python_mb": 66.4,
+ "pico_chrome_mb": 228.9,
+ "pico_threads": 25,
+ "criterios": [
+  {
+   "criterio": "dicionários, com link absoluto e campo ausente como None",
+   "ok": true,
+   "detalhe": [
+    {
+     "titulo": "Chuva em São Paulo",
+     "autor": "Ana",
+     "data": "2026-12-24",
+     "link": "http://127.0.0.1:44555/n/1",
+     "nota": "8"
+    }
+   ]
+  },
+  {
+   "criterio": "dataclass",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "dado inválido (nota 'sete', autor ausente) gera erro de validação",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "ignorar_invalidos pula os inválidos e converte tipos",
+   "ok": true,
+   "detalhe": [
+    [
+     "Chuva em São Paulo",
+     8
+    ]
+   ]
+  },
+  {
+   "criterio": "página dinâmica: 2003 itens extraídos",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "extração numa chamada só (rápida)",
+   "ok": true,
+   "detalhe": 0.08
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {
+  "itens_por_s": 25082
+ },
+ "motivos_de_falha": {
+  "(esperada) validação": 1
+ },
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 0,
+  "ouvintes": 9,
+  "entrada_pico": 3,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 13.8,
+  "duracao_s": 1.7
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 66.4,
+   "chrome_mb": 159.4,
+   "threads": 25
+  },
+  {
+   "s": 1.0,
+   "python_mb": 66.4,
+   "chrome_mb": 228.9,
+   "threads": 25
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "media",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:00:38"
+  }
+ }
+}

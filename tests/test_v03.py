@@ -153,7 +153,8 @@ def main():
     falhas = [k for k, v in res.items() if not v]
     print(f"\n{len(res) - len(falhas)}/{len(res)} passaram. Falhas: {falhas or 'nenhuma'}")
     srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
+    return falhas
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(1 if main() else 0)

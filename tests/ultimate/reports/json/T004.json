@@ -1,0 +1,140 @@
+{
+ "codigo": "T004",
+ "grupo": "A",
+ "titulo": "Localizadores inteligentes",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "pequena",
+ "operacoes": 5,
+ "sucessos": 5,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 0,
+ "taxa_sucesso": 1.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 5,
+  "media_ms": 6.22,
+  "p50_ms": 6.38,
+  "p95_ms": 9.49,
+  "p99_ms": 9.49,
+  "max_ms": 9.49
+ },
+ "pico_python_mb": 0.0,
+ "pico_chrome_mb": 0.0,
+ "pico_threads": 2,
+ "criterios": [
+  {
+   "criterio": "role com nome",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "role com estado",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "label",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "label que envolve o campo",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "aria-label",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "texto exato e parcial",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "regex",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "placeholder",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "test_id",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "filter has_text",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "filter has / has_not",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "nth, first, last",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "modo estrito recusa vários",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {},
+ "motivos_de_falha": {},
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 4,
+  "ouvintes": 9,
+  "entrada_pico": 4,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 7.3,
+  "duracao_s": 1.0
+ },
+ "amostras": [],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "pequena",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:26:06"
+  }
+ }
+}

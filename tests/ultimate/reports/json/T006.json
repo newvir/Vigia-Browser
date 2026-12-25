@@ -1,0 +1,182 @@
+{
+ "codigo": "T006",
+ "grupo": "B",
+ "titulo": "Ciclos de navegador",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "pequena",
+ "operacoes": 30,
+ "sucessos": 30,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 0,
+ "taxa_sucesso": 1.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 30,
+  "media_ms": 235.04,
+  "p50_ms": 233.35,
+  "p95_ms": 272.97,
+  "p99_ms": 281.53,
+  "max_ms": 281.53
+ },
+ "pico_python_mb": 32.8,
+ "pico_chrome_mb": 161.8,
+ "pico_threads": 6,
+ "criterios": [
+  {
+   "criterio": "nenhum Chrome sobrando depois dos ciclos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "perfis temporários apagados",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "arquivos e sockets abertos não crescem (até 10 a mais)",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "threads voltam ao normal",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {
+  "ciclos": 30,
+  "descritores_a_mais": 0
+ },
+ "motivos_de_falha": {},
+ "fim": {
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 9.4,
+  "duracao_s": 8.7
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 32.2,
+   "chrome_mb": 2.4,
+   "threads": 3
+  },
+  {
+   "s": 1.0,
+   "python_mb": 32.4,
+   "chrome_mb": 145.9,
+   "threads": 5
+  },
+  {
+   "s": 1.5,
+   "python_mb": 32.5,
+   "chrome_mb": 51.4,
+   "threads": 3
+  },
+  {
+   "s": 2.0,
+   "python_mb": 32.4,
+   "chrome_mb": 2.9,
+   "threads": 3
+  },
+  {
+   "s": 2.5,
+   "python_mb": 32.4,
+   "chrome_mb": 0.0,
+   "threads": 3
+  },
+  {
+   "s": 3.0,
+   "python_mb": 32.5,
+   "chrome_mb": 0.0,
+   "threads": 3
+  },
+  {
+   "s": 3.5,
+   "python_mb": 32.5,
+   "chrome_mb": 49.0,
+   "threads": 3
+  },
+  {
+   "s": 4.0,
+   "python_mb": 32.6,
+   "chrome_mb": 42.4,
+   "threads": 3
+  },
+  {
+   "s": 4.6,
+   "python_mb": 32.7,
+   "chrome_mb": 109.6,
+   "threads": 3
+  },
+  {
+   "s": 5.1,
+   "python_mb": 32.6,
+   "chrome_mb": 143.6,
+   "threads": 5
+  },
+  {
+   "s": 5.6,
+   "python_mb": 32.6,
+   "chrome_mb": 161.8,
+   "threads": 6
+  },
+  {
+   "s": 6.1,
+   "python_mb": 32.7,
+   "chrome_mb": 0.0,
+   "threads": 3
+  },
+  {
+   "s": 6.6,
+   "python_mb": 32.7,
+   "chrome_mb": 0.0,
+   "threads": 3
+  },
+  {
+   "s": 7.1,
+   "python_mb": 32.8,
+   "chrome_mb": 0.0,
+   "threads": 3
+  },
+  {
+   "s": 7.6,
+   "python_mb": 32.8,
+   "chrome_mb": 0.0,
+   "threads": 3
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "pequena",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:26:06"
+  }
+ }
+}

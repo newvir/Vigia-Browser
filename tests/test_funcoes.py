@@ -115,7 +115,8 @@ def main():
     print(f"\n{len(res) - len(falhas)}/{len(res)} passaram. Falhas: {falhas or 'nenhuma'}")
     print("(WebGL não existe no chrome-headless-shell; falha esperada.)" if falhas == ["webgl"] else "")
     srv.shutdown()
+    return [f for f in falhas if f != "webgl"]  # WebGL não existe no headless-shell
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(1 if main() else 0)

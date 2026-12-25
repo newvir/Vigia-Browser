@@ -1,0 +1,96 @@
+{
+ "codigo": "T028",
+ "grupo": "E",
+ "titulo": "Respostas fora de ordem (CDP falso)",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "pequena",
+ "operacoes": 1,
+ "sucessos": 1,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 0,
+ "taxa_sucesso": 1.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 1,
+  "media_ms": 0.0,
+  "p50_ms": 0.0,
+  "p95_ms": 0.0,
+  "p99_ms": 0.0,
+  "max_ms": 0.0
+ },
+ "pico_python_mb": 50.3,
+ "pico_chrome_mb": 0.0,
+ "pico_threads": 25,
+ "criterios": [
+  {
+   "criterio": "cada Future recebeu a resposta do seu próprio id, mesmo chegando ao contrário",
+   "ok": true,
+   "detalhe": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "criterio": "embaralhadas e misturadas com eventos: cada uma no lugar certo",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "nenhum pendente no fim",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {},
+ "motivos_de_falha": {},
+ "fim": {
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 5.3,
+  "duracao_s": 1.5
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 50.3,
+   "chrome_mb": 0.0,
+   "threads": 25
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "pequena",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:26:06"
+  }
+ }
+}

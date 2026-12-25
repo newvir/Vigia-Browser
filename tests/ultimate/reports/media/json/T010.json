@@ -1,0 +1,130 @@
+{
+ "codigo": "T010",
+ "grupo": "B",
+ "titulo": "Popups e fechamento imediato",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "media",
+ "operacoes": 100,
+ "sucessos": 100,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 0,
+ "taxa_sucesso": 1.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 100,
+  "media_ms": 10.09,
+  "p50_ms": 9.62,
+  "p95_ms": 13.44,
+  "p99_ms": 21.0,
+  "max_ms": 25.04
+ },
+ "pico_python_mb": 32.8,
+ "pico_chrome_mb": 200.6,
+ "pico_threads": 7,
+ "criterios": [
+  {
+   "criterio": "nenhuma aba fechada continua na lista",
+   "ok": true,
+   "detalhe": 1
+  },
+  {
+   "criterio": "o Chrome também só tem uma aba",
+   "ok": true,
+   "detalhe": 1
+  },
+  {
+   "criterio": "observador sem IDs guardados",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "ouvintes voltam ao normal",
+   "ok": true,
+   "detalhe": [
+    9,
+    11
+   ]
+  },
+  {
+   "criterio": "a aba atual continua usável",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {
+  "popups_abertos": 75
+ },
+ "motivos_de_falha": {},
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 0,
+  "ouvintes": 11,
+  "entrada_pico": 7,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 18.5,
+  "duracao_s": 3.0
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 32.2,
+   "chrome_mb": 163.7,
+   "threads": 7
+  },
+  {
+   "s": 1.0,
+   "python_mb": 32.5,
+   "chrome_mb": 178.7,
+   "threads": 7
+  },
+  {
+   "s": 1.5,
+   "python_mb": 32.6,
+   "chrome_mb": 193.0,
+   "threads": 5
+  },
+  {
+   "s": 2.1,
+   "python_mb": 32.8,
+   "chrome_mb": 200.6,
+   "threads": 5
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "media",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:22:43"
+  }
+ }
+}

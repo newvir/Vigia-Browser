@@ -1,0 +1,746 @@
+{
+ "codigo": "T027",
+ "grupo": "E",
+ "titulo": "Servidor que nunca responde",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "media",
+ "operacoes": 21,
+ "sucessos": 0,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 21,
+ "taxa_sucesso": 0.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {},
+ "pico_python_mb": 64.3,
+ "pico_chrome_mb": 161.0,
+ "pico_threads": 23,
+ "criterios": [
+  {
+   "criterio": "get /never: TimeoutError no prazo de 3 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    3.0
+   ]
+  },
+  {
+   "criterio": "get /slow?s=30: TimeoutError no prazo de 3 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    3.0
+   ]
+  },
+  {
+   "criterio": "get /partial: TimeoutError no prazo de 3 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    3.0
+   ]
+  },
+  {
+   "criterio": "get /disconnect: termina (erro, download ou página de erro) sem pendurar",
+   "ok": true,
+   "detalhe": 0.01
+  },
+  {
+   "criterio": "get /random: carrega",
+   "ok": true,
+   "detalhe": [
+    "NoneType",
+    2.02
+   ]
+  },
+  {
+   "criterio": "get /large?mb=20: termina (erro, download ou página de erro) sem pendurar",
+   "ok": true,
+   "detalhe": 0.01
+  },
+  {
+   "criterio": "get /redirect?n=3&to=/normal: carrega",
+   "ok": true,
+   "detalhe": [
+    "NoneType",
+    0.06
+   ]
+  },
+  {
+   "criterio": "o navegador continua bom depois",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "http GET /never: erro no prazo de 2 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    2.01
+   ]
+  },
+  {
+   "criterio": "http GET /partial: erro no prazo de 2 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    2.0
+   ]
+  },
+  {
+   "criterio": "http GET /disconnect: erro claro",
+   "ok": true,
+   "detalhe": "RemoteDisconnected"
+  },
+  {
+   "criterio": "http POST /never: erro no prazo de 2 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    2.0
+   ]
+  },
+  {
+   "criterio": "http POST /partial: erro no prazo de 2 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    2.01
+   ]
+  },
+  {
+   "criterio": "http POST /disconnect: erro claro",
+   "ok": true,
+   "detalhe": "RemoteDisconnected"
+  },
+  {
+   "criterio": "http PUT /never: erro no prazo de 2 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    2.0
+   ]
+  },
+  {
+   "criterio": "http PUT /partial: erro no prazo de 2 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    2.01
+   ]
+  },
+  {
+   "criterio": "http PUT /disconnect: erro claro",
+   "ok": true,
+   "detalhe": "RemoteDisconnected"
+  },
+  {
+   "criterio": "http PATCH /never: erro no prazo de 2 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    2.0
+   ]
+  },
+  {
+   "criterio": "http PATCH /partial: erro no prazo de 2 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    2.01
+   ]
+  },
+  {
+   "criterio": "http PATCH /disconnect: erro claro",
+   "ok": true,
+   "detalhe": "RemoteDisconnected"
+  },
+  {
+   "criterio": "http DELETE /never: erro no prazo de 2 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    2.0
+   ]
+  },
+  {
+   "criterio": "http DELETE /partial: erro no prazo de 2 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    2.01
+   ]
+  },
+  {
+   "criterio": "http DELETE /disconnect: erro claro",
+   "ok": true,
+   "detalhe": "RemoteDisconnected"
+  },
+  {
+   "criterio": "http HEAD /never: erro no prazo de 2 s",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    2.0
+   ]
+  },
+  {
+   "criterio": "http HEAD /disconnect: erro claro",
+   "ok": true,
+   "detalhe": "RemoteDisconnected"
+  },
+  {
+   "criterio": "http /large 20 MB completo",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "http /redirect com 5 saltos",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "download que para no meio: erro depois das tentativas, sem pendurar",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    4.52
+   ]
+  },
+  {
+   "criterio": "download que falhou não deixa .parcial",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "fetch da página com AbortSignal.timeout termina no prazo",
+   "ok": true,
+   "detalhe": [
+    "TimeoutError",
+    2.04
+   ]
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {},
+ "motivos_de_falha": {
+  "(esperada) página sem resposta": 3,
+  "(esperada) HTTP sem resposta": 11,
+  "(esperada) HTTP desconectado": 6,
+  "(esperada) download sem fim": 1
+ },
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 0,
+  "ouvintes": 9,
+  "entrada_pico": 4,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 2.4,
+  "duracao_s": 40.7
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 63.4,
+   "chrome_mb": 147.2,
+   "threads": 8
+  },
+  {
+   "s": 1.0,
+   "python_mb": 63.4,
+   "chrome_mb": 147.2,
+   "threads": 8
+  },
+  {
+   "s": 1.5,
+   "python_mb": 63.4,
+   "chrome_mb": 147.2,
+   "threads": 8
+  },
+  {
+   "s": 2.0,
+   "python_mb": 63.4,
+   "chrome_mb": 147.2,
+   "threads": 8
+  },
+  {
+   "s": 2.5,
+   "python_mb": 63.4,
+   "chrome_mb": 147.2,
+   "threads": 8
+  },
+  {
+   "s": 3.1,
+   "python_mb": 63.4,
+   "chrome_mb": 147.2,
+   "threads": 8
+  },
+  {
+   "s": 3.6,
+   "python_mb": 63.4,
+   "chrome_mb": 147.7,
+   "threads": 9
+  },
+  {
+   "s": 4.1,
+   "python_mb": 63.4,
+   "chrome_mb": 147.7,
+   "threads": 9
+  },
+  {
+   "s": 4.6,
+   "python_mb": 63.4,
+   "chrome_mb": 147.8,
+   "threads": 9
+  },
+  {
+   "s": 5.1,
+   "python_mb": 63.4,
+   "chrome_mb": 147.8,
+   "threads": 9
+  },
+  {
+   "s": 5.6,
+   "python_mb": 63.4,
+   "chrome_mb": 147.8,
+   "threads": 9
+  },
+  {
+   "s": 6.1,
+   "python_mb": 63.4,
+   "chrome_mb": 148.0,
+   "threads": 10
+  },
+  {
+   "s": 6.6,
+   "python_mb": 63.4,
+   "chrome_mb": 147.9,
+   "threads": 10
+  },
+  {
+   "s": 7.1,
+   "python_mb": 63.4,
+   "chrome_mb": 147.9,
+   "threads": 10
+  },
+  {
+   "s": 7.6,
+   "python_mb": 63.4,
+   "chrome_mb": 147.9,
+   "threads": 10
+  },
+  {
+   "s": 8.1,
+   "python_mb": 63.4,
+   "chrome_mb": 147.9,
+   "threads": 10
+  },
+  {
+   "s": 8.6,
+   "python_mb": 63.4,
+   "chrome_mb": 147.9,
+   "threads": 10
+  },
+  {
+   "s": 9.2,
+   "python_mb": 63.4,
+   "chrome_mb": 149.6,
+   "threads": 11
+  },
+  {
+   "s": 9.7,
+   "python_mb": 63.4,
+   "chrome_mb": 149.6,
+   "threads": 11
+  },
+  {
+   "s": 10.2,
+   "python_mb": 63.4,
+   "chrome_mb": 149.6,
+   "threads": 11
+  },
+  {
+   "s": 10.7,
+   "python_mb": 63.4,
+   "chrome_mb": 149.6,
+   "threads": 11
+  },
+  {
+   "s": 11.2,
+   "python_mb": 63.4,
+   "chrome_mb": 156.0,
+   "threads": 11
+  },
+  {
+   "s": 11.7,
+   "python_mb": 63.5,
+   "chrome_mb": 160.8,
+   "threads": 12
+  },
+  {
+   "s": 12.2,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 12
+  },
+  {
+   "s": 12.7,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 12
+  },
+  {
+   "s": 13.2,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 12
+  },
+  {
+   "s": 13.7,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 13
+  },
+  {
+   "s": 14.3,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 13
+  },
+  {
+   "s": 14.8,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 13
+  },
+  {
+   "s": 15.3,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 14
+  },
+  {
+   "s": 15.8,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 14
+  },
+  {
+   "s": 16.3,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 14
+  },
+  {
+   "s": 16.8,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 14
+  },
+  {
+   "s": 17.3,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 15
+  },
+  {
+   "s": 17.8,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 15
+  },
+  {
+   "s": 18.3,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 15
+  },
+  {
+   "s": 18.9,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 15
+  },
+  {
+   "s": 19.4,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 16
+  },
+  {
+   "s": 19.9,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 16
+  },
+  {
+   "s": 20.4,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 16
+  },
+  {
+   "s": 20.9,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 16
+  },
+  {
+   "s": 21.4,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 17
+  },
+  {
+   "s": 21.9,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 17
+  },
+  {
+   "s": 22.4,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 17
+  },
+  {
+   "s": 22.9,
+   "python_mb": 63.5,
+   "chrome_mb": 160.3,
+   "threads": 17
+  },
+  {
+   "s": 23.5,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 18
+  },
+  {
+   "s": 24.0,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 18
+  },
+  {
+   "s": 24.5,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 18
+  },
+  {
+   "s": 25.0,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 18
+  },
+  {
+   "s": 25.5,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 19
+  },
+  {
+   "s": 26.0,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 19
+  },
+  {
+   "s": 26.5,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 19
+  },
+  {
+   "s": 27.0,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 19
+  },
+  {
+   "s": 27.5,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 20
+  },
+  {
+   "s": 28.1,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 20
+  },
+  {
+   "s": 28.6,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 20
+  },
+  {
+   "s": 29.1,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 20
+  },
+  {
+   "s": 29.6,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 21
+  },
+  {
+   "s": 30.1,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 21
+  },
+  {
+   "s": 30.6,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 21
+  },
+  {
+   "s": 31.1,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 21
+  },
+  {
+   "s": 31.6,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 22
+  },
+  {
+   "s": 32.1,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 22
+  },
+  {
+   "s": 32.6,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 22
+  },
+  {
+   "s": 33.2,
+   "python_mb": 63.6,
+   "chrome_mb": 160.3,
+   "threads": 21
+  },
+  {
+   "s": 33.7,
+   "python_mb": 64.3,
+   "chrome_mb": 160.3,
+   "threads": 22
+  },
+  {
+   "s": 34.2,
+   "python_mb": 64.3,
+   "chrome_mb": 160.3,
+   "threads": 22
+  },
+  {
+   "s": 34.7,
+   "python_mb": 64.3,
+   "chrome_mb": 160.3,
+   "threads": 22
+  },
+  {
+   "s": 35.2,
+   "python_mb": 64.3,
+   "chrome_mb": 160.3,
+   "threads": 22
+  },
+  {
+   "s": 35.7,
+   "python_mb": 64.3,
+   "chrome_mb": 160.3,
+   "threads": 22
+  },
+  {
+   "s": 36.2,
+   "python_mb": 64.3,
+   "chrome_mb": 160.3,
+   "threads": 23
+  },
+  {
+   "s": 36.7,
+   "python_mb": 64.3,
+   "chrome_mb": 160.3,
+   "threads": 23
+  },
+  {
+   "s": 37.2,
+   "python_mb": 64.3,
+   "chrome_mb": 160.3,
+   "threads": 23
+  },
+  {
+   "s": 37.8,
+   "python_mb": 64.3,
+   "chrome_mb": 160.3,
+   "threads": 23
+  },
+  {
+   "s": 38.3,
+   "python_mb": 64.3,
+   "chrome_mb": 161.0,
+   "threads": 23
+  },
+  {
+   "s": 38.8,
+   "python_mb": 64.3,
+   "chrome_mb": 161.0,
+   "threads": 23
+  },
+  {
+   "s": 39.3,
+   "python_mb": 64.3,
+   "chrome_mb": 161.0,
+   "threads": 23
+  },
+  {
+   "s": 39.8,
+   "python_mb": 64.3,
+   "chrome_mb": 161.0,
+   "threads": 23
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "media",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:00:38"
+  }
+ }
+}

@@ -1,0 +1,141 @@
+{
+ "codigo": "T030",
+ "grupo": "F",
+ "titulo": "Cookies e HTTP integrado",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "media",
+ "operacoes": 300,
+ "sucessos": 300,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 0,
+ "taxa_sucesso": 1.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 300,
+  "media_ms": 2.22,
+  "p50_ms": 2.03,
+  "p95_ms": 2.97,
+  "p99_ms": 5.82,
+  "max_ms": 15.69
+ },
+ "pico_python_mb": 64.4,
+ "pico_chrome_mb": 181.6,
+ "pico_threads": 28,
+ "criterios": [
+  {
+   "criterio": "cookie que o HTTP recebeu aparece na página",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "cookie criado pela página vai no HTTP",
+   "ok": true,
+   "detalhe": "do_http=1; da_pagina=2"
+  },
+  {
+   "criterio": "HttpOnly do HTTP fica fora de document.cookie",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "HttpOnly do HTTP vai nas requisições da página",
+   "ok": true,
+   "detalhe": "do_http=1; da_pagina=2; secreto=3"
+  },
+  {
+   "criterio": "troca de sessão pela página vale no HTTP",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "cookie apagado no navegador não vai mais no HTTP",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "cada contexto manda o próprio cookie",
+   "ok": true,
+   "detalhe": [
+    "conta=um",
+    "conta=dois"
+   ]
+  },
+  {
+   "criterio": "cookie recebido pelo HTTP de um contexto fica nele",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "o contexto normal não recebeu nada dos outros",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "muitos pedidos sem erro",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {},
+ "motivos_de_falha": {},
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 0,
+  "ouvintes": 23,
+  "entrada_pico": 5,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 35.3,
+  "duracao_s": 1.7
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 64.4,
+   "chrome_mb": 181.6,
+   "threads": 28
+  },
+  {
+   "s": 1.0,
+   "python_mb": 64.3,
+   "chrome_mb": 25.7,
+   "threads": 22
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "media",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:00:38"
+  }
+ }
+}

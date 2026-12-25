@@ -1,0 +1,243 @@
+{
+ "codigo": "T007",
+ "grupo": "B",
+ "titulo": "Ciclos de abas e contextos",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "media",
+ "operacoes": 200,
+ "sucessos": 200,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 0,
+ "taxa_sucesso": 1.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 200,
+  "media_ms": 62.35,
+  "p50_ms": 61.68,
+  "p95_ms": 77.38,
+  "p99_ms": 81.55,
+  "max_ms": 85.06
+ },
+ "pico_python_mb": 33.4,
+ "pico_chrome_mb": 169.6,
+ "pico_threads": 7,
+ "criterios": [
+  {
+   "criterio": "nenhum contexto sobrando no Chrome",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "só a aba inicial no Chrome e no Vigia",
+   "ok": true,
+   "detalhe": [
+    1,
+    1
+   ]
+  },
+  {
+   "criterio": "ouvintes não acumulam",
+   "ok": true,
+   "detalhe": [
+    9,
+    11
+   ]
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {
+  "ultima_aba_sumiu_em_s": 0.0
+ },
+ "motivos_de_falha": {},
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 0,
+  "ouvintes": 11,
+  "entrada_pico": 8,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 15.4,
+  "duracao_s": 13.3
+ },
+ "amostras": [
+  {
+   "s": 0.5,
+   "python_mb": 33.3,
+   "chrome_mb": 140.2,
+   "threads": 6
+  },
+  {
+   "s": 1.0,
+   "python_mb": 33.3,
+   "chrome_mb": 145.8,
+   "threads": 6
+  },
+  {
+   "s": 1.5,
+   "python_mb": 33.3,
+   "chrome_mb": 147.0,
+   "threads": 6
+  },
+  {
+   "s": 2.1,
+   "python_mb": 33.3,
+   "chrome_mb": 155.0,
+   "threads": 6
+  },
+  {
+   "s": 2.6,
+   "python_mb": 33.3,
+   "chrome_mb": 165.9,
+   "threads": 6
+  },
+  {
+   "s": 3.1,
+   "python_mb": 33.3,
+   "chrome_mb": 159.3,
+   "threads": 6
+  },
+  {
+   "s": 3.6,
+   "python_mb": 33.3,
+   "chrome_mb": 163.4,
+   "threads": 7
+  },
+  {
+   "s": 4.1,
+   "python_mb": 33.3,
+   "chrome_mb": 140.6,
+   "threads": 6
+  },
+  {
+   "s": 4.6,
+   "python_mb": 33.3,
+   "chrome_mb": 156.1,
+   "threads": 6
+  },
+  {
+   "s": 5.1,
+   "python_mb": 33.3,
+   "chrome_mb": 164.7,
+   "threads": 7
+  },
+  {
+   "s": 5.7,
+   "python_mb": 33.3,
+   "chrome_mb": 156.0,
+   "threads": 6
+  },
+  {
+   "s": 6.2,
+   "python_mb": 33.3,
+   "chrome_mb": 169.6,
+   "threads": 7
+  },
+  {
+   "s": 6.7,
+   "python_mb": 33.3,
+   "chrome_mb": 163.1,
+   "threads": 7
+  },
+  {
+   "s": 7.2,
+   "python_mb": 33.3,
+   "chrome_mb": 156.9,
+   "threads": 6
+  },
+  {
+   "s": 7.7,
+   "python_mb": 33.3,
+   "chrome_mb": 143.1,
+   "threads": 6
+  },
+  {
+   "s": 8.2,
+   "python_mb": 33.3,
+   "chrome_mb": 147.6,
+   "threads": 6
+  },
+  {
+   "s": 8.8,
+   "python_mb": 33.3,
+   "chrome_mb": 164.0,
+   "threads": 7
+  },
+  {
+   "s": 9.3,
+   "python_mb": 33.3,
+   "chrome_mb": 157.9,
+   "threads": 6
+  },
+  {
+   "s": 9.8,
+   "python_mb": 33.3,
+   "chrome_mb": 157.2,
+   "threads": 6
+  },
+  {
+   "s": 10.3,
+   "python_mb": 33.4,
+   "chrome_mb": 168.8,
+   "threads": 6
+  },
+  {
+   "s": 10.8,
+   "python_mb": 33.4,
+   "chrome_mb": 157.9,
+   "threads": 6
+  },
+  {
+   "s": 11.3,
+   "python_mb": 33.4,
+   "chrome_mb": 157.4,
+   "threads": 6
+  },
+  {
+   "s": 11.8,
+   "python_mb": 33.4,
+   "chrome_mb": 164.8,
+   "threads": 7
+  },
+  {
+   "s": 12.4,
+   "python_mb": 33.4,
+   "chrome_mb": 164.4,
+   "threads": 6
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.2",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "media",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-25 03:00:38"
+  }
+ }
+}
