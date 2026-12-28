@@ -1,0 +1,603 @@
+{
+ "_lang": "fr",
+ "_nome": "Français",
+ "_dir": "fr",
+ "title": "Vigia : automatisation de navigateur légère et rapide",
+ "desc": "Vigia (vigia-browser) est une bibliothèque Python qui pilote Chrome directement via CDP : 163 Mo au repos, 4,1 ms par clic, 0,08 s au démarrage.",
+ "og": "Automatisation de navigateur légère : 163 Mo au repos, 4,1 ms par clic.",
+ "search": "Site et documentation de Vigia (vigia-browser), bibliothèque Python légère qui pilote Chrome directement via CDP. Chiffres de mémoire et de vitesse, fonctionnalités, tutoriel en 8 étapes, exemples en Python, Node.js, Rust, Go, Java et C#, tableau comparatif avec Selenium, Playwright, Puppeteer et d'autres outils, compatibilité et versions en plusieurs langues.",
+ "n_num": "Chiffres",
+ "n_rec": "Fonctions",
+ "n_tut": "Tutoriel",
+ "n_ling": "Langages",
+ "n_cmp": "Comparer",
+ "n_compat": "Compatibilité",
+ "n_sobre": "À propos",
+ "n_mig": "Migrer",
+ "marca_aria": "Vigia, retour en haut",
+ "marca_inicio": "Vigia, aller à l'accueil",
+ "tema_claro": "Clair",
+ "tema_escuro": "Sombre",
+ "tema_a_claro": "Passer en mode clair",
+ "tema_a_escuro": "Passer en mode sombre",
+ "idioma": "Langue",
+ "copiar": "Copier",
+ "copiado": "Copié",
+ "copiar_erro": "Sélectionnez et copiez",
+ "instalar": "Installer",
+ "lead": "Une automatisation de navigateur qui <b>ne pèse presque rien</b>. Votre code parle directement à Chrome via CDP, sans intermédiaire.",
+ "st_ram": "au repos",
+ "st_click": "par clic",
+ "st_start": "au démarrage",
+ "alt_heroi": "La mascotte de Vigia bras croisés : longs cheveux noirs, chapka avec une tête de mort, regard fatigué et petite queue de diablotin",
+ "num_h": "Vraiment léger",
+ "num_lead": "Le navigateur entier, au repos, tient dans 163 Mo. Un clic prend 4,1 ms.",
+ "ficha": "Linux (Ubuntu 24.04) · Xeon 2,1 GHz, 4 cœurs · 16 Go · Chrome 159 · Vigia 0.5.0, preset seguro (par défaut) · Python 3.13 · RAM : PSS de Python + Chrome · médiane de 10 exécutions",
+ "alt_crono": "La mascotte qui bâille, un chronomètre à la main",
+ "grande_sub": "par clic",
+ "cifras": [
+  [
+   "163 Mo",
+   "RAM au repos",
+   "Python + Chrome"
+  ],
+  [
+   "332 Mo",
+   "Pic sur une page lourde",
+   "120 images, 3 000 lignes, JS toutes les 100 ms"
+  ],
+  [
+   "6",
+   "Processus au repos",
+   ""
+  ],
+  [
+   "0,08 s",
+   "Démarrer le navigateur",
+   ""
+  ],
+  [
+   "4,1 ms",
+   "Clic",
+   ""
+  ],
+  [
+   "4,0 ms",
+   "Saisie",
+   ""
+  ],
+  [
+   "1,6 ms",
+   "Trouver un élément et lire le texte",
+   ""
+  ],
+  [
+   "0,61 ms",
+   "Exécuter du JS",
+   ""
+  ],
+  [
+   "11 ms",
+   "Aller à une page",
+   ""
+  ],
+  [
+   "143 Mo",
+   "RAM au repos, preset leve",
+   ""
+  ]
+ ],
+ "rec_h": "Tout ce que Vigia sait déjà faire",
+ "alt_aponta": "La mascotte montre la liste des fonctionnalités",
+ "recursos": [
+  [
+   "CDP direct, sans driver",
+   "Exécuter du JS prend 0,61 ms et trouver un élément 1,6 ms. Une seule dépendance : <code>websocket-client</code>."
+  ],
+  [
+   "Une API que vous connaissez déjà",
+   "<code>find_element</code>, <code>By</code>, <code>Keys</code>, <code>send_keys</code>, <code>execute_script</code>, cookies, iframes, alertes et onglets, avec les noms habituels."
+  ],
+  [
+   "Des waits au bon endroit",
+   "<code>timeout=</code> sur toute recherche, <code>wait_visible</code>, <code>wait_for_url</code>, <code>wait_for_network_idle</code> et implicit wait."
+  ],
+  [
+   "Interception réseau",
+   "<code>nav.route()</code> répond aux requests, les bloque ou les modifie. Écoute aussi requests, responses et la console de la page."
+  ],
+  [
+   "Enregistrer et rejouer un HAR",
+   "<code>start_har</code> enregistre le trafic ; <code>route_from_har</code> rejoue tout, serveur éteint."
+  ],
+  [
+   "Recorder",
+   "<code>vigia-gravar URL</code> ouvre Chrome, vous utilisez le site et il écrit le script."
+  ],
+  [
+   "Async",
+   "<code>vigia.aio</code> : la même API avec await, plusieurs onglets à la fois."
+  ],
+  [
+   "Plugin pytest",
+   "Fixtures <code>aba</code> et <code>navegador</code>. Quand un test échoue, il enregistre le screenshot et le HTML."
+  ],
+  [
+   "Émulation",
+   "Mobile, GPS, fuseau horaire, langue, dark mode, hors ligne et réseau lent."
+  ],
+  [
+   "Sessions",
+   "Enregistrer et recharger un login, profil persistant, onglet privé isolé et connexion à un Chrome déjà ouvert."
+  ],
+  [
+   "Vraie souris, vrai clavier",
+   "Drag and drop (HTML5 et souris), hover, double clic, clic droit, upload et select."
+  ],
+  [
+   "Linux et Windows",
+   "Les flags changent selon le système et l'installeur télécharge le bon paquet pour chacun."
+  ],
+  [
+   "Des localisateurs qui attendent",
+   "<code>get_by_role</code>, <code>get_by_text</code>, <code>get_by_label</code> et <code>get_by_test_id</code> attendent que l'élément soit visible, immobile et activé avant d'agir. <code>expect()</code> répète la vérification jusqu'à ce qu'elle passe."
+  ],
+  [
+   "Contextes isolés",
+   "<code>nav.new_context()</code> : cookies, stockage, proxy, langue et permissions séparés dans le même navigateur. Les popups arrivent dans le bon contexte."
+  ],
+  [
+   "HTTP avec la session",
+   "<code>nav.http.get</code> et <code>post</code> utilisent les cookies de la page, HttpOnly compris. Les téléchargements reprennent là où ils se sont arrêtés, et les identifiants ne suivent pas une redirection vers une autre origine."
+  ],
+  [
+   "Extraction structurée",
+   "<code>extract_all</code> renvoie des dicts, des dataclasses ou des modèles Pydantic en un seul appel."
+  ]
+ ],
+ "tut_h": "Tutoriel en 8 étapes",
+ "tut_intro": "Les commandes et la syntaxe de Vigia, de l'ouverture à la fermeture. À partir de l'étape 2, le code va dans le <code>with</code> de l'étape 1.",
+ "alt_tut": "La mascotte assise en tailleur, qui tape sur un ordinateur portable",
+ "passos": [
+  [
+   "Ouvrir et fermer",
+   "<code>with</code> ouvre le navigateur et le ferme à la fin. Sans lui, appelez <code>nav.quit()</code>."
+  ],
+  [
+   "Naviguer",
+   "<code>get</code>, <code>back</code>, <code>forward</code>, <code>refresh</code>, <code>title</code> et <code>current_url</code>."
+  ],
+  [
+   "Trouver des éléments",
+   "<code>By.ID</code>, <code>NAME</code>, <code>CSS_SELECTOR</code>, <code>XPATH</code>, <code>TAG_NAME</code>, <code>CLASS_NAME</code>, <code>LINK_TEXT</code>. Avec <code>timeout=</code>, attend l'élément."
+  ],
+  [
+   "Saisir, choisir et upload",
+   "<code>fill</code> efface puis saisit. <code>send_keys</code> accepte <code>Keys.ENTER</code>, <code>Keys.TAB</code> et les autres touches."
+  ],
+  [
+   "Waits",
+   "Un implicit wait pour tout, ou un wait par élément, par JavaScript ou par URL."
+  ],
+  [
+   "Lire la page",
+   "<code>text</code>, <code>get_attribute</code>, <code>is_displayed</code> et JavaScript avec valeur de retour."
+  ],
+  [
+   "Alertes, iframes et onglets",
+   "<code>wait_alert</code>, <code>frame(el)</code>, <code>new_tab</code>, <code>switch_to_tab</code> et <code>close_tab</code>."
+  ],
+  [
+   "Screenshot et PDF",
+   "<code>save_screenshot</code> avec ou sans <code>full_page</code> ; <code>print_page</code> renvoie les octets du PDF."
+  ]
+ ],
+ "ling_h": "Langages",
+ "ling_p": "Python : natif. Node.js, Rust, Go, Java et C# : via CDP, en se connectant au navigateur de Vigia.",
+ "alt_pixel": "Portrait de la mascotte de Vigia en pixel art",
+ "nativo": "natif",
+ "via_cdp": "via CDP",
+ "java_nota": "Pour lancer : PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1",
+ "rust_cmt": "# seulement pour les recettes réseau et cookies",
+ "p_instale": "Installez",
+ "p_subir": "Lancez le navigateur de Vigia",
+ "p_inicio": "Démarrage rapide",
+ "p_receitas": "Recettes",
+ "p_ref": "Référence rapide",
+ "subir_txt": "Headless shell : <code>vigia-instalar</code>, ou <code>npx @puppeteer/browsers install chrome-headless-shell@stable</code> avec <code>VIGIA_CHROME</code> pointant vers le binaire. Le script lance le navigateur avec les flags du preset leve, CDP sur le port 9222.",
+ "sistema": "Système",
+ "rode_com": "lancer avec",
+ "aviso": "<b>Le port 9222 donne le contrôle total du navigateur.</b> Chrome n'écoute que sur 127.0.0.1 ; n'ouvrez pas ce port au réseau.",
+ "inicio_txt": "Ouvre le login, saisit l'identifiant et le mot de passe, clique, attend le tableau de bord, prend un screenshot et ferme.",
+ "ref_txt": "Méthodes de l'objet nav (l'onglet courant) et des éléments.",
+ "receitas": {
+  "esperas": "Waits",
+  "rede": "Interception réseau",
+  "cookies": "Cookies et login",
+  "downloads": "Téléchargements"
+ },
+ "ref": [
+  [
+   "Ouvrir et fermer",
+   [
+    "Ouvre le navigateur. Avec \"with\", il se ferme tout seul. Options : pasta_download, perfil, proxy, bloquear_imagens, js_compacto, headless.",
+    "Se connecte à un navigateur déjà ouvert (port 9222).",
+    "Ferme, ou se déconnecte seulement si vous avez utilisé conectar()."
+   ]
+  ],
+  [
+   "Naviguer",
+   [
+    "Ouvre une page et parcourt l'historique.",
+    "Titre, URL et HTML de la page.",
+    "Attend le début et la fin de la navigation."
+   ]
+  ],
+  [
+   "Trouver des éléments",
+   [
+    "En trouve un ; avec timeout, attend qu'il apparaisse. By : ID, NAME, CSS_SELECTOR, XPATH, TAG_NAME, CLASS_NAME, LINK_TEXT.",
+    "Les trouve tous.",
+    "Attend qu'il soit visible et renvoie l'élément.",
+    "Implicit wait pour toutes les recherches."
+   ]
+  ],
+  [
+   "Utiliser un élément",
+   [
+    "Cliquer, effacer et saisir, envoyer des touches.",
+    "Lire l'élément.",
+    "Souris.",
+    "Selects et upload."
+   ]
+  ],
+  [
+   "Waits",
+   [
+    "Jusqu'à ce qu'une expression JS soit vraie.",
+    "Jusqu'à ce que l'URL change.",
+    "Jusqu'à ce que le réseau soit au repos.",
+    "Alertes."
+   ]
+  ],
+  [
+   "JavaScript",
+   [
+    "Exécute du JS dans la page ; accepte des éléments en argument.",
+    "S'exécute avant le chargement de chaque page.",
+    "La page appelle une fonction Python."
+   ]
+  ],
+  [
+   "Réseau",
+   [
+    "Intercepte ; fn reçoit req et appelle req.fulfill(), req.abort() ou req.continue_().",
+    "Écoute le trafic.",
+    "Headers et authentification HTTP.",
+    "Hors ligne ou réseau lent."
+   ]
+  ],
+  [
+   "Session",
+   [
+    "Cookies.",
+    "Enregistre et recharge un login (cookies et localStorage).",
+    "Onglet privé isolé."
+   ]
+  ],
+  [
+   "Onglets, frames et fichiers",
+   [
+    "Onglets.",
+    "Travaille dans un iframe.",
+    "Screenshot et PDF.",
+    "Attend un téléchargement et renvoie le chemin."
+   ]
+  ],
+  [
+   "Émulation et enregistrement",
+   [
+    "Mobile, GPS, fuseau horaire et langue.",
+    "Enregistre et rejoue le trafic.",
+    "Console et erreurs de la page.",
+    "N'importe quelle commande CDP brute."
+   ]
+  ]
+ ],
+ "cmp_h": "Vigia et les autres outils",
+ "cmp_p": "Point par point : où Vigia gagne, où il perd et où il n'y a pas encore de mesure.",
+ "alt_cmp": "La mascotte compare une vieille clé rouillée et une nouvelle clé rouge",
+ "cmp_todos": "Tous",
+ "cmp_mais": "Vigia meilleur",
+ "cmp_menos": "Vigia moins bon",
+ "cmp_filtro": "Filtrer",
+ "cmp_baixar_csv": "Télécharger CSV",
+ "cmp_baixar_xlsx": "Télécharger XLSX",
+ "cmp_ponto": "Point",
+ "cmp_res": "Résultat de Vigia",
+ "leg_mais": "meilleur",
+ "leg_menos": "moins bon",
+ "leg_igual": "comparable",
+ "leg_nm": "pas de mesure pour comparer",
+ "cmp_ficha": "Tous mesurés sur la même machine avec benchmarks/run.py, chaque outil avec son navigateur par défaut (Chrome 159) : Vigia 0.5.0 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4. Cypress n'a pas été mesuré : son binaire n'a pas pu être téléchargé sur la machine de test. Linux (Ubuntu 24.04) · Xeon 2,1 GHz, 4 cœurs · 16 Go · Python 3.13 · RAM : PSS de tout l'arbre de processus (runtime + driver + Chrome) · médiane de 10 exécutions. Le JSON et le CSV avec la dispersion sont dans le dossier benchmarks/resultados du dépôt.",
+ "cmp_fontes": "Versions, licences et dépendances : PyPI, npm et le proxy de modules Go, au 24/12/2026. Dépendances directes, sans extras.",
+ "cmp_fora": "Hors tableau : pyppeteer (dernière version en février 2024 ; le projet lui-même recommande Playwright) et undetected-chromedriver (dernière version en février 2024, sans maintenance active).",
+ "cmp_outros_nm": "Les autres : non mesuré",
+ "cmp": {
+  "g_med": "Mesuré",
+  "g_inst": "Installation",
+  "g_alc": "Portée",
+  "g_rec": "Fonctions",
+  "g_proj": "Projet",
+  "r_ram": "RAM au repos",
+  "r_peak": "Pic sur une page lourde",
+  "r_tabs": "5 onglets ouverts",
+  "r_proc": "Processus au repos",
+  "r_start": "Démarrer le navigateur",
+  "r_click": "Clic",
+  "r_type": "Saisie",
+  "r_find": "Trouver un élément et lire le texte",
+  "r_js": "Exécuter du JS",
+  "r_jspure": "Benchmark JS pur",
+  "r_disk": "Taille installée, sans le navigateur",
+  "r_deps": "Dépendances directes",
+  "r_driver": "Driver séparé",
+  "r_langs": "Langages",
+  "r_browsers": "Navigateurs",
+  "r_os": "Systèmes",
+  "r_async": "Async",
+  "r_net": "Interception réseau",
+  "r_har": "HAR",
+  "r_rec": "Recorder",
+  "r_runner": "Test runner",
+  "r_mobile": "Émulation mobile",
+  "r_version": "Dernière version",
+  "r_maint": "Maintenu par",
+  "r_lic": "Licence",
+  "nm": "non mesuré",
+  "yes": "oui",
+  "no": "non",
+  "none": "aucun en propre",
+  "own": "le sien",
+  "v_sel_mais": "Meilleur que Selenium ; les autres n'ont pas été mesurés",
+  "v_sel_menos": "Moins bon que Selenium ; les autres n'ont pas été mesurés",
+  "v_nm": "Pas de mesure des autres",
+  "v_deps": "À égalité au minimum avec Playwright et chromedp",
+  "v_driver": "Comme Puppeteer, chromedp et DrissionPage",
+  "v_langs": "Seul Python est natif",
+  "v_browsers": "Chromium seulement : ni Firefox, ni Safari, ni WebKit",
+  "v_os": "macOS pas encore testé",
+  "v_async": "Comme Playwright et Puppeteer",
+  "v_net": "Comme Playwright, Puppeteer, Cypress et chromedp",
+  "v_har": "Seuls Vigia et Playwright enregistrent et rejouent",
+  "v_rec": "Comme Playwright, SeleniumBase et Selenium IDE",
+  "v_runner": "pytest, comme SeleniumBase et pytest-playwright",
+  "v_mobile": "Comme Playwright, Puppeteer et chromedp",
+  "v_version": "Projet jeune, peu de versions",
+  "v_maint": "Projet récent, pas encore de communauté",
+  "v_lic": "Même licence que SeleniumBase, Cypress, chromedp et Helium",
+  "disk_vigia": "paquet : 100 Ko · chrome-headless-shell : 281 Mo (234 Mo avec en-US et pt-BR seulement) · téléchargement : 132 Mo",
+  "n1_py": "1 (Python)",
+  "n6_npm": "6 (npm)",
+  "n38_npm": "38 (npm)",
+  "n1_go": "1 (Go)",
+  "n1_sel": "1 (selenium)",
+  "sel_driver": "oui : chromedriver, geckodriver… (téléchargés par Selenium Manager)",
+  "pw_driver": "non ; télécharge ses propres navigateurs",
+  "sb_driver": "chromedriver ; inutile en mode CDP",
+  "cy_driver": "non ; tourne dans le navigateur",
+  "he_driver": "oui, via Selenium",
+  "vigia_langs": "Python natif ; Node.js, Rust, Go, Java et C# via CDP",
+  "cy_browsers": "Chrome, Edge, Electron, Firefox ; WebKit expérimental",
+  "vigia_os": "Linux, Windows (macOS non testé)",
+  "yes_aio": "oui (vigia.aio)",
+  "sel_async": "non (API synchrone en Python)",
+  "sb_cdp": "oui, en mode CDP",
+  "cy_async": "sa propre file de commandes",
+  "go_async": "goroutines",
+  "sel_net": "oui, via WebDriver BiDi",
+  "dp_listen": "écoute seulement",
+  "no_own": "non (seulement via Selenium)",
+  "har_both": "enregistre et rejoue",
+  "sel_ide": "Selenium IDE (extension)",
+  "pup_rec": "export depuis le Recorder de Chrome DevTools",
+  "vigia_pytest": "plugin pytest",
+  "lang_runner": "celui du langage",
+  "sel_mobile": "oui, dans Chrome",
+  "viewport": "taille d'écran seulement",
+  "ua_only": "user agent seulement",
+  "unpub": "non publié",
+  "vigia_maint": "projet récent",
+  "community": "communauté",
+  "he_maint": "Michael Herrmann ; peu de maintenance, selon l'auteur",
+  "nolic": "pas encore choisie",
+  "dp_lic": "usage personnel et d'étude ; commercial seulement avec autorisation",
+  "r_nav": "Aller à une page",
+  "r_ram_leve": "RAM au repos, preset leve",
+  "v_menor": "Le plus bas de tous les outils mesurés",
+  "v_rapido": "Le plus rapide de tous les outils mesurés",
+  "v_proc": "À égalité avec Playwright pour le moins de processus",
+  "v_find": "Proche des plus rapides, chromedp et Playwright",
+  "v_js": "Deuxième ; seul chromedp est plus rapide"
+ },
+ "mig_txt": "Vous avez déjà des scripts dans un autre outil ?",
+ "mig_sel": "Guide : venir de Selenium",
+ "compat_h": "Compatibilité",
+ "alt_logo": "La mascotte de Vigia debout, avec un contour rouge",
+ "compat": [
+  [
+   "Navigateurs",
+   "Chrome, Chromium et Edge. Par défaut : chrome-headless-shell."
+  ],
+  [
+   "Firefox et WebKit",
+   "Non."
+  ],
+  [
+   "Systèmes",
+   "Linux et Windows. macOS non testé."
+  ],
+  [
+   "Python",
+   "3.10 ou plus récent."
+  ],
+  [
+   "Dépendances",
+   "websocket-client."
+  ],
+  [
+   "WebGL",
+   "Non, dans chrome-headless-shell."
+  ],
+  [
+   "Presets",
+   "leve : 2 processus, sans sandbox sous Linux. seguro : avec le sandbox de Chrome."
+  ],
+  [
+   "Onglets avec le preset leve",
+   "Ils partagent un processus de rendu."
+  ],
+  [
+   "Réglage de V8",
+   "--optimize-for-size activé. Navegador(js_compacto=False) le désactive."
+  ],
+  [
+   "Autres langages",
+   "Node.js, Rust, Go, Java et C#, via CDP."
+  ]
+ ],
+ "rod_pacote": "Paquet vigia-browser {versao} · Python 3.10 ou plus récent · Linux et Windows",
+ "rod_sobre": "À propos du projet",
+ "rod_inicio": "Retour à l'accueil",
+ "mig_title": "Venir de Selenium · Vigia",
+ "mig_desc": "Guide côte à côte pour passer des scripts Selenium à Vigia : ce qui reste pareil et ce qui change.",
+ "mig_h": "Venir de Selenium",
+ "mig_intro": "Presque tout est pareil. Ce qui change : la création du navigateur, les waits, les alertes, les iframes et les onglets.",
+ "sel_col_a": "Selenium",
+ "sel_col_b": "Vigia",
+ "igual": "pareil",
+ "muda": "change",
+ "sel_iguais": "pareils",
+ "sel_timeout": "pareils, plus timeout=",
+ "sel_fill": "pareils, plus fill(texte)",
+ "sel_b64": "(texte en base64)",
+ "sel_bytes": "(octets du PDF)",
+ "mig_lado": "Le même script dans les deux",
+ "sobre_title": "À propos de Vigia",
+ "sobre_desc": "Fiche de Vigia : paquet, versions, comment il parle à Chrome, le navigateur léger et les modules.",
+ "sobre_lead": "Bibliothèque Python qui pilote Chrome directement via le Chrome DevTools Protocol (CDP), avec une API familière et des fonctions réseau, HAR, recorder et async.",
+ "f_pacote": "Paquet",
+ "f_versao": "Version",
+ "f_import": "Import",
+ "f_python": "Python",
+ "f_python_v": "3.10 ou plus récent",
+ "f_dep": "Dépendance",
+ "f_so": "Systèmes",
+ "f_nav": "Navigateur par défaut",
+ "f_cmd": "Commandes",
+ "f_pytest": "pytest",
+ "f_pytest_v": "fixtures aba et navegador",
+ "alt_sumi_b": "La mascotte de Vigia peinte à l'encre sumi, en long manteau et bottes",
+ "n_ficha": "Fiche",
+ "n_como": "Fonctionnement",
+ "n_versoes": "Versions",
+ "como_h": "Comment il parle à Chrome",
+ "como_script": "votre script",
+ "como_fim": "2 processus · 143 Mo au repos",
+ "pecas_h": "Les trois pièces du navigateur léger",
+ "alt_sumi_a": "La mascotte de Vigia à l'encre sumi, regardant par-dessus l'épaule",
+ "p1_h": "chrome-headless-shell",
+ "p1": [
+  "Chrome sans interface, issu de Chrome for Testing.",
+  "Disque : 281 Mo, ou 234 Mo avec en-US et pt-BR seulement.",
+  "Téléchargement : 132 Mo, ou 103 Mo."
+ ],
+ "p2_h": "Flags du preset leve",
+ "p2_linux": "(Linux)",
+ "p3_h": "Réglage de V8",
+ "p3_pico": "Pic sur une page lourde : 272 Mo.",
+ "mods_h": "Modules du paquet",
+ "mods": [
+  "Navegador, Tab, Element, By, Keys et les exceptions",
+  "réseau, émulation, HAR, sessions, clavier, souris et shadow DOM",
+  "connexion WebSocket au navigateur",
+  "presets leve et seguro",
+  "version async",
+  "vigia-gravar",
+  "vigia-instalar",
+  "fixtures pytest",
+  "localisateurs, attente automatique et expect()",
+  "contextes isolés et popups",
+  "HTTP avec les cookies du navigateur, et téléchargements"
+ ],
+ "versoes_h": "Versions",
+ "versoes": [
+  "CDP direct, sans driver, et réglage de V8.",
+  "Réseau, waits, émulation, sessions, drag and drop, upload, shadow DOM.",
+  "Windows, async, HAR, recorder et plugin pytest.",
+  "Nom vigia-browser et import vigia.",
+  "Localisateurs avec attente automatique, contextes, HTTP avec la session du navigateur, extraction structurée et la suite de 36 tests. Jusqu'à la 0.5.4, avec les corrections demandées par les revues."
+ ],
+ "e_title": "Page introuvable · Vigia",
+ "e_h": "Cette page n'existe pas",
+ "e_p": "L'URL a peut-être changé ou contient une faute.",
+ "e_inicio": "Retour à l'accueil",
+ "e_tut": "Voir le tutoriel",
+ "alt_404": "Gravure de la mascotte de Vigia qui hausse les épaules à côté d'une fenêtre de navigateur cassée",
+ "_u": {
+  "MB": "Mo",
+  "ms": "ms",
+  "s": "s",
+  "KB": "Ko"
+ },
+ "n_testes": "Tests",
+ "testes_h": "Testé jusqu'à la rupture",
+ "testes_p": "36 tests de charge, de pannes et de sécurité, uniquement avec des serveurs locaux : un simulateur de Chrome qui échoue exprès, un proxy de mauvais réseau et une vraie perte de paquets. Chaque test tourne à trois échelles. Un test qui ne peut pas tourner sur la machine est marqué non concluant, jamais réussi.",
+ "t_col": [
+  "Échelle",
+  "Exécutés",
+  "Réussis",
+  "Échoués",
+  "Non concluants",
+  "Durée"
+ ],
+ "t_esc": {
+  "pequena": "Petite (tient sur un VPS de 1 Go)",
+  "media": "Moyenne",
+  "completa": "Complète"
+ },
+ "t_dest_h": "À l'échelle complète",
+ "t_dest": {
+  "T006": "500 cycles d'ouverture et de fermeture du navigateur",
+  "T008": "10 000 navigations d'affilée",
+  "T009": "10 000 contextes de navigation privée",
+  "T013": "50 onglets qui naviguent en même temps",
+  "T016": "91 000 requêtes HTTP mélangées",
+  "T017": "161 000 messages de console",
+  "T019": "Charge mixte avec 10, 30 et 50 onglets",
+  "T036": "Perte réelle de 1 %, 5 % et 10 % des paquets TCP"
+ },
+ "t_st": {
+  "aprovado": "réussi",
+  "reprovado": "échoué",
+  "inconclusivo": "non concluant",
+  "nao": "non exécuté"
+ },
+ "t_nota": "Linux, 4 cœurs, 16 Go, Chrome 159. Les rapports (JSON, CSV et HTML avec graphiques de mémoire et de latence) sont dans tests/ultimate/reports du dépôt. Windows et Python 3.10 tournent sur GitHub Actions.",
+ "vps_h": "Combien de mémoire prévoir",
+ "vps": [
+  [
+   "1 Go",
+   "1 ou 2 onglets, une automatisation à la fois, le preset leve et les images bloquées quand c'est possible."
+  ],
+  [
+   "2 Go",
+   "Quelques onglets en même temps, selon le poids des pages."
+  ],
+  [
+   "4 Go ou plus",
+   "Plus de concurrence, dimensionnée en mesurant vos propres pages."
+  ]
+ ],
+ "vps_nota": "Pic de Chrome avec des pages de test : {a10} avec 10 onglets, {a30} avec 30 et {a50} avec 50."
+}

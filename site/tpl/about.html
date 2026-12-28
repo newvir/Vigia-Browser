@@ -1,0 +1,54 @@
+<header class="band papel s-hero" id="ficha">
+  <div class="wrap">
+    <div>
+      <h1>{{sobre_title}}</h1>
+      <svg class="pincel" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13 C 80 3, 180 21, 260 9 S 370 7, 396 11" fill="none" stroke="#1b1714" stroke-width="7" stroke-linecap="round" opacity=".85"/></svg>
+      <p class="lead">{{sobre_lead}}</p>
+      <dl class="ficha-t">
+        <div><dt>{{f_pacote}}</dt><dd>vigia-browser</dd></div>
+        <div><dt>{{f_versao}}</dt><dd>{{@VERSAO}}</dd></div>
+        <div><dt>{{f_import}}</dt><dd>import vigia</dd></div>
+        <div><dt>{{f_python}}</dt><dd>{{f_python_v}}</dd></div>
+        <div><dt>{{f_dep}}</dt><dd>websocket-client</dd></div>
+        <div><dt>{{f_so}}</dt><dd>Linux, Windows</dd></div>
+        <div><dt>{{f_nav}}</dt><dd>chrome-headless-shell</dd></div>
+        <div><dt>{{f_cmd}}</dt><dd>vigia-instalar, vigia-gravar</dd></div>
+        <div><dt>{{f_pytest}}</dt><dd>{{f_pytest_v}}</dd></div>
+      </dl>
+    </div>
+    <img loading="lazy" decoding="async" src="{{@R}}sumi-b.webp" width="466" height="1000" alt="{{a:alt_sumi_b}}">
+  </div>
+</header>
+<section class="band" id="como-funciona">
+  <div class="wrap">
+    <h2>{{como_h}}</h2>
+    <div class="fluxo">
+      <div class="trilho v"><b>Vigia</b><span>{{como_script}}</span><i>WebSocket CDP →</i><span>chrome-headless-shell</span><span class="fim">{{como_fim}}</span></div>
+    </div>
+  </div>
+</section>
+<section class="band papel" id="pecas">
+  <div class="wrap">
+    <div class="pecas-topo"><h2>{{pecas_h}}</h2><img loading="lazy" decoding="async" src="{{@R}}sumi-a.webp" width="446" height="1000" alt="{{a:alt_sumi_a}}"></div>
+    <div class="pecas">
+      <div><h3><span>1</span>{{p1_h}}</h3><ul>{{@P1}}</ul></div>
+      <div><h3><span>2</span>{{p2_h}}</h3><ul>
+        <li><code>--no-zygote</code>, <code>--no-sandbox</code> {{p2_linux}}</li>
+        <li><code>--in-process-gpu</code>, <code>--renderer-process-limit=1</code></li>
+        <li><code>NetworkServiceInProcess2</code>, <code>site-per-process</code> off</li>
+        <li><code>--disk-cache-size=1</code>, <code>--aggressive-cache-discard</code></li></ul></div>
+      <div><h3><span>3</span>{{p3_h}}</h3><ul>
+        <li><code>--max-old-space-size=256</code></li>
+        <li><code>--optimize-for-size</code></li>
+        <li>{{p3_pico}}</li></ul></div>
+    </div>
+  </div>
+</section>
+<section class="band" id="modulos">
+  <div class="wrap dois">
+    <div><h2>{{mods_h}}</h2>
+      <div class="scroll" style="margin-top:20px"><table class="mods"><tbody>{{@MODS}}</tbody></table></div></div>
+    <div id="versoes" class="papel" style="padding:24px;border-radius:12px"><h2>{{versoes_h}}</h2>
+      <ol class="versoes">{{@VERSOES}}</ol></div>
+  </div>
+</section>

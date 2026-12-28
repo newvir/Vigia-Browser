@@ -237,7 +237,9 @@ def t026(ctx):
             p["packetLoss"] = perda
         aba._send("Network.emulateNetworkConditions", p)
 
-    for nome, lat, perda in (("lenta 500 ms", 500, 0), ("muito lenta 2 s", 2000, 0), ("perda 1%", 50, 1), ("perda 5%", 50, 5)):
+    # O packetLoss do Network.emulateNetworkConditions só vale para WebRTC (diz o próprio protocolo do Chrome), então
+    # não simula perda de pacotes em HTTP. A perda real de pacotes TCP é o T036.
+    for nome, lat, perda in (("lenta 500 ms", 500, 0), ("muito lenta 2 s", 2000, 0)):
         try:
             emular(lat, perda)
         except CDPError as e:
@@ -383,3 +385,81 @@ def t028(ctx):
     finally:
         conn.close()
         srv.fechar()
+
+
+def _iptables(*args):
+    import subprocess
+    return subprocess.run(["iptables", *args], capture_output=True, text=True, timeout=10)
+
+
+@teste("T036", "E", "Perda real de pacotes TCP")
+def t036(ctx):
+    """Complemento do T026: descarta de verdade uma fração dos pacotes TCP de e para um servidor local (iptables,
+    módulo statistic), nos dois sentidos. O TCP retransmite; o Vigia, o Chrome e o cliente HTTP têm de terminar certo."""
+    import shutil as _sh
+    if os.name != "posix" or os.geteuid() != 0 or not _sh.which("iptables"):
+        ctx.inconclusivo("precisa de Linux, root e iptables para descartar pacotes de verdade")
+    if _iptables("-L", "INPUT", "-n").returncode != 0:
+        ctx.inconclusivo("o iptables não pode ser usado aqui (sem permissão de rede)")
+    from fixtures.servidor import Servidor, conteudo_esperado
+    srv = Servidor()
+    porta = str(srv.porta)
+    marca = ["-m", "comment", "--comment", "vigia-suite-T036"]
+    regras = []
+
+    def perder(fracao):
+        for r in regras:
+            _iptables("-D", *r)
+        regras.clear()
+        if fracao:
+            for sentido in ("--dport", "--sport"):
+                r = ["INPUT", "-p", "tcp", sentido, porta, "-m", "statistic", "--mode", "random",
+                     "--probability", str(fracao), *marca, "-j", "DROP"]
+                if _iptables("-I", *r).returncode != 0:
+                    ctx.inconclusivo("o iptables recusou a regra de descarte")
+                regras.append(r)
+
+    def descartados():
+        out = _iptables("-L", "INPUT", "-v", "-n", "-x").stdout
+        return sum(int(l.split()[0]) for l in out.splitlines() if "vigia-suite-T036" in l)
+
+    nav = ctx.navegador()
+    pasta = tempfile.mkdtemp(prefix="suite-perda-")
+    etapas = []
+    try:
+        for fracao in (0.01, 0.05, 0.10)[:ctx.n(2, 3, 3)]:
+            perder(fracao)
+            nome = f"{fracao:.0%}"
+            t0 = time.monotonic()
+            n_nav, n_fetch, n_http = ctx.n(5, 20, 50), ctx.n(50, 200, 500), ctx.n(20, 100, 300)
+            for i in range(n_nav):
+                ctx.op(nav.get, srv.url + f"/pagina/contador?perda={nome}&i={i}", timeout=60)
+            nav.get_by_role("button", name="Somar").click()
+            ctx.checar(f"perda {nome}: {n_nav} navegações e o clique", nav.get_by_test_id("valor").inner_text() == "1")
+            r = ctx.op(nav.execute_async_script,
+                       "const [n, cb] = arguments; let ok = 0, k = 0;"
+                       "const trab = async () => { while (k < n) { const i = k++;"
+                       "  try { const r = await fetch('/seq?i=' + i); if ((await r.json()).i == i) ok++; } catch (e) {} } };"
+                       "Promise.all(Array.from({length: 20}, trab)).then(() => cb(ok));", n_fetch, timeout=300)
+            ctx.checar(f"perda {nome}: {n_fetch} fetch da página com a resposta certa", r == n_fetch, (r, n_fetch))
+            certos = sum(1 for i in range(n_http)
+                         if ctx.op(nav.http.get, srv.url + f"/seq?i={i}", timeout=30).json()["i"] == str(i))
+            ctx.checar(f"perda {nome}: {n_http} pedidos do HTTP do Vigia certos", certos == n_http, (certos, n_http))
+            c = ctx.op(nav.http.download, srv.url + "/download/perda.bin?mb=8", pasta, retry=5, timeout=60,
+                       sobrescrever=True)
+            with open(c, "rb") as f:
+                integro = f.read() == conteudo_esperado(8 * 2**20)
+            ctx.checar(f"perda {nome}: download de 8 MB íntegro", integro)
+            etapas.append({"perda": nome, "segundos": round(time.monotonic() - t0, 1),
+                           "pacotes_descartados": descartados()})
+        perder(0)
+        nav.get(srv.url + "/normal")
+        ctx.checar("sem perda de novo: volta ao normal", nav.title == "normal")
+    finally:
+        perder(0)
+        srv.fechar()
+        import shutil
+        shutil.rmtree(pasta, ignore_errors=True)
+    ctx.metrica("etapas", etapas)
+    ctx.checar("os pacotes foram mesmo descartados", all(e["pacotes_descartados"] > 0 for e in etapas),
+               [e["pacotes_descartados"] for e in etapas])

@@ -1,0 +1,597 @@
+{
+ "_lang": "ja",
+ "_nome": "日本語",
+ "_dir": "ja",
+ "title": "Vigia：軽くて速いブラウザ自動化",
+ "desc": "Vigia（vigia-browser）は CDP で Chrome を直接操作する Python ライブラリです。アイドル時 163 MB、クリック 4.1 ms、起動 0.08 s。",
+ "og": "軽量なブラウザ自動化：アイドル時 163 MB、クリック 4.1 ms。",
+ "search": "Vigia（vigia-browser）のサイトとドキュメント。CDP で Chrome を直接操作する軽量な Python ライブラリです。メモリと速度の数値、機能、8 ステップのチュートリアル、Python・Node.js・Rust・Go・Java・C# の例、Selenium・Playwright・Puppeteer などとの比較表、互換性、多言語版を掲載しています。",
+ "n_num": "数値",
+ "n_rec": "機能",
+ "n_tut": "チュートリアル",
+ "n_ling": "言語",
+ "n_cmp": "比較",
+ "n_compat": "互換性",
+ "n_sobre": "概要",
+ "n_mig": "移行",
+ "marca_aria": "Vigia、ページの先頭へ",
+ "marca_inicio": "Vigia、トップページへ",
+ "tema_claro": "ライト",
+ "tema_escuro": "ダーク",
+ "tema_a_claro": "ライトモードに切り替え",
+ "tema_a_escuro": "ダークモードに切り替え",
+ "idioma": "言語",
+ "copiar": "コピー",
+ "copiado": "コピーしました",
+ "copiar_erro": "選択してコピー",
+ "instalar": "インストール",
+ "lead": "<b>ほとんど重さのない</b>ブラウザ自動化。コードは CDP で Chrome と直接話し、間には何もありません。",
+ "st_ram": "アイドル時",
+ "st_click": "クリック",
+ "st_start": "起動",
+ "alt_heroi": "腕を組んだ Vigia のマスコット。長い黒髪、ドクロ付きの毛皮帽、眠そうな目、小悪魔のしっぽ",
+ "num_h": "本当に軽い",
+ "num_lead": "ブラウザ全体がアイドル時 163 MB に収まります。クリックは 4.1 ms。",
+ "ficha": "Linux (Ubuntu 24.04) · Xeon 2.1 GHz、4 コア · 16 GB · Chrome 159 · Vigia 0.5.0、seguro プリセット（既定） · Python 3.13 · RAM：Python + Chrome の PSS · 10 回の中央値",
+ "alt_crono": "ストップウォッチを持ってあくびをするマスコット",
+ "grande_sub": "クリック 1 回",
+ "cifras": [
+  [
+   "163 MB",
+   "アイドル時の RAM",
+   "Python + Chrome"
+  ],
+  [
+   "332 MB",
+   "重いページでのピーク",
+   "画像 120 枚、3,000 行、100 ms ごとの JS"
+  ],
+  [
+   "6",
+   "アイドル時のプロセス数",
+   ""
+  ],
+  [
+   "0.08 s",
+   "ブラウザ起動",
+   ""
+  ],
+  [
+   "4.1 ms",
+   "クリック",
+   ""
+  ],
+  [
+   "4.0 ms",
+   "入力",
+   ""
+  ],
+  [
+   "1.6 ms",
+   "要素を探してテキストを読む",
+   ""
+  ],
+  [
+   "0.61 ms",
+   "JS 実行",
+   ""
+  ],
+  [
+   "11 ms",
+   "ページ移動",
+   ""
+  ],
+  [
+   "143 MB",
+   "アイドル時の RAM（leve プリセット）",
+   ""
+  ]
+ ],
+ "rec_h": "Vigia がすでにできること",
+ "alt_aponta": "機能一覧を指さすマスコット",
+ "recursos": [
+  [
+   "CDP 直結、driver 不要",
+   "JS 実行は 0.61 ms、要素検索は 1.6 ms。依存は <code>websocket-client</code> だけ。"
+  ],
+  [
+   "見慣れた API",
+   "<code>find_element</code>、<code>By</code>、<code>Keys</code>、<code>send_keys</code>、<code>execute_script</code>、cookies、iframe、alert、タブ。名前はいつもどおり。"
+  ],
+  [
+   "必要な場所に wait",
+   "どの検索にも <code>timeout=</code>、<code>wait_visible</code>、<code>wait_for_url</code>、<code>wait_for_network_idle</code>、implicit wait。"
+  ],
+  [
+   "ネットワークのインターセプト",
+   "<code>nav.route()</code> で request に応答・ブロック・変更。request、response、ページの console も監視できます。"
+  ],
+  [
+   "HAR の記録と再生",
+   "<code>start_har</code> で通信を記録し、<code>route_from_har</code> でサーバーを止めたまま再生。"
+  ],
+  [
+   "Recorder",
+   "<code>vigia-gravar URL</code> で Chrome が開き、サイトを操作するとスクリプトを書いてくれます。"
+  ],
+  [
+   "Async",
+   "<code>vigia.aio</code>：同じ API を await で。複数タブを同時に。"
+  ],
+  [
+   "pytest プラグイン",
+   "<code>aba</code> と <code>navegador</code> の fixtures。テストが失敗すると screenshot と HTML を保存。"
+  ],
+  [
+   "エミュレーション",
+   "モバイル、GPS、タイムゾーン、言語、dark mode、オフライン、低速回線。"
+  ],
+  [
+   "セッション",
+   "ログインの保存と読み込み、永続プロファイル、分離されたシークレットタブ、起動中の Chrome への接続。"
+  ],
+  [
+   "本物のマウスとキーボード",
+   "Drag and drop（HTML5 とマウス）、hover、ダブルクリック、右クリック、upload、select。"
+  ],
+  [
+   "Linux と Windows",
+   "OS ごとに flags が変わり、インストーラーが正しいパッケージを取得します。"
+  ],
+  [
+   "待ってくれるロケーター",
+   "<code>get_by_role</code>、<code>get_by_text</code>、<code>get_by_label</code>、<code>get_by_test_id</code> は、要素が見えて、止まって、有効になるまで待ってから操作します。<code>expect()</code> は通るまで確認を繰り返します。"
+  ],
+  [
+   "分離されたコンテキスト",
+   "<code>nav.new_context()</code>：同じブラウザで Cookie、ストレージ、プロキシ、言語、権限を分けます。ポップアップは正しいコンテキストに入ります。"
+  ],
+  [
+   "セッション付き HTTP",
+   "<code>nav.http.get</code> と <code>post</code> はページの Cookie（HttpOnly も）を使います。ダウンロードは途中から再開でき、認証情報は別オリジンへのリダイレクトについていきません。"
+  ],
+  [
+   "構造化抽出",
+   "<code>extract_all</code> は 1 回の呼び出しで dict、dataclass、Pydantic モデルを返します。"
+  ]
+ ],
+ "tut_h": "8 ステップのチュートリアル",
+ "tut_intro": "開いて閉じるまでの Vigia のコマンドと構文。ステップ 2 以降のコードはステップ 1 の <code>with</code> の中に書きます。",
+ "alt_tut": "あぐらをかいてノートパソコンで入力するマスコット",
+ "passos": [
+  [
+   "開いて閉じる",
+   "<code>with</code> でブラウザを開き、最後に閉じます。使わない場合は <code>nav.quit()</code> を呼びます。"
+  ],
+  [
+   "移動",
+   "<code>get</code>、<code>back</code>、<code>forward</code>、<code>refresh</code>、<code>title</code>、<code>current_url</code>。"
+  ],
+  [
+   "要素を探す",
+   "<code>By.ID</code>、<code>NAME</code>、<code>CSS_SELECTOR</code>、<code>XPATH</code>、<code>TAG_NAME</code>、<code>CLASS_NAME</code>、<code>LINK_TEXT</code>。<code>timeout=</code> を付けると出現を待ちます。"
+  ],
+  [
+   "入力、選択、upload",
+   "<code>fill</code> は消してから入力。<code>send_keys</code> は <code>Keys.ENTER</code>、<code>Keys.TAB</code> などのキーに対応。"
+  ],
+  [
+   "Wait",
+   "すべてに効く implicit wait、または要素・JavaScript・URL ごとの wait。"
+  ],
+  [
+   "ページを読む",
+   "<code>text</code>、<code>get_attribute</code>、<code>is_displayed</code>、戻り値のある JavaScript。"
+  ],
+  [
+   "Alert、iframe、タブ",
+   "<code>wait_alert</code>、<code>frame(el)</code>、<code>new_tab</code>、<code>switch_to_tab</code>、<code>close_tab</code>。"
+  ],
+  [
+   "Screenshot と PDF",
+   "<code>save_screenshot</code>（<code>full_page</code> あり・なし）。<code>print_page</code> は PDF のバイト列を返します。"
+  ]
+ ],
+ "ling_h": "言語",
+ "ling_p": "Python：ネイティブ。Node.js、Rust、Go、Java、C#：CDP で Vigia のブラウザに接続。",
+ "alt_pixel": "Vigia マスコットのピクセルアート",
+ "nativo": "ネイティブ",
+ "via_cdp": "CDP 経由",
+ "java_nota": "実行時：PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1",
+ "rust_cmt": "# ネットワークと cookies のレシピ用",
+ "p_instale": "インストール",
+ "p_subir": "Vigia のブラウザを起動",
+ "p_inicio": "クイックスタート",
+ "p_receitas": "レシピ",
+ "p_ref": "クイックリファレンス",
+ "subir_txt": "Headless shell：<code>vigia-instalar</code>、または <code>npx @puppeteer/browsers install chrome-headless-shell@stable</code> を使い、<code>VIGIA_CHROME</code> にバイナリのパスを設定。スクリプトは leve preset の flags でブラウザを起動し、CDP はポート 9222 です。",
+ "sistema": "OS",
+ "rode_com": "実行",
+ "aviso": "<b>ポート 9222 はブラウザを完全に操作できます。</b>Chrome は 127.0.0.1 だけで待ち受けます。このポートをネットワークに公開しないでください。",
+ "inicio_txt": "ログインページを開き、ユーザー名とパスワードを入力してクリック、パネルを待って screenshot を撮り、閉じます。",
+ "ref_txt": "nav オブジェクト（現在のタブ）と要素のメソッド。",
+ "receitas": {
+  "esperas": "Wait",
+  "rede": "ネットワークのインターセプト",
+  "cookies": "Cookies とログイン",
+  "downloads": "ダウンロード"
+ },
+ "ref": [
+  [
+   "開いて閉じる",
+   [
+    "ブラウザを開きます。\"with\" と使うと自動で閉じます。オプション：pasta_download、perfil、proxy、bloquear_imagens、js_compacto、headless。",
+    "起動中のブラウザに接続（ポート 9222）。",
+    "閉じる。conectar() の場合は切断のみ。"
+   ]
+  ],
+  [
+   "移動",
+   [
+    "ページを開き、履歴を移動。",
+    "ページのタイトル、URL、HTML。",
+    "ナビゲーションの開始と終了を待つ。"
+   ]
+  ],
+  [
+   "要素を探す",
+   [
+    "1 つ探す。timeout 付きなら出現を待つ。By：ID、NAME、CSS_SELECTOR、XPATH、TAG_NAME、CLASS_NAME、LINK_TEXT。",
+    "すべて探す。",
+    "表示されるまで待ち、要素を返す。",
+    "すべての検索に効く implicit wait。"
+   ]
+  ],
+  [
+   "要素を使う",
+   [
+    "クリック、消して入力、キー送信。",
+    "要素を読む。",
+    "マウス。",
+    "Select と upload。"
+   ]
+  ],
+  [
+   "Wait",
+   [
+    "JS の式が真になるまで。",
+    "URL が変わるまで。",
+    "ネットワークが落ち着くまで。",
+    "Alert。"
+   ]
+  ],
+  [
+   "JavaScript",
+   [
+    "ページで JS を実行。要素を引数に渡せます。",
+    "各ページの読み込み前に実行。",
+    "ページから Python 関数を呼ぶ。"
+   ]
+  ],
+  [
+   "ネットワーク",
+   [
+    "インターセプト。fn は req を受け取り req.fulfill()、req.abort()、req.continue_() を呼ぶ。",
+    "通信を監視。",
+    "Headers と HTTP 認証。",
+    "オフラインまたは低速回線。"
+   ]
+  ],
+  [
+   "セッション",
+   [
+    "Cookies。",
+    "ログインを保存して再読み込み（cookies と localStorage）。",
+    "分離されたシークレットタブ。"
+   ]
+  ],
+  [
+   "タブ、frame、ファイル",
+   [
+    "タブ。",
+    "iframe の中で作業。",
+    "Screenshot と PDF。",
+    "ダウンロードを待ってパスを返す。"
+   ]
+  ],
+  [
+   "エミュレーションと記録",
+   [
+    "モバイル、GPS、タイムゾーン、言語。",
+    "通信を記録して再生。",
+    "ページの console とエラー。",
+    "任意の CDP コマンドをそのまま。"
+   ]
+  ]
+ ],
+ "cmp_h": "Vigia とほかのツール",
+ "cmp_p": "項目ごとに：Vigia が勝つところ、負けるところ、まだ測っていないところ。",
+ "alt_cmp": "錆びた古い鍵と新しい赤い鍵を比べるマスコット",
+ "cmp_todos": "すべて",
+ "cmp_mais": "Vigia が上",
+ "cmp_menos": "Vigia が下",
+ "cmp_filtro": "絞り込み",
+ "cmp_baixar_csv": "CSV をダウンロード",
+ "cmp_baixar_xlsx": "XLSX をダウンロード",
+ "cmp_ponto": "項目",
+ "cmp_res": "Vigia の結果",
+ "leg_mais": "上",
+ "leg_menos": "下",
+ "leg_igual": "同程度",
+ "leg_nm": "比較できる測定なし",
+ "cmp_ficha": "すべて同じマシンで benchmarks/run.py を使って測定し、各ツールは既定のブラウザ（Chrome 159）で動かしました：Vigia 0.5.0 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4。Cypress は未測定です（テストマシンでバイナリをダウンロードできませんでした）。Linux (Ubuntu 24.04) · Xeon 2.1 GHz、4 コア · 16 GB · Python 3.13 · RAM：プロセスツリー全体の PSS（ランタイム + driver + Chrome）· 10 回の中央値。ばらつきを含む JSON と CSV はリポジトリの benchmarks/resultados フォルダにあります。",
+ "cmp_fontes": "バージョン、ライセンス、依存関係：PyPI、npm、Go モジュールプロキシ（2026-12-24 時点）。直接依存のみ、extras なし。",
+ "cmp_fora": "表に含めないもの：pyppeteer（最終リリース 2024 年 2 月、プロジェクト自身が Playwright を推奨）と undetected-chromedriver（最終リリース 2024 年 2 月、積極的なメンテナンスなし）。",
+ "cmp_outros_nm": "ほかのツール：未測定",
+ "cmp": {
+  "g_med": "測定",
+  "g_inst": "インストール",
+  "g_alc": "対応範囲",
+  "g_rec": "機能",
+  "g_proj": "プロジェクト",
+  "r_ram": "アイドル時の RAM",
+  "r_peak": "重いページでのピーク",
+  "r_tabs": "タブ 5 つ",
+  "r_proc": "アイドル時のプロセス数",
+  "r_start": "ブラウザ起動",
+  "r_click": "クリック",
+  "r_type": "入力",
+  "r_find": "要素を探してテキストを読む",
+  "r_js": "JS 実行",
+  "r_jspure": "純粋な JS ベンチマーク",
+  "r_disk": "インストールサイズ（ブラウザを除く）",
+  "r_deps": "直接依存",
+  "r_driver": "別の driver",
+  "r_langs": "言語",
+  "r_browsers": "ブラウザ",
+  "r_os": "OS",
+  "r_async": "Async",
+  "r_net": "ネットワークのインターセプト",
+  "r_har": "HAR",
+  "r_rec": "Recorder",
+  "r_runner": "Test runner",
+  "r_mobile": "モバイルエミュレーション",
+  "r_version": "最新バージョン",
+  "r_maint": "メンテナー",
+  "r_lic": "ライセンス",
+  "nm": "未測定",
+  "yes": "あり",
+  "no": "なし",
+  "none": "独自のものなし",
+  "own": "独自",
+  "v_sel_mais": "Selenium より上。ほかは未測定",
+  "v_sel_menos": "Selenium より下。ほかは未測定",
+  "v_nm": "ほかのツールは未測定",
+  "v_deps": "Playwright、chromedp と並んで最少",
+  "v_driver": "Puppeteer、chromedp、DrissionPage と同じ",
+  "v_langs": "ネイティブは Python だけ",
+  "v_browsers": "Chromium のみ：Firefox、Safari、WebKit なし",
+  "v_os": "macOS は未テスト",
+  "v_async": "Playwright、Puppeteer と同じ",
+  "v_net": "Playwright、Puppeteer、Cypress、chromedp と同じ",
+  "v_har": "記録と再生ができるのは Vigia と Playwright だけ",
+  "v_rec": "Playwright、SeleniumBase、Selenium IDE と同じ",
+  "v_runner": "pytest。SeleniumBase、pytest-playwright と同じ",
+  "v_mobile": "Playwright、Puppeteer、chromedp と同じ",
+  "v_version": "新しいプロジェクトで、リリースはまだ少ない",
+  "v_maint": "新しいプロジェクトで、コミュニティはまだない",
+  "v_lic": "SeleniumBase、Cypress、chromedp、Helium と同じ",
+  "disk_vigia": "パッケージ：100 KB · chrome-headless-shell：281 MB（en-US と pt-BR のみなら 234 MB）· ダウンロード：132 MB",
+  "n1_py": "1（Python）",
+  "n6_npm": "6（npm）",
+  "n38_npm": "38（npm）",
+  "n1_go": "1（Go）",
+  "n1_sel": "1（selenium）",
+  "sel_driver": "必要：chromedriver、geckodriver…（Selenium Manager が取得）",
+  "pw_driver": "不要。独自のブラウザを取得",
+  "sb_driver": "chromedriver。CDP モードでは不要",
+  "cy_driver": "不要。ブラウザ内で動作",
+  "he_driver": "必要（Selenium 経由）",
+  "vigia_langs": "Python はネイティブ。Node.js、Rust、Go、Java、C# は CDP 経由",
+  "cy_browsers": "Chrome、Edge、Electron、Firefox。WebKit は実験的",
+  "vigia_os": "Linux、Windows（macOS は未テスト）",
+  "yes_aio": "あり（vigia.aio）",
+  "sel_async": "なし（Python は同期 API）",
+  "sb_cdp": "あり（CDP モード）",
+  "cy_async": "独自のコマンドキュー",
+  "go_async": "goroutines",
+  "sel_net": "あり（WebDriver BiDi）",
+  "dp_listen": "監視のみ",
+  "no_own": "なし（Selenium 経由のみ）",
+  "har_both": "記録と再生",
+  "sel_ide": "Selenium IDE（拡張機能）",
+  "pup_rec": "Chrome DevTools Recorder から出力",
+  "vigia_pytest": "pytest プラグイン",
+  "lang_runner": "言語標準のもの",
+  "sel_mobile": "あり（Chrome のみ）",
+  "viewport": "画面サイズのみ",
+  "ua_only": "user agent のみ",
+  "unpub": "未公開",
+  "vigia_maint": "新しいプロジェクト",
+  "community": "コミュニティ",
+  "he_maint": "Michael Herrmann。作者によるとメンテナンスは少なめ",
+  "nolic": "未定",
+  "dp_lic": "個人・学習用途。商用は許可が必要",
+  "r_nav": "ページ移動",
+  "r_ram_leve": "アイドル時の RAM（leve プリセット）",
+  "v_menor": "測定したなかで最小",
+  "v_rapido": "測定したなかで最速",
+  "v_proc": "Playwright と並んで最少",
+  "v_find": "最速の chromedp と Playwright に近い",
+  "v_js": "2 位。chromedp だけが速い"
+ },
+ "mig_txt": "ほかのツールのスクリプトがありますか？",
+ "mig_sel": "ガイド：Selenium から移行",
+ "compat_h": "互換性",
+ "alt_logo": "赤い輪郭で立つ Vigia のマスコット",
+ "compat": [
+  [
+   "ブラウザ",
+   "Chrome、Chromium、Edge。デフォルト：chrome-headless-shell。"
+  ],
+  [
+   "Firefox と WebKit",
+   "非対応。"
+  ],
+  [
+   "OS",
+   "Linux と Windows。macOS は未テスト。"
+  ],
+  [
+   "Python",
+   "3.10 以降。"
+  ],
+  [
+   "依存",
+   "websocket-client。"
+  ],
+  [
+   "WebGL",
+   "chrome-headless-shell では非対応。"
+  ],
+  [
+   "Presets",
+   "leve：2 プロセス、Linux では sandbox なし。seguro：Chrome の sandbox あり。"
+  ],
+  [
+   "leve preset のタブ",
+   "1 つのレンダラープロセスを共有。"
+  ],
+  [
+   "V8 の調整",
+   "--optimize-for-size が有効。Navegador(js_compacto=False) で無効。"
+  ],
+  [
+   "ほかの言語",
+   "Node.js、Rust、Go、Java、C#（CDP 経由）。"
+  ]
+ ],
+ "rod_pacote": "パッケージ vigia-browser {versao} · Python 3.10 以降 · Linux と Windows",
+ "rod_sobre": "プロジェクトについて",
+ "rod_inicio": "トップへ戻る",
+ "mig_title": "Selenium から移行 · Vigia",
+ "mig_desc": "Selenium のスクリプトを Vigia に移すための対照ガイド：同じところと違うところ。",
+ "mig_h": "Selenium から移行",
+ "mig_intro": "ほとんどは同じです。違うのは、ブラウザの作成、wait、alert、iframe、タブです。",
+ "sel_col_a": "Selenium",
+ "sel_col_b": "Vigia",
+ "igual": "同じ",
+ "muda": "違う",
+ "sel_iguais": "同じ",
+ "sel_timeout": "同じ＋timeout=",
+ "sel_fill": "同じ＋fill(text)",
+ "sel_b64": "（base64 テキスト）",
+ "sel_bytes": "（PDF バイト列）",
+ "mig_lado": "同じスクリプトを両方で",
+ "sobre_title": "Vigia について",
+ "sobre_desc": "Vigia の概要：パッケージ、バージョン、Chrome との通信方法、軽量ブラウザ、モジュール。",
+ "sobre_lead": "Chrome DevTools Protocol（CDP）で Chrome を直接操作する Python ライブラリ。見慣れた API に、ネットワーク、HAR、recorder、async の機能を備えています。",
+ "f_pacote": "パッケージ",
+ "f_versao": "バージョン",
+ "f_import": "Import",
+ "f_python": "Python",
+ "f_python_v": "3.10 以降",
+ "f_dep": "依存",
+ "f_so": "OS",
+ "f_nav": "デフォルトのブラウザ",
+ "f_cmd": "コマンド",
+ "f_pytest": "pytest",
+ "f_pytest_v": "aba と navegador の fixtures",
+ "alt_sumi_b": "墨で描かれた Vigia のマスコット。長いコートとブーツ姿",
+ "n_ficha": "概要",
+ "n_como": "しくみ",
+ "n_versoes": "バージョン",
+ "como_h": "Chrome との話し方",
+ "como_script": "あなたのスクリプト",
+ "como_fim": "2 プロセス · アイドル時 143 MB",
+ "pecas_h": "軽量ブラウザの 3 つの部品",
+ "alt_sumi_a": "墨で描かれた Vigia のマスコット。肩越しに振り返る姿",
+ "p1_h": "chrome-headless-shell",
+ "p1": [
+  "UI のない Chrome。Chrome for Testing から。",
+  "ディスク：281 MB、en-US と pt-BR のみなら 234 MB。",
+  "ダウンロード：132 MB、または 103 MB。"
+ ],
+ "p2_h": "leve preset の flags",
+ "p2_linux": "（Linux）",
+ "p3_h": "V8 の調整",
+ "p3_pico": "重いページでのピーク：272 MB。",
+ "mods_h": "パッケージのモジュール",
+ "mods": [
+  "Navegador、Tab、Element、By、Keys と例外",
+  "ネットワーク、エミュレーション、HAR、セッション、キーボード、マウス、shadow DOM",
+  "ブラウザとの WebSocket 接続",
+  "leve と seguro の presets",
+  "async 版",
+  "vigia-gravar",
+  "vigia-instalar",
+  "pytest fixtures",
+  "ロケーター、自動待機と expect()",
+  "分離されたコンテキストとポップアップ",
+  "ブラウザの Cookie を使う HTTP とダウンロード"
+ ],
+ "versoes_h": "バージョン",
+ "versoes": [
+  "CDP 直結、driver 不要、V8 の調整。",
+  "ネットワーク、wait、エミュレーション、セッション、drag and drop、upload、shadow DOM。",
+  "Windows、async、HAR、recorder、pytest プラグイン。",
+  "名前を vigia-browser に、import vigia。",
+  "自動待機つきロケーター、コンテキスト、ブラウザのセッションを使う HTTP、構造化抽出、36 テストのスイート。0.5.4 まで、レビューで求められた修正を含みます。"
+ ],
+ "e_title": "ページが見つかりません · Vigia",
+ "e_h": "このページは存在しません",
+ "e_p": "URL が変わったか、つづりが違うかもしれません。",
+ "e_inicio": "トップへ戻る",
+ "e_tut": "チュートリアルを見る",
+ "alt_404": "壊れたブラウザウィンドウの横で肩をすくめる Vigia マスコットの版画",
+ "n_testes": "テスト",
+ "testes_h": "壊れるまで試した",
+ "testes_p": "負荷・障害・セキュリティの 36 テスト。使うのはローカルサーバーだけです。わざと失敗する Chrome シミュレーター、悪いネットワークを再現するプロキシ、そして実際のパケットロス。各テストは 3 つの規模で動きます。マシン上で動かせないテストは「判定不能」とし、合格にはしません。",
+ "t_col": [
+  "規模",
+  "実行",
+  "合格",
+  "不合格",
+  "判定不能",
+  "時間"
+ ],
+ "t_esc": {
+  "pequena": "小（1 GB の VPS でも可）",
+  "media": "中",
+  "completa": "フル"
+ },
+ "t_dest_h": "フル規模では",
+ "t_dest": {
+  "T006": "ブラウザの起動と終了を 500 回",
+  "T008": "連続 10,000 回のナビゲーション",
+  "T009": "シークレットコンテキスト 10,000 個",
+  "T013": "50 タブが同時にナビゲーション",
+  "T016": "混在した HTTP リクエスト 91,000 件",
+  "T017": "コンソールメッセージ 161,000 件",
+  "T019": "10・30・50 タブでの混合負荷",
+  "T036": "TCP パケットを実際に 1%・5%・10% 破棄"
+ },
+ "t_st": {
+  "aprovado": "合格",
+  "reprovado": "不合格",
+  "inconclusivo": "判定不能",
+  "nao": "未実行"
+ },
+ "t_nota": "Linux、4 コア、16 GB、Chrome 159。レポート（JSON、CSV、メモリとレイテンシのグラフ付き HTML）はリポジトリの tests/ultimate/reports にあります。Windows と Python 3.10 は GitHub Actions で動きます。",
+ "vps_h": "確保すべきメモリ",
+ "vps": [
+  [
+   "1 GB",
+   "タブは 1〜2 個、自動化は一度に 1 つ、leve プリセット、できれば画像をブロック。"
+  ],
+  [
+   "2 GB",
+   "ページの重さ次第で、いくつかのタブを同時に。"
+  ],
+  [
+   "4 GB 以上",
+   "より多くの並行処理。自分のページを測って決めます。"
+  ]
+ ],
+ "vps_nota": "テストページでの Chrome のピーク：10 タブで {a10}、30 タブで {a30}、50 タブで {a50}。"
+}

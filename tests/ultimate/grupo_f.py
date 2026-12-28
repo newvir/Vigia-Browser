@@ -345,8 +345,11 @@ def t034(ctx):
     time.sleep(5.5)  # a espera cancelada continua na thread até o prazo dela (5 s) e então termina
 
 
-@teste("T035", "F", "Compatibilidade e instalação")
+@teste("T035", "F", "Compatibilidade e instalação (nesta máquina)")
 def t035(ctx):
+    """Monta a wheel e instala em ambientes novos com cada Python achado nesta máquina, com e sem o extra do Pydantic.
+    Cada máquina só prova o próprio sistema: Windows e outras versões vêm dos relatórios do CI (job suite-compat)."""
+    import platform
     trab = tempfile.mkdtemp(prefix="suite-inst-")
     try:
         r = subprocess.run([sys.executable, "-m", "build", "--wheel", "--outdir", trab, RAIZ], capture_output=True,
@@ -356,7 +359,16 @@ def t035(ctx):
             ctx.inconclusivo("não deu para montar a wheel aqui (python -m build): " + r.stderr[-200:])
         roda = os.path.join(trab, rodas[0])
         ctx.checar("wheel montada", True)
-        versoes = [v for v in ("3.11", "3.12", "3.13") if shutil.which(f"python{v}")]
+        # Pythons desta máquina: o que roda a suíte e os pythonX.Y (ou o lançador py -X.Y no Windows)
+        pythons = {f"{sys.version_info[0]}.{sys.version_info[1]}": [sys.executable]}
+        for v in ("3.10", "3.11", "3.12", "3.13", "3.14"):
+            if v in pythons:
+                continue
+            if shutil.which(f"python{v}"):
+                pythons[v] = [shutil.which(f"python{v}")]
+            elif os.name == "nt" and shutil.which("py") and subprocess.run(
+                    ["py", f"-{v}", "-c", "1"], capture_output=True).returncode == 0:
+                pythons[v] = ["py", f"-{v}"]
         smoke = ("import sys,vigia,warnings;warnings.simplefilter('ignore');"
                  "print(vigia.__version__);"
                  "assert 'vigia.cliente_http' not in sys.modules and 'vigia.contexto' not in sys.modules;"
@@ -364,29 +376,28 @@ def t035(ctx):
                  "nav.execute_script('document.body.innerHTML=\"<button>Ok</button>\"');"
                  "assert nav.get_by_role('button',name='Ok').count()==1;nav.quit();print('ok')")
         feitos = []
-        for v in versoes:
+        for v, cmd in sorted(pythons.items()):
             for extra in ("", "[extrair]"):
                 venv = os.path.join(trab, f"venv{v}{'x' if extra else ''}")
-                ok = subprocess.run([f"python{v}", "-m", "venv", venv], capture_output=True).returncode == 0
-                py = os.path.join(venv, "bin", "python")
-                if ok:
-                    inst = subprocess.run([py, "-m", "pip", "install", "-q", roda + extra], capture_output=True,
-                                          text=True, timeout=300)
-                    if inst.returncode != 0:
-                        ctx.metrica(f"pip_{v}{extra}", inst.stderr[-300:])
-                        continue
-                    s = subprocess.run([py, "-c", smoke, ctx.chrome], capture_output=True, text=True, timeout=120)
-                    passou = s.returncode == 0 and "ok" in s.stdout
-                    if extra:
-                        passou = passou and subprocess.run([py, "-c", "import pydantic"]).returncode == 0
-                    ctx.checar(f"Python {v} {extra or 'sem extras'}: instala, importa leve e controla o Chrome", passou,
-                               (s.stdout + s.stderr)[-200:])
-                    feitos.append(f"{v}{extra}")
-        ctx.metrica("instalacoes_testadas", feitos)
+                if subprocess.run([*cmd, "-m", "venv", venv], capture_output=True).returncode != 0:
+                    ctx.metrica(f"venv_{v}", "não deu para criar o ambiente")
+                    continue
+                py = os.path.join(venv, "Scripts", "python.exe") if os.name == "nt" else os.path.join(venv, "bin", "python")
+                inst = subprocess.run([py, "-m", "pip", "install", "-q", roda + extra], capture_output=True,
+                                      text=True, timeout=600)
+                if inst.returncode != 0:
+                    ctx.metrica(f"pip_{v}{extra}", inst.stderr[-300:])
+                    continue
+                sm = subprocess.run([py, "-c", smoke, ctx.chrome], capture_output=True, text=True, timeout=180)
+                passou = sm.returncode == 0 and "ok" in sm.stdout
+                if extra:
+                    passou = passou and subprocess.run([py, "-c", "import pydantic"]).returncode == 0
+                ctx.checar(f"{platform.system()} · Python {v} {extra or 'sem extras'}: instala, importa leve e controla "
+                           "o Chrome", passou, (sm.stdout + sm.stderr)[-200:])
+                feitos.append(f"{v}{extra}")
+        ctx.metrica("cobertura", {"sistema": platform.system(), "versao_sistema": platform.release(),
+                                  "pythons": sorted(pythons), "combinacoes_testadas": feitos})
         if not feitos:
             ctx.inconclusivo("não deu para criar ambientes virtuais (pip sem acesso à rede?)")
-        if all(c["ok"] for c in ctx.checagens):
-            ctx.inconclusivo("Linux passou em " + ", ".join(feitos) + "; Windows e Python 3.10 não existem nesta máquina "
-                             "(o GitHub Actions cobre os dois), então o teste não é marcado como aprovado")
     finally:
         shutil.rmtree(trab, ignore_errors=True)

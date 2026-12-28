@@ -12,8 +12,8 @@
  "taxa_sucesso": 0.0,
  "taxa_falha_inesperada": 0.0,
  "latencia": {},
- "pico_python_mb": 46.8,
- "pico_chrome_mb": 171.2,
+ "pico_python_mb": 47.8,
+ "pico_chrome_mb": 167.7,
  "pico_threads": 11,
  "criterios": [
   {
@@ -33,16 +33,6 @@
   },
   {
    "criterio": "muito lenta 2 s: a latência foi aplicada",
-   "ok": true,
-   "detalhe": null
-  },
-  {
-   "criterio": "perda 1%: navega e clica",
-   "ok": true,
-   "detalhe": null
-  },
-  {
-   "criterio": "perda 5%: navega e clica",
    "ok": true,
    "detalhe": null
   },
@@ -69,7 +59,7 @@
    "criterio": "fora do ar: o HTTP falha com erro, sem pendurar",
    "ok": true,
    "detalhe": [
-    "URLError",
+    "ConnectionResetError",
     0.0
    ]
   },
@@ -127,19 +117,11 @@
   "cenarios": {
    "lenta 500 ms": {
     "ok": true,
-    "s": 0.58
+    "s": 0.57
    },
    "muito lenta 2 s": {
     "ok": true,
-    "s": 2.06
-   },
-   "perda 1%": {
-    "ok": true,
-    "s": 0.12
-   },
-   "perda 5%": {
-    "ok": true,
-    "s": 0.1
+    "s": 2.05
    }
   }
  },
@@ -150,122 +132,116 @@
  },
  "fim": {
   "futures_pendentes_antes_de_fechar": 0,
-  "ouvintes": 14,
-  "entrada_pico": 7,
+  "ouvintes": 17,
+  "entrada_pico": 5,
   "entrada_descartados": 0,
   "entrada_criticos_descartados": 0,
   "em_uso_pico": 0,
   "eventos_sem_vaga": 0,
   "processos_chrome_orfaos": 0,
   "threads_a_mais_no_fim": 0,
-  "cpu_python_pct": 7.8,
-  "duracao_s": 9.3
+  "cpu_python_pct": 4.7,
+  "duracao_s": 8.6
  },
  "amostras": [
   {
    "s": 0.5,
-   "python_mb": 46.3,
-   "chrome_mb": 148.1,
+   "python_mb": 47.6,
+   "chrome_mb": 147.9,
    "threads": 7
   },
   {
    "s": 1.0,
-   "python_mb": 46.3,
-   "chrome_mb": 166.3,
+   "python_mb": 47.6,
+   "chrome_mb": 165.7,
    "threads": 7
   },
   {
    "s": 1.5,
-   "python_mb": 46.3,
-   "chrome_mb": 166.3,
+   "python_mb": 47.6,
+   "chrome_mb": 165.7,
    "threads": 7
   },
   {
    "s": 2.0,
-   "python_mb": 46.3,
-   "chrome_mb": 166.3,
+   "python_mb": 47.6,
+   "chrome_mb": 165.7,
    "threads": 7
   },
   {
-   "s": 2.6,
-   "python_mb": 46.3,
-   "chrome_mb": 166.3,
+   "s": 2.5,
+   "python_mb": 47.6,
+   "chrome_mb": 165.7,
    "threads": 7
   },
   {
-   "s": 3.1,
-   "python_mb": 46.3,
-   "chrome_mb": 171.2,
-   "threads": 11
-  },
-  {
-   "s": 3.6,
-   "python_mb": 46.3,
-   "chrome_mb": 171.2,
+   "s": 3.0,
+   "python_mb": 47.7,
+   "chrome_mb": 167.6,
    "threads": 10
   },
   {
-   "s": 4.1,
-   "python_mb": 46.3,
-   "chrome_mb": 169.8,
+   "s": 3.6,
+   "python_mb": 47.7,
+   "chrome_mb": 167.7,
    "threads": 11
   },
   {
-   "s": 4.9,
-   "python_mb": 46.8,
-   "chrome_mb": 169.2,
+   "s": 4.1,
+   "python_mb": 47.7,
+   "chrome_mb": 167.2,
+   "threads": 11
+  },
+  {
+   "s": 4.6,
+   "python_mb": 47.8,
+   "chrome_mb": 152.7,
    "threads": 9
   },
   {
-   "s": 5.4,
-   "python_mb": 46.8,
-   "chrome_mb": 153.1,
+   "s": 5.1,
+   "python_mb": 47.8,
+   "chrome_mb": 152.7,
    "threads": 9
   },
   {
-   "s": 5.9,
-   "python_mb": 46.8,
-   "chrome_mb": 153.1,
+   "s": 5.6,
+   "python_mb": 47.8,
+   "chrome_mb": 152.7,
    "threads": 9
   },
   {
-   "s": 6.5,
-   "python_mb": 46.8,
-   "chrome_mb": 153.1,
+   "s": 6.1,
+   "python_mb": 47.8,
+   "chrome_mb": 152.7,
    "threads": 9
   },
   {
-   "s": 7.0,
-   "python_mb": 46.8,
-   "chrome_mb": 153.1,
+   "s": 6.6,
+   "python_mb": 47.8,
+   "chrome_mb": 152.7,
    "threads": 9
   },
   {
-   "s": 7.5,
-   "python_mb": 46.8,
-   "chrome_mb": 153.1,
+   "s": 7.1,
+   "python_mb": 47.8,
+   "chrome_mb": 152.7,
    "threads": 9
   },
   {
-   "s": 8.0,
-   "python_mb": 46.8,
-   "chrome_mb": 153.1,
-   "threads": 8
-  },
-  {
-   "s": 8.5,
-   "python_mb": 46.8,
-   "chrome_mb": 165.9,
+   "s": 7.6,
+   "python_mb": 47.8,
+   "chrome_mb": 152.7,
    "threads": 8
   }
  ],
  "excecoes": [],
  "ambiente": {
-  "vigia": "0.5.2",
+  "vigia": "0.5.4",
   "python": "3.13.18",
   "chromium": "Google Chrome for Testing 159.0.8154.36",
   "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
-  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "nucleos": 4,
   "ram_gb": 15.7,
   "configuracao": {
@@ -273,7 +249,7 @@
    "reserva_mb": 512,
    "limite_chrome_mb": 0,
    "preset": "seguro",
-   "inicio": "2026-12-25 03:26:06"
+   "inicio": "2026-12-26 00:14:32"
   }
  }
 }

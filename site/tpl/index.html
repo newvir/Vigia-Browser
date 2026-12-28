@@ -1,0 +1,104 @@
+<header class="band hero" id="topo">
+  <div class="halo dots"></div>
+  <div class="wrap">
+    <div class="txt">
+      <h1>Vigia</h1>
+      <p class="lead">{{lead}}</p>
+      <div class="cmd">
+        <header>{{instalar}}<button class="copiar" data-copia="pip install vigia-browser&#10;vigia-instalar">{{copiar}}</button></header>
+<pre><span class="p">$ </span>pip install vigia-browser
+<span class="p">$ </span>vigia-instalar</pre>
+      </div>
+      <div class="stats"><span class="hanko" aria-hidden="true">VIGIA<br>見張り</span>
+        <div><b>{{@N146}}</b>{{st_ram}}</div>
+        <div><b>{{@N39}}</b>{{st_click}}</div>
+        <div><b>{{@N020}}</b>{{st_start}}</div>
+      </div>
+    </div>
+    <div class="art"><span class="vert" aria-hidden="true">見張り</span><img fetchpriority="high" src="{{@R}}heroi.webp" width="608" height="748" alt="{{a:alt_heroi}}"></div>
+  </div>
+</header>
+
+<section class="band papel num" id="numeros">
+  <div class="wrap">
+    <div>
+      <h2>{{num_h}}</h2>
+      <svg class="pincel" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13 C 80 3, 180 21, 260 9 S 370 7, 396 11" fill="none" stroke="#1b1714" stroke-width="7" stroke-linecap="round" opacity=".85"/></svg>
+      <p class="lead2">{{num_lead}}</p>
+      <div class="cifras" id="cifras"></div>
+      <p class="ficha">{{ficha}}</p>
+    </div>
+    <aside class="lado">
+      <img loading="lazy" decoding="async" class="carimbo" src="{{@R}}cronometro.webp" width="620" height="642" alt="{{a:alt_crono}}">
+      <div>
+        <div class="grande">{{@N39}}</div>
+        <p>{{grande_sub}}</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="band rec" id="recursos">
+  <div class="wrap">
+    <div class="rec-topo"><h2>{{rec_h}}</h2><div class="aponta"><img loading="lazy" decoding="async" src="{{@R}}apontando.webp" width="620" height="673" alt="{{a:alt_aponta}}"></div></div>
+    <div class="grade" id="grade"></div>
+  </div>
+</section>
+
+<div class="divisoria" aria-hidden="true"><img loading="lazy" decoding="async" src="{{@R}}deitada.webp" width="900" height="523" alt=""></div>
+
+<section class="band papel tut" id="tutorial">
+  <div class="wrap">
+    <div class="tut-topo">
+      <div><h2>{{tut_h}}</h2>
+      <svg class="pincel" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 11 C 90 20, 170 2, 250 12 S 360 15, 396 8" fill="none" stroke="#1b1714" stroke-width="7" stroke-linecap="round" opacity=".85"/></svg>
+      <p class="tut-intro">{{tut_intro}}</p></div>
+      <img loading="lazy" decoding="async" src="{{@R}}tutorial.webp" width="612" height="760" alt="{{a:alt_tut}}">
+    </div>
+    <ol class="passos" id="passos"></ol>
+  </div>
+</section>
+
+<section class="band osso uso" id="como-usar">
+  <div class="wrap">
+    <div class="topo">
+      <div>
+        <h2>{{ling_h}}</h2>
+        <p>{{ling_p}}</p>
+      </div>
+      <img loading="lazy" decoding="async" class="px" src="{{@R}}pixel.png" width="450" height="480" alt="{{a:alt_pixel}}">
+    </div>
+    <div class="abas" role="tablist" id="abas"></div>
+    <div id="paineis"></div>
+  </div>
+</section>
+
+<section class="band cmp-band" id="comparar">
+  <div class="wrap">
+    <div class="cmp-topo"><div><h2>{{cmp_h}}</h2><p>{{cmp_p}}</p></div>
+    <img loading="lazy" decoding="async" src="{{@R}}chaves.webp" width="554" height="760" alt="{{a:alt_cmp}}"></div>
+    <div class="cmp-ctl">
+      <div class="chips" role="group" aria-label="{{a:cmp_filtro}}"><button aria-pressed="true" data-f="todos">{{cmp_todos}}</button><button aria-pressed="false" data-f="+">{{cmp_mais}}</button><button aria-pressed="false" data-f="-">{{cmp_menos}}</button></div>
+      <div class="baixar"><a href="compare.csv" download>{{cmp_baixar_csv}}</a><a href="compare.xlsx" download>{{cmp_baixar_xlsx}}</a></div>
+    </div>
+    <div class="cmp-wrap" tabindex="0" role="region" aria-label="{{a:cmp_h}}"><table class="cmp" id="cmp"></table></div>
+    <div class="leg2" id="leg2"></div>
+    <div class="cmp-notas"><p>{{cmp_ficha}}</p><p>{{cmp_fontes}}</p><p>{{cmp_fora}}</p></div>
+    <div class="mig"><span>{{mig_txt}}</span><a href="migrate.html">{{mig_sel}}</a></div>
+  </div>
+</section>
+
+<section class="band papel testes-band" id="testes">
+  <div class="wrap">
+    <h2>{{testes_h}}</h2>
+    <p class="lead2">{{testes_p}}</p>
+    <div class="scroll">{{@TESTES}}</div>
+  </div>
+</section>
+
+<section class="band lim" id="compatibilidade">
+  <div class="wrap">
+    <div><h2>{{compat_h}}</h2><img loading="lazy" decoding="async" class="lim-img" src="{{@R}}logo.webp" width="611" height="760" alt="{{a:alt_logo}}"></div>
+    <div class="scroll"><table class="compat" id="compat"><tbody></tbody></table></div>
+  </div>
+</section>

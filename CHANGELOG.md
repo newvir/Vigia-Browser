@@ -1,5 +1,96 @@
 # Mudanças
 
+## 0.5.4 (segurança)
+
+Corrige as falhas de segurança e de proxy apontadas na revisão da 0.5.3 e os pontos que mais duas revisões acharam nas
+correções. Cada um foi reproduzido antes de ser corrigido e tem um caso em `tests/test_regressao_054.py`, que passa 16 de
+16 no chrome-headless-shell e no Chrome completo.
+
+- **A senha do proxy ia para os sites.** Com `proxy="http://usuario:senha@..."`, um site que respondesse 401 recebia o
+  usuário e a senha do proxy, e o Vigia repetia até o Chrome desistir (31 vezes). Agora a senha do proxy só responde ao
+  proxy, e a de `authenticate()` só aos sites, nunca ao proxy. Cada requisição recebe cada senha uma vez: se o mesmo
+  servidor pede de novo, a senha estava errada e o login é cancelado. Proxy com senha e site com senha juntos entram no
+  primeiro acesso.
+- **`authenticate(usuario, senha, origem=...)`:** prende a senha a um site. Sem `origem`, continua indo a qualquer
+  site que pedir. `new_context(http_credentials={"username", "password", "origin"})` faz o mesmo.
+- **`nav.authenticate_proxy(usuario, senha)`:** para um proxy cuja URL não traz a senha (por exemplo, passado em
+  `extra_flags`). Antes, `authenticate()` respondia também ao proxy; quem dependia disso passa a usar este método.
+- **`nav.http` lia arquivos locais.** Um redirecionamento para `file://` devolvia o conteúdo do arquivo. O cliente
+  agora só aceita http e https, no primeiro endereço e em cada redirecionamento (`file://`, `ftp://` e `data:` dão
+  `ValueError`).
+- **Um site gravava cookie em nome de outro.** Um `Set-Cookie` com `Domain=banco.example` vindo de outro host entrava no
+  navegador. Agora o Domain tem de ser o próprio host ou um domínio acima dele, um IP só vale para ele mesmo, e um
+  sufixo público (`com`, `com.br`, `co.uk`, `github.io`) é recusado, pela lista pública de sufixos da Mozilla, a mesma
+  que o Chrome usa. Ela vai junto no pacote (`vigia/sufixos_publicos.dat.gz`, 45 KB, versão de 23/12/2026, licença MPL
+  2.0) e só é lida quando chega um cookie com Domain. O cookie recusado é ignorado com um aviso no log.
+- **Proxy com senha só funcionava na primeira aba.** A nova aba, a aba anônima e as abas de `new_context()` ficavam em
+  branco. Agora toda aba responde ao proxy, inclusive popups; um contexto com proxy próprio usa a senha dele.
+- **Chrome que sobrava aberto.** Quando o script terminava sem `quit()`, saía com erro, o construtor falhava no meio ou o
+  processo recebia SIGTERM (`docker stop`, systemd) ou SIGHUP (terminal fechado), o Chrome e o perfil temporário ficavam
+  para trás. Agora eles são fechados e apagados. SIGTERM e SIGHUP viram `SystemExit`, como o Ctrl+C vira
+  `KeyboardInterrupt`, então os blocos `with` e `finally` rodam; isso só é instalado onde o sinal tem o comportamento
+  padrão, na thread principal, no Linux e no Mac, e `VIGIA_SINAIS=0` desliga. Um Python morto com `kill -9` ainda deixa
+  o Chrome aberto. No `vigia.aio`, o tratamento é instalado em `aio.iniciar()`, na thread do loop, porque o navegador é
+  criado numa thread de trabalho. Um `Navegador` que você cria numa thread sua não instala nada: trate o sinal no seu
+  programa ou chame `quit()`.
+- **`os.fork()`:** o filho que sai (por `sys.exit`, `with` ou `finally`) não fecha mais o Chrome nem a conexão do
+  processo pai. `quit()` e a limpeza da saída só agem no processo que abriu o navegador.
+- **`refresh()`, `back()` e `forward()` não esperavam página lenta.** Voltavam em 0,25 s mesmo com o servidor levando
+  1,5 s. Agora esperam a navegação começar e o `load` do documento novo, como o `expect_navigation()`, e aceitam
+  `timeout`. Sem página para trás ou para a frente, não fazem nada; uma página restaurada pelo cache de voltar e avançar
+  do Chrome volta na hora, porque já está pronta. Logo depois de um clique que navega, `back()` espera a página nova
+  entrar no histórico (o clique agenda a navegação numa tarefa da página) e repete o comando por um prazo curto se o
+  Chrome responder "Not attached to an active page" durante a troca de documento.
+  Ele espera só a página nova entrar no histórico, não terminar de carregar: uma imagem ou um iframe que nunca responde
+  (comum em anúncios) não o prende.
+- **README:** o exemplo `Navegador().load_storage_state(...)` perdia o navegador, porque o método devolve `None`.
+
+Ficam para a 0.6, nesta ordem: alerta aberto que trava os comandos; limite de 256 MB de memória do JS no preset padrão
+(e refazer o benchmark de RAM); digitação sem `keydown`; iframe de outro site no Chrome completo. Depois: headers extras
+no primeiro pedido de popups de contexto, cookies `Partitioned` no `nav.http`, `async with expect_navigation()`, teclas
+que faltam em `Keys`, tipos na API pública com `py.typed`, gravador sem senha em texto puro e instalador que não apaga o
+Chrome antigo antes e baixa a versão certa no Linux ARM.
+
+## 0.5.3 (consolidação)
+
+Atende os pontos da revisão da 0.5.2, sem recursos novos.
+
+- **Fila de eventos medida por tipo:** `fila()` passa a dar o pico de eventos descartáveis guardados
+  (`entrada_descartaveis_pico`) e o limite dos críticos (`entrada_limite_criticos`), além do pico de críticos que já
+  existia, e conta os descartes por evento (`entrada_descartados_por_metodo`). O T020 confere cada pico contra o
+  próprio limite e fecha a conta do console: recebidos + descartados = gerados.
+- **Tempo na fila dos handlers:** `fila()` mostra quanto os eventos de handler esperaram um trabalhador livre
+  (`espera_trabalhador_ms_max` e o total), e a `Requisicao` de `route()` tem `recebida_em`, o momento em que o Chrome
+  avisou da requisição.
+- **T016 por requisição:** latência p50, p95 e p99 de cada tipo de requisição, vazão a cada segundo, espera até o
+  handler e tempo para mandar a resposta ao Chrome. Os percentis do teste passam a ser os de cada requisição, não a
+  duração das rodadas. Isso mostrou que o teto de 141 requisições por segundo era do servidor de teste (o algoritmo de
+  Nagle com o ACK atrasado prendia cada resposta por cerca de 40 ms); sem isso, o mesmo teste passa de 1.200 por
+  segundo.
+- **Perda real de pacotes (T036):** o `packetLoss` do `Network.emulateNetworkConditions` só vale para WebRTC, como diz o
+  próprio protocolo do Chrome, então ele saiu do T026. O T036 descarta de verdade 1%, 5% e 10% dos pacotes TCP de e para
+  um servidor local (iptables) e confere navegação, clique, fetch, o cliente HTTP e um download com o conteúdo certo.
+  Sem root e iptables, fica como inconclusivo.
+- **Windows e Python 3.10:** `tests/rodar_todos.py` roda todos os testes funcionais e de regressão e guarda a saída de
+  cada um. O CI faz isso em Linux e Windows, com Python 3.10 e 3.13, e sobe os logs e os relatórios da suíte como
+  artefatos. O T035 passou a provar só a máquina em que roda (sistema e cada Python achado nela).
+- **Escala completa:** a suíte inteira rodou nas três escalas; os resultados estão em `tests/ultimate/reports`.
+- **Suíte só conta o próprio Chrome:** antes, um Chrome de outro programa aberto durante um teste contava como órfão e
+  era encerrado no fim do teste. Agora a suíte marca os navegadores que ela abre (variável de ambiente herdada) e só
+  conta e encerra esses.
+- **Windows no CI:** com 30.000 mensagens de console, a resposta de um comando passou de 1 s no Windows. A thread que
+  lê o Chrome escrevia um aviso de fila cheia a cada 100 descartes (cerca de 190 linhas), e o console do Windows é
+  lento. Agora sai no máximo um aviso de cada tipo a cada 5 s; no Linux, o pior caso caiu de 139 para 61 ms. O CI
+  também passou a usar UTF-8, então os acentos saem certos no log.
+- **CI que mostra tudo:** `tests/rodar_todos.py` roda todos os testes mesmo depois de uma falha e só termina com erro
+  no fim; o resumo, com as linhas das falhas, aparece na página da execução (Summary), e os logs completos ficam como
+  artefatos. As ações do GitHub foram atualizadas para as versões com Node 24. Os testes de popups esperam até os
+  avisos de aba fechada chegarem, em vez de um tempo fixo, porque numa máquina de CI lenta eles demoram mais.
+- **Site no repositório:** a pasta `site/` tem o código do site (10 idiomas), e o workflow `pages.yml` publica no
+  GitHub Pages a cada push na `main`. O site traz a tabela de comparação com os números atuais, a seção de testes lida
+  dos relatórios da suíte, quanta memória reservar por tamanho de VPS, os recursos e módulos da 0.5 e receitas em
+  Python com localizadores, `expect()`, contextos e o cliente HTTP.
+
 ## 0.5.2 (versão corretiva e suíte de testes)
 
 Corrige os pontos da revisão da 0.5.1 e o que a nova suíte de 35 testes (`tests/ultimate`) achou. Cada correção tem

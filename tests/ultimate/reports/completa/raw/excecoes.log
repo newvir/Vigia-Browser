@@ -1,1 +1,2 @@
-##### rodadas de 25/12/2026 (antes de o arquivo ser criado sempre): nenhuma exceção inesperada; conferido no campo excecoes de cada JSON
+##### rodada 2026-12-25 07:59:10: exceções inesperadas abaixo (falhas provocadas de propósito ficam em falhas_esperadas, no JSON de cada teste)
+##### rodada 2026-12-25 08:26:10: exceções inesperadas abaixo (falhas provocadas de propósito ficam em falhas_esperadas, no JSON de cada teste)

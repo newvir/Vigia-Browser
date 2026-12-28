@@ -10,7 +10,7 @@ __all__ = ["Navegador", "Navegacao", "By", "Keys", "Element", "Tab", "NoSuchElem
            "ElementClickInterceptedException", "JavascriptException", "StaleElementReferenceException", "CDPError", "Requisicao", "ShadowRoot",
            "Locator", "FrameLocator", "StrictModeViolation", "expect", "set_expect_timeout", "Contexto", "SessaoHTTP",
            "Resposta", "ErroHTTP"]
-__version__ = "0.5.2"
+__version__ = "0.5.4"
 
 
 def __getattr__(nome):  # carregados só quando usados, para não pesar no import

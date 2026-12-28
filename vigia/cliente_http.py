@@ -13,6 +13,8 @@ com a mesma sessão. Só biblioteca padrão do Python: nenhuma dependência nova
 """
 import gzip
 import http.cookies
+import ipaddress
+import logging
 import json as _json
 import os
 import re
@@ -23,6 +25,8 @@ import urllib.parse
 import urllib.request
 import zlib
 from email.message import Message
+
+log = logging.getLogger("vigia")
 
 __all__ = ["SessaoHTTP", "Resposta", "ErroHTTP", "cookie_vale"]
 
@@ -118,6 +122,95 @@ class _SemRedirecionar(urllib.request.HTTPRedirectHandler):
         return None  # seguimos à mão, para trocar cookies a cada salto
 
 
+def _so_http(url):
+    """O cliente só fala http e https. Um site que redireciona para file://, ftp:// ou data: não lê nada desta máquina."""
+    esquema = urllib.parse.urlsplit(url).scheme.lower()
+    if esquema not in ("http", "https"):
+        raise ValueError(f"o cliente HTTP só aceita http e https, não {esquema or 'uma URL sem esquema'}: {url[:200]}")
+
+
+def _recusar(self, req):
+    raise urllib.error.URLError("o cliente HTTP só aceita http e https")
+
+
+# Os abridores padrão do urllib também abrem file://, ftp:// e data:. Estes trocam os padrão e recusam tudo.
+_SemArquivo = type("_SemArquivo", (urllib.request.FileHandler,), {"file_open": _recusar})
+_SemFTP = type("_SemFTP", (urllib.request.FTPHandler,), {"ftp_open": _recusar})
+_SemData = type("_SemData", (urllib.request.DataHandler,), {"data_open": _recusar})
+
+# Lista pública de sufixos da Mozilla (publicsuffix.org, MPL 2.0), sem comentários, em vigia/sufixos_publicos.dat.gz.
+# É a mesma lista que o Chrome usa para recusar cookies em com.br, co.uk ou github.io.
+_PSL = []
+# Se o arquivo faltar (instalação mexida), ao menos estes ficam de fora.
+_RESERVA = {"com.br", "net.br", "org.br", "gov.br", "edu.br", "co.uk", "org.uk", "ac.uk", "gov.uk", "com.au", "net.au",
+            "org.au", "co.nz", "co.jp", "ne.jp", "or.jp", "co.kr", "com.cn", "com.mx", "com.ar", "co.in", "co.za",
+            "com.tr", "com.pl", "github.io", "blogspot.com", "herokuapp.com", "vercel.app", "netlify.app", "pages.dev"}
+
+
+def _idna(regra):
+    try:
+        return ".".join(r if r in ("*",) or r.startswith("!") or r.isascii() else r.encode("idna").decode()
+                        for r in regra.split("."))
+    except UnicodeError:
+        return regra
+
+
+def _sufixos():
+    if not _PSL:
+        regras, curingas, excecoes = set(), set(), set()
+        caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sufixos_publicos.dat.gz")
+        try:
+            with gzip.open(caminho, "rt", encoding="utf-8") as f:
+                linhas = f.read().splitlines()
+        except OSError:
+            linhas, regras = [], set(_RESERVA)
+        for linha in linhas:
+            if not linha or linha.startswith("//"):
+                continue
+            for r in {linha, _idna(linha)}:
+                if r.startswith("!"):
+                    excecoes.add(r[1:])
+                elif r.startswith("*."):
+                    curingas.add(r[2:])
+                else:
+                    regras.add(r)
+        _PSL[:] = [regras, curingas, excecoes]
+    return _PSL
+
+
+def sufixo_publico(dominio):
+    """O domínio é um sufixo público, onde ninguém pode gravar cookie para todos (com, com.br, co.uk, github.io)?"""
+    regras, curingas, excecoes = _sufixos()
+    d = (dominio or "").lower().strip(".")
+    if not d or d in excecoes:
+        return not d
+    if d in regras or "." not in d:  # um rótulo só (com, localhost, um TLD novo): a regra "*" da lista
+        return True
+    return d.split(".", 1)[1] in curingas
+
+
+def dominio_cookie_ok(host, dominio):
+    """O host pode gravar um cookie com este Domain? Regras do RFC 6265: o host tem de ser o próprio domínio ou
+    um subdomínio dele, IP só vale para ele mesmo, e não se grava cookie para um sufixo público da lista da Mozilla
+    (com, com.br, co.uk, github.io). web.de, blog.hu e go.pl não são sufixos públicos e valem."""
+    host = (host or "").lower().rstrip(".")
+    dom = (dominio or "").lower().strip(".")
+    if not host or not dom:
+        return False
+    if host == dom:
+        return True
+    try:
+        ipaddress.ip_address(host.strip("[]"))
+        return False  # num IP, o Domain só pode ser o próprio IP
+    except ValueError:
+        pass
+    if not host.endswith("." + dom):
+        return False
+    if sufixo_publico(dom):
+        return False  # Domain=com, Domain=com.br, Domain=co.uk, Domain=github.io
+    return True
+
+
 class SessaoHTTP:
     """Cliente HTTP preso à sessão de uma aba, de um contexto ou do navegador (aba atual).
 
@@ -208,7 +301,7 @@ class SessaoHTTP:
         return proxy
 
     def _montar_abridor(self, proxy):
-        handlers = [_SemRedirecionar()]
+        handlers = [_SemRedirecionar(), _SemArquivo(), _SemFTP(), _SemData()]
         if proxy:
             if not proxy.lower().startswith(("http://", "https://")):
                 raise ValueError("o cliente HTTP só usa proxy http(s); passe proxy=False para ir direto "
@@ -243,6 +336,7 @@ class SessaoHTTP:
         origem = _origem(url)
         saiu = False  # depois de sair da origem, as credenciais não voltam nem se a cadeia retornar a ela
         for _ in range(max_redirects + 1):
+            _so_http(url)  # a cada salto: o primeiro endereço e cada redirecionamento
             h = self._cabecalhos_base()
             if tipo:
                 h["Content-Type"] = tipo
@@ -316,6 +410,10 @@ class SessaoHTTP:
             for nome, m in sc.items():
                 c = {"name": nome, "value": m.value, "path": m["path"] or (u.path.rsplit("/", 1)[0] or "/")}
                 if m["domain"]:
+                    if not dominio_cookie_ok(u.hostname, m["domain"]):
+                        log.warning("cookie %r de %s ignorado: Domain=%s não pertence a esse site",
+                                    nome, u.hostname, m["domain"][:100])
+                        continue
                     c["domain"] = "." + m["domain"].lstrip(".")
                 else:
                     c["url"] = f"{u.scheme}://{u.netloc}"

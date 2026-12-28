@@ -123,6 +123,14 @@ def _chave_juntar(method, sid, params):
     return None
 
 
+_evento_atual = threading.local()  # dados do evento que a thread do handler está tratando agora
+
+
+def recebido_agora():
+    """Momento (time.monotonic) em que o evento tratado por esta thread de handler chegou do Chrome, ou None."""
+    return getattr(_evento_atual, "recebido", None)
+
+
 class _Entrada:
     """Fila dos eventos comuns entre a leitura e a thread de despacho. A leitura NUNCA espera aqui:
     - eventos críticos (navegação, alertas, abas, fim de download, início e fim de requisição) nunca são descartados;
@@ -158,8 +166,9 @@ class _Entrada:
         self._seguidos_alta = 0
         self._fim = False
         self._ao_descartar = ao_descartar
+        self.descartados_por_metodo = {}  # quantos de cada evento saíram pelo limite
         self.est = {"entrada_pico": 0, "entrada_descartados": 0, "entrada_juntados": 0, "entrada_criticos_pico": 0,
-                    "entrada_criticos_descartados": 0, "entrada_compactacoes": 0}
+                    "entrada_descartaveis_pico": 0, "entrada_criticos_descartados": 0, "entrada_compactacoes": 0}
 
     # -- auxiliares (com a trava) --
     @staticmethod
@@ -229,9 +238,14 @@ class _Entrada:
                         if velho is None:
                             break
                         self._desc.popleft()
-                        tirados.append(self._matar(velho, True))
+                        tirado = self._matar(velho, True)
+                        tirados.append(tirado)
                         self._n_desc -= 1
                         self.est["entrada_descartados"] += 1
+                        m = tirado.get("method")
+                        self.descartados_por_metodo[m] = self.descartados_por_metodo.get(m, 0) + 1
+                    if self._n_desc > self.est["entrada_descartaveis_pico"]:  # depois do descarte: o que ficou guardado
+                        self.est["entrada_descartaveis_pico"] = self._n_desc
                 self.est["entrada_pico"] = max(self.est["entrada_pico"], self._n_desc + self._n_crit)
             self._cv.notify()
         if self._ao_descartar:
@@ -323,6 +337,7 @@ class Connection:
         # Eventos comuns (navegação, downloads, console...) vão para a _Entrada, que a thread de despacho esvazia.
         # A leitura nunca espera nela; veja _Entrada para o que acontece quando ela enche.
         self.max_entrada = max_entrada
+        self._ultimos_avisos = {}
         self._events = _Entrada(max_entrada, ao_descartar=self._evento_descartado)
         self._pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="vigia-evento")
         # Eventos que rodam código do usuário (route, autenticação, expose_function) não passam pela fila comum:
@@ -334,7 +349,9 @@ class Connection:
         self._em_uso = 0
         self.ao_lotar = {}            # método -> fn(params, session_id)
         self.estatisticas = {"eventos_sem_vaga": 0, "prazos_vencidos": 0, "em_uso_pico": 0,
-                             "rodando_pico": 0, "esperando_pico": 0}
+                             "rodando_pico": 0, "esperando_pico": 0,
+                             # quanto um evento de handler esperou um trabalhador livre (da leitura até o handler)
+                             "handlers_iniciados": 0, "espera_trabalhador_ms_total": 0.0, "espera_trabalhador_ms_max": 0.0}
         self._rodando = 0
         self.relogio = _Relogio()
         self._reader = threading.Thread(target=self._read_loop, daemon=True, name="vigia-leitor")
@@ -413,9 +430,21 @@ class Connection:
         n0 = self._events.est["entrada_descartados"]
         self._events.put(msg)  # nunca bloqueia
         n = self._events.est["entrada_descartados"]
-        if n != n0 and (n == 1 or n // 100 != n0 // 100):  # avisa sem encher o log
+        if n != n0 and self._pode_avisar("entrada"):
             log.warning("fila de entrada cheia (%d eventos descartáveis): %d descartados até agora; um ouvinte "
                         "está segurando a thread de despacho?", self.max_entrada, n)
+
+    AVISO_A_CADA = 5.0  # segundos entre avisos repetidos de fila cheia
+
+    def _pode_avisar(self, tipo):
+        """No máximo um aviso de cada tipo a cada AVISO_A_CADA segundos. Esses avisos saem da thread que lê o
+        Chrome, e escrever no console (lento no Windows) atrasaria as respostas dos comandos."""
+        agora = time.monotonic()
+        ultimo = self._ultimos_avisos.get(tipo)
+        if ultimo is not None and agora - ultimo < self.AVISO_A_CADA:
+            return False
+        self._ultimos_avisos[tipo] = agora
+        return True
 
     def _evento_descartado(self, msg):
         """Um quadro de screencast que saiu da fila ainda precisa de confirmação, senão o Chrome para de mandar."""
@@ -441,7 +470,7 @@ class Connection:
                     if esperando > self.estatisticas["esperando_pico"]:
                         self.estatisticas["esperando_pico"] = esperando
                 try:
-                    self._pool.submit(self._na_fila, method, cb, params, m == "*")
+                    self._pool.submit(self._na_fila, method, cb, params, m == "*", time.monotonic())
                 except RuntimeError:  # o grupo de threads já foi fechado
                     with self._lock:
                         self._em_uso -= 1
@@ -463,11 +492,18 @@ class Connection:
             if not fut.done():
                 fut.set_exception(CDPError("conexão com o navegador fechada"))
 
-    def _na_fila(self, method, cb, params, todos):
+    def _na_fila(self, method, cb, params, todos, recebido=None):
+        espera = (time.monotonic() - recebido) * 1000 if recebido is not None else 0.0
         with self._lock:
             self._rodando += 1
             if self._rodando > self.estatisticas["rodando_pico"]:
                 self.estatisticas["rodando_pico"] = self._rodando
+            e = self.estatisticas
+            e["handlers_iniciados"] += 1
+            e["espera_trabalhador_ms_total"] += espera
+            if espera > e["espera_trabalhador_ms_max"]:
+                e["espera_trabalhador_ms_max"] = espera
+        _evento_atual.recebido = recebido  # a Requisicao de route() guarda quando o evento chegou
         try:
             self._chamar(method, cb, params, todos)
         finally:
@@ -480,7 +516,7 @@ class Connection:
         self.estatisticas["eventos_sem_vaga"] += 1
         fn = None if todos else self.ao_lotar.get(method)
         n = self.estatisticas["eventos_sem_vaga"]
-        if n == 1 or n % 100 == 0:  # avisa sem encher o log
+        if self._pode_avisar("handlers"):
             log.warning("fila de eventos cheia (limite %d): %d eventos sem vaga até agora; %s %s",
                         self.workers + self.max_fila, n, method, "recebeu a resposta padrão" if fn else "foi descartado")
         if fn:
@@ -498,7 +534,9 @@ class Connection:
         return dict(self.estatisticas, **self._events.est, em_uso=em_uso, rodando=rodando, esperando=em_uso - rodando,
                     trabalhadores=self.workers, limite=self.workers + self.max_fila,
                     entrada=criticos + descartaveis, entrada_criticos=criticos, entrada_descartaveis=descartaveis,
-                    entrada_limite=self.max_entrada, entrada_estruturas=self._events.estruturas(),
+                    entrada_limite=self.max_entrada, entrada_limite_criticos=self._events.limite_criticos,
+                    entrada_descartados_por_metodo=dict(self._events.descartados_por_metodo),
+                    entrada_estruturas=self._events.estruturas(),
                     prazos_ativos=self.relogio.pendentes(), prazos_guardados=self.relogio.tamanho())
 
     def _chamar(self, method, cb, params, todos=False):
@@ -516,6 +554,17 @@ class Connection:
             for m, s, cb in list(self._listeners):
                 if (m == method or m == "*") and (s is None or s == sid):
                     self._chamar(method, cb, params, m == "*")
+
+    def sincronizar(self, timeout=2.0):
+        """Espera a thread de despacho tratar todos os eventos que já chegaram. Depois de um comando respondido,
+        isso garante que os eventos que o Chrome mandou antes da resposta já passaram pelos ouvintes."""
+        feito = threading.Event()
+        item = self.on("Vigia.marca", lambda p: feito.set() if p.get("id") == id(feito) else None)
+        try:
+            self._events.put({"method": "Vigia.marca", "params": {"id": id(feito)}})
+            return feito.wait(timeout)
+        finally:
+            self.off(item)
 
     # -- eventos -------------------------------------------------------------
     def on(self, method, callback, session_id=None):

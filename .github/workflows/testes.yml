@@ -1,6 +1,6 @@
 # Roda os testes no Linux e no Windows (GitHub Actions). Repositório: github.com/newvir/Vigia-Browser.
-# Suba esta pasta num repositório
-# do GitHub e os testes rodam a cada push, em máquinas Linux e Windows de verdade.
+# Cada combinação de sistema e Python guarda a saída de todos os testes como artefato (aba Actions > a execução >
+# Artifacts), para servir de evidência: testes-<sistema>-py<versão> e suite-<sistema>-py<versão>.
 name: testes
 on: [push, pull_request, workflow_dispatch]
 jobs:
@@ -13,9 +13,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       VIGIA_EXIGIR_PYDANTIC: "1"   # sem o Pydantic instalado, os testes de extração falham em vez de pular
+      PYTHONUTF8: "1"              # acentos certos no log do Windows (o console padrão de lá é cp1252)
+      PYTHONIOENCODING: utf-8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - name: liberar o sandbox do Chrome (Ubuntu 23.10+ restringe por AppArmor)
@@ -32,42 +34,49 @@ jobs:
           with open(os.environ["GITHUB_ENV"], "a") as f:
               f.write(f"SHELL_BIN={binario_instalado()}\n")
               f.write(f"CHROME_BIN={binario_instalado(completo=True)}\n")
-      - run: python tests/test_funcoes.py --chrome "${{ env.SHELL_BIN }}"
-      - run: python tests/test_recursos.py --chrome "${{ env.SHELL_BIN }}"
-      - run: python tests/test_regressao_041.py --chrome "${{ env.SHELL_BIN }}"
-      - run: python tests/test_regressao_042.py --chrome "${{ env.SHELL_BIN }}"
-      - run: python tests/test_regressao_043.py --chrome "${{ env.SHELL_BIN }}"
-      - run: python tests/test_regressao_044.py --chrome "${{ env.SHELL_BIN }}"
-      - run: python tests/test_regressao_045.py --chrome "${{ env.SHELL_BIN }}"
-      - run: python tests/test_regressao_046.py --chrome "${{ env.SHELL_BIN }}"
-      - run: python tests/test_050.py --chrome "${{ env.SHELL_BIN }}"
-      - run: python tests/test_regressao_051.py --chrome "${{ env.SHELL_BIN }}"
-      - run: python tests/test_regressao_052.py --chrome "${{ env.SHELL_BIN }}"
-      - run: python tests/test_v03.py --chrome "${{ env.SHELL_BIN }}" --chrome-completo "${{ env.CHROME_BIN }}"
-      - run: pytest tests/test_com_pytest.py --vigia-chrome "${{ env.SHELL_BIN }}"
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: falhas-${{ matrix.os }}-${{ matrix.python }}
-          path: vigia-falhas
-
-  # Suíte completa (T001 a T035) na escala pequena, só no Linux: os testes leem /proc para medir memória e processos.
-  suite:
-    runs-on: ubuntu-latest
-    env:
-      VIGIA_EXIGIR_PYDANTIC: "1"
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - run: pip install ".[pytest,extrair]" build psutil   # psutil só para a suíte medir memória e processos
-      - run: python -m vigia.instalar
-      - name: suíte (reprovado falha o job; inconclusivo não)
-        run: python tests/ultimate/rodar.py --chrome "$(python -c 'from vigia.instalar import binario_instalado as b; print(b())')" --escala pequena --saida relatorio-suite
-      - uses: actions/upload-artifact@v4
+      - name: todos os testes funcionais e de regressão (com log de cada um)
+        run: python tests/rodar_todos.py --chrome "${{ env.SHELL_BIN }}" --chrome-completo "${{ env.CHROME_BIN }}" --saida ci-logs
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: relatorio-suite
+          name: testes-${{ runner.os }}-py${{ matrix.python }}
+          path: ci-logs/
+
+  # Suíte T001 a T036 na escala pequena. No Linux é obrigatória; no Windows roda os grupos que não dependem de
+  # recursos do Linux (A, B, C e F, com a instalação do T035) e fica como experimental: o resultado vai no artefato,
+  # mas uma falha lá não reprova a execução enquanto a suíte não tiver sido validada no Windows.
+  suite:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'windows-latest' }}
+    env:
+      VIGIA_EXIGIR_PYDANTIC: "1"
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - run: pip install ".[pytest,extrair]" build psutil   # psutil só para a suíte medir memória e processos
+      - run: python -m vigia.instalar
+      - name: suíte inteira (Linux)
+        if: runner.os == 'Linux'
+        run: python tests/ultimate/rodar.py --chrome "$(python -c 'from vigia.instalar import binario_instalado as b; print(b())')" --escala pequena --saida relatorio-suite
+      - name: suíte, grupos A, B, C e F (Windows, experimental)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $bin = python -c "from vigia.instalar import binario_instalado as b; print(b())"
+          python tests/ultimate/rodar.py --chrome "$bin" --grupo A,B,C,F --escala pequena --saida relatorio-suite
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: suite-${{ runner.os }}-py${{ matrix.python }}
           path: relatorio-suite/

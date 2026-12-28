@@ -3,7 +3,7 @@
 **Fast, lightweight browser automation for Python.** Vigia drives Chrome directly, without chromedriver,
 using the commands you already know from Selenium plus the features of Puppeteer and Playwright.
 
-[Português](https://github.com/newvir/Vigia-Browser/blob/main/README.md) · [English](https://github.com/newvir/Vigia-Browser/blob/main/README.en.md) · [Español](https://github.com/newvir/Vigia-Browser/blob/main/README.es.md) · [Full reference (Portuguese)](https://github.com/newvir/Vigia-Browser/blob/main/docs/referencia.md)
+[Português](https://github.com/newvir/Vigia-Browser/blob/main/README.md) · [English](https://github.com/newvir/Vigia-Browser/blob/main/README.en.md) · [Español](https://github.com/newvir/Vigia-Browser/blob/main/README.es.md) · [Full reference (Portuguese)](https://github.com/newvir/Vigia-Browser/blob/main/docs/referencia.md) · [Website](https://newvir.github.io/Vigia-Browser/)
 
 ## Why
 
@@ -82,7 +82,8 @@ nav.route("*/api/products", lambda req: req.fulfill(body='[]', content_type="app
 
 # Save the login and reopen later
 nav.save_storage_state("session.json")
-Navegador().load_storage_state("session.json")
+nav2 = Navegador()
+nav2.load_storage_state("session.json")
 
 # Mobile
 nav.emulate_device("iPhone 13")
@@ -125,10 +126,10 @@ def test_search(aba):
 - `limite_renderizadores=N` sets how many renderer processes Chrome may open.
 - Requires Python 3.10 or newer.
 - Vigia is for Chrome. If you need Firefox or Safari, Playwright is the better choice.
-- `tests/ultimate` has 35 load, failure and security tests with an HTML report: `python tests/ultimate/rodar.py --chrome PATH`.
+- `tests/ultimate` has 36 load, failure and security tests with an HTML report: `python tests/ultimate/rodar.py --chrome PATH`.
 
 Every method and option is described in the [full reference](https://github.com/newvir/Vigia-Browser/blob/main/docs/referencia.md) (in Portuguese).
 
 ## License
 
-MIT. Free to use, modify and distribute, including in commercial projects. See [LICENSE](https://github.com/newvir/Vigia-Browser/blob/main/LICENSE). Copyright (c) 2026 Newvir.
+MIT. Free to use, modify and distribute, including in commercial projects. See [LICENSE](https://github.com/newvir/Vigia-Browser/blob/main/LICENSE). Copyright (c) 2026 Newvir. The public suffix list in `vigia/sufixos_publicos.dat.gz` comes from Mozilla (publicsuffix.org) under the MPL 2.0.

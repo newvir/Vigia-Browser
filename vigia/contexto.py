@@ -65,7 +65,7 @@ class _Observador:
         ctx = next((c for c in nav.contexts if c.id == ctx_id), None)
         try:
             from .navegador import Tab
-            tab = Tab(nav, info["targetId"])
+            tab = Tab(nav, info["targetId"], contexto_id=info.get("browserContextId"))
         except CDPError:
             self.esquecer(info["targetId"])
             return  # o popup fechou antes de conectarmos
@@ -133,13 +133,18 @@ class Contexto:
         self._ua, self._locale, self._fuso = user_agent, locale, timezone
         self._viewport, self._geo, self._offline = viewport, geolocation, offline
         self._esquema = color_scheme
-        self._auth = tuple(http_credentials) if http_credentials else None
-        self._proxy_url = None
+        self._auth, self._auth_origem = None, None
+        if isinstance(http_credentials, dict):  # como o Playwright: {"username", "password", "origin"}
+            self._auth = (http_credentials["username"], http_credentials["password"])
+            self._auth_origem = http_credentials.get("origin")
+        elif http_credentials:
+            self._auth = tuple(http_credentials)
+        self._proxy_url, self._auth_proxy = None, None
         params = {"disposeOnDetach": True}
         if proxy:
             u = urllib.parse.urlsplit(proxy)
-            if u.username and not self._auth:
-                self._auth = (urllib.parse.unquote(u.username), urllib.parse.unquote(u.password or ""))
+            if u.username:  # só para o proxy deste contexto, nunca para os sites
+                self._auth_proxy = (urllib.parse.unquote(u.username), urllib.parse.unquote(u.password or ""))
             params["proxyServer"] = f"{u.scheme}://{u.hostname}:{u.port}" if u.scheme else proxy
             self._proxy_url = proxy
         self.id = nav._conn.send("Target.createBrowserContext", params)["browserContextId"]
@@ -161,7 +166,7 @@ class Contexto:
         if self.fechado:
             raise RuntimeError("este contexto já foi fechado")
         tid = self.nav._conn.send("Target.createTarget", {"url": "about:blank", "browserContextId": self.id})["targetId"]
-        tab = Tab(self.nav, tid)
+        tab = Tab(self.nav, tid, contexto_id=self.id)
         tab.browser_context_id, tab._contexto = self.id, self
         self._configurar(tab)
         self.pages.append(tab)
@@ -199,7 +204,7 @@ class Contexto:
         for padrao, h in self._rotas:
             tab.route(padrao, h)
         if self._auth:
-            tab.authenticate(*self._auth)
+            tab.authenticate(*self._auth, origem=self._auth_origem)
 
     def _todas(self):
         return [t for t in self.pages if t in self.nav.tabs]
@@ -317,8 +322,10 @@ class Contexto:
     def set_offline(self, offline=True):
         self._em_todas(lambda: setattr(self, "_offline", offline), lambda t: t.set_offline(offline))
 
-    def authenticate(self, usuario, senha):
-        self._em_todas(lambda: setattr(self, "_auth", (usuario, senha)), lambda t: t.authenticate(usuario, senha))
+    def authenticate(self, usuario, senha, origem=None):
+        def guardar():
+            self._auth, self._auth_origem = (usuario, senha), origem
+        self._em_todas(guardar, lambda t: t.authenticate(usuario, senha, origem=origem))
 
     def grant_permissions(self, permissions, origin=None):
         """Ex.: ['geolocation', 'notifications', 'clipboardReadWrite']. Sem origin, vale para todos os sites."""

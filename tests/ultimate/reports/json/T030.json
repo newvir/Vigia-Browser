@@ -13,15 +13,15 @@
  "taxa_falha_inesperada": 0.0,
  "latencia": {
   "n": 50,
-  "media_ms": 2.71,
-  "p50_ms": 2.63,
-  "p95_ms": 3.37,
-  "p99_ms": 3.61,
-  "max_ms": 3.61
+  "media_ms": 1.9,
+  "p50_ms": 1.92,
+  "p95_ms": 2.12,
+  "p99_ms": 2.15,
+  "max_ms": 2.15
  },
- "pico_python_mb": 50.4,
- "pico_chrome_mb": 130.3,
- "pico_threads": 22,
+ "pico_python_mb": 0.0,
+ "pico_chrome_mb": 0.0,
+ "pico_threads": 21,
  "criterios": [
   {
    "criterio": "cookie que o HTTP recebeu aparece na página",
@@ -96,7 +96,7 @@
  "motivos_de_falha": {},
  "fim": {
   "futures_pendentes_antes_de_fechar": 0,
-  "ouvintes": 23,
+  "ouvintes": 32,
   "entrada_pico": 5,
   "entrada_descartados": 0,
   "entrada_criticos_descartados": 0,
@@ -104,24 +104,17 @@
   "eventos_sem_vaga": 0,
   "processos_chrome_orfaos": 0,
   "threads_a_mais_no_fim": 0,
-  "cpu_python_pct": 15.3,
-  "duracao_s": 1.2
+  "cpu_python_pct": 12.0,
+  "duracao_s": 1.0
  },
- "amostras": [
-  {
-   "s": 0.5,
-   "python_mb": 50.4,
-   "chrome_mb": 130.3,
-   "threads": 22
-  }
- ],
+ "amostras": [],
  "excecoes": [],
  "ambiente": {
-  "vigia": "0.5.2",
+  "vigia": "0.5.4",
   "python": "3.13.18",
   "chromium": "Google Chrome for Testing 159.0.8154.36",
   "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
-  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "nucleos": 4,
   "ram_gb": 15.7,
   "configuracao": {
@@ -129,7 +122,7 @@
    "reserva_mb": 512,
    "limite_chrome_mb": 0,
    "preset": "seguro",
-   "inicio": "2026-12-25 03:26:06"
+   "inicio": "2026-12-26 00:14:32"
   }
  }
 }

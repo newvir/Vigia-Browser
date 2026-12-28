@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import time
+import weakref
 
 from . import flags as _flags
 from .cdp import CDPError, Connection
@@ -446,11 +447,15 @@ class Navegacao:
 class Tab(TabExtras, _Scope):
     """Uma aba. O Navegador repassa para a aba atual os métodos que você chamar nele."""
 
-    def __init__(self, browser, target_id):
+    def __init__(self, browser, target_id, contexto_id=None):
         self.browser, self._conn, self.target_id, self.tab = browser, browser._conn, target_id, self
         self.session_id = self._conn.send("Target.attachToTarget", {"targetId": target_id, "flatten": True})["sessionId"]
         try:
             self._preparar(browser)
+            # A senha do proxy vale para toda aba: a primeira, as novas, as anônimas, os contextos e os popups.
+            cred = browser._proxy_auth_para(contexto_id) if hasattr(browser, "_proxy_auth_para") else None
+            if cred:
+                self._autenticar_proxy(cred)
         except BaseException:
             # A aba fechou no meio da preparação (um popup que abre e fecha na hora): solta os ouvintes que já
             # foram registrados, senão ficam para sempre.
@@ -475,6 +480,12 @@ class Tab(TabExtras, _Scope):
         self._conn.on("Page.lifecycleEvent", self._ev_ciclo, self.session_id)
         # hash, history.pushState() e replaceState(): navegação sem recarregar (comum em SPA)
         self._conn.on("Page.navigatedWithinDocument", self._ev_mesmo_doc, self.session_id)
+        # Navegação pedida (um clique num link) e carregamento em andamento no frame principal, para back(),
+        # forward() e refresh() logo depois de um clique esperarem a página nova antes de mexer no histórico.
+        self._nav_pedida, self._carregando = None, False
+        self._conn.on("Page.frameRequestedNavigation", self._ev_pedida, self.session_id)
+        self._conn.on("Page.frameStartedLoading", lambda p: self._ev_carregando(p, True), self.session_id)
+        self._conn.on("Page.frameStoppedLoading", lambda p: self._ev_carregando(p, False), self.session_id)
         self._init_extras()
         # Se o processo da página cair, o Chrome avisa por aqui; sem isso, cada comando esperaria o timeout inteiro.
         self._caiu = False
@@ -512,6 +523,7 @@ class Tab(TabExtras, _Scope):
                 if novo and novo != self._loader:
                     self._loader = novo
                     self._nav_seq += 1
+                    self._carregando, self._nav_pedida = False, None
                 self._nav_cv.notify_all()
 
     def _ev_ciclo(self, p):
@@ -521,11 +533,40 @@ class Tab(TabExtras, _Scope):
             if p["name"] == "init":
                 if p.get("loaderId") != self._loader:
                     self._nav_seq += 1
+                    # O documento novo já entrou no histórico: back() não precisa esperar ele terminar de carregar
+                    # (uma imagem ou iframe que nunca responde o deixaria carregando para sempre).
+                    self._carregando, self._nav_pedida = False, None
                 self._loader = p.get("loaderId")
             elif p["name"] == "load":
                 self._carregados.append(p.get("loaderId"))
                 del self._carregados[:-50]
             self._nav_cv.notify_all()
+
+    def _ev_pedida(self, p):
+        if p.get("frameId") == self.target_id and p.get("disposition", "currentTab") == "currentTab":
+            with self._nav_cv:
+                self._nav_pedida = time.monotonic()
+                self._nav_cv.notify_all()
+
+    def _ev_carregando(self, p, carregando):
+        if p.get("frameId") == self.target_id:
+            with self._nav_cv:
+                self._carregando, self._nav_pedida = carregando, None
+                self._nav_cv.notify_all()
+
+    def _esperar_navegacao_pendente(self, fim):
+        """Uma navegação que um clique acabou de pedir ainda não está no histórico: espera ela terminar de
+        carregar. Uma navegação pedida que não começou a carregar em 1 s (cancelada, virou download) é ignorada."""
+        self._conn.sincronizar()
+        with self._nav_cv:
+            while True:
+                pedida = self._nav_pedida is not None and time.monotonic() - self._nav_pedida < 1.0
+                if not (self._carregando or pedida) or self._dialog_event.is_set():
+                    return
+                resto = fim - time.monotonic()
+                if resto <= 0:
+                    raise TimeoutError("a página anterior não terminou de carregar no prazo")
+                self._nav_cv.wait(min(resto, 0.05))
 
     def _ev_mesmo_doc(self, p):
         if p.get("frameId") != self.target_id:
@@ -613,14 +654,68 @@ class Tab(TabExtras, _Scope):
             except Exception:  # noqa: BLE001
                 pass
 
-    def back(self):
-        self.execute_script("history.back()"); time.sleep(0.1); self.wait_load()
+    def _navegar_e_esperar(self, acao, descricao, timeout):
+        """Dispara a navegação e espera por ela como o expect_navigation(): primeiro a navegação começar (o Chrome
+        trocar de documento ou de URL), depois o 'load' do documento novo. Não depende de tempo, então uma página
+        lenta é esperada até o fim. Sai antes se um alerta abrir."""
+        fim = time.monotonic() + timeout
+        self._dialog_event.clear() if self._dialog is None else None
+        with self._nav_cv:
+            antes_seq, antes_loader = self._nav_seq, self._loader
+        acao()
+        with self._nav_cv:
+            while self._nav_seq == antes_seq:
+                if self._dialog_event.is_set():
+                    return
+                resto = fim - time.monotonic()
+                if resto <= 0:
+                    raise TimeoutError(f"{descricao}: nenhuma navegação começou no prazo")
+                self._nav_cv.wait(min(resto, 0.1))
+            loader = self._loader
+        if loader != antes_loader:
+            self._esperar_carregar(loader, fim, descricao)
 
-    def forward(self):
-        self.execute_script("history.forward()"); time.sleep(0.1); self.wait_load()
+    def _send_na_troca(self, method, params=None, prazo=5):
+        """Comando que pode chegar enquanto a página troca de documento (logo depois de um clique que navega). Nesse
+        instante o Chrome responde "Not attached to an active page"; repete por um prazo curto até a página nova
+        estar pronta para receber comandos."""
+        fim = time.monotonic() + prazo
+        while True:
+            try:
+                return self._send(method, params)
+            except CDPError as e:
+                if "Not attached to an active page" not in str(e) or time.monotonic() >= fim or self._caiu:
+                    raise
+                time.sleep(0.02)
 
-    def refresh(self):
-        self._send("Page.reload"); time.sleep(0.1); self.wait_load()
+    def _ir_no_historico(self, passo, descricao, timeout):
+        # Um clique num link agenda a navegação numa tarefa da página: ela só é pedida ao navegador depois que o
+        # clique já voltou. Um comando que roda na página entra na fila depois dessa tarefa; quando ele responde,
+        # o pedido de navegação já foi feito e o evento dele já chegou.
+        try:
+            self._send("Runtime.evaluate", {"expression": "0"}, timeout=2)
+        except Exception:  # noqa: BLE001  (a página pode estar trocando de documento)
+            pass
+        self._esperar_navegacao_pendente(time.monotonic() + timeout)
+        h = self._send_na_troca("Page.getNavigationHistory")
+        i = h["currentIndex"] + passo
+        if not 0 <= i < len(h["entries"]):
+            return  # nada para trás (ou para frente): como no Selenium, não faz nada
+        entrada = h["entries"][i]["id"]
+        self._navegar_e_esperar(lambda: self._send_na_troca("Page.navigateToHistoryEntry", {"entryId": entrada}),
+                                descricao, timeout)
+
+    def back(self, timeout=30):
+        """Volta uma página no histórico e espera ela carregar (ou só a URL mudar, se for #hash ou pushState)."""
+        self._ir_no_historico(-1, "voltar", timeout)
+
+    def forward(self, timeout=30):
+        """Avança uma página no histórico e espera ela carregar."""
+        self._ir_no_historico(1, "avançar", timeout)
+
+    def refresh(self, timeout=30):
+        """Recarrega a página e espera o 'load' do documento novo, mesmo se o servidor demorar."""
+        self._navegar_e_esperar(lambda: self._send_na_troca("Page.reload"), "recarregar", timeout)
 
     @property
     def title(self):
@@ -757,6 +852,80 @@ def _membros_vivos(pg):
     return vivos
 
 
+_SINAIS_INSTALADOS = {}
+
+
+def _ao_sinal(sig, frame):
+    """SIGTERM (docker stop, systemd, kill) e SIGHUP (terminal fechado) viram SystemExit, como o Ctrl+C vira
+    KeyboardInterrupt: os blocos with e finally rodam, quit() fecha o Chrome, e o que sobrar fecha na saída."""
+    raise SystemExit(128 + sig)
+
+
+def _tratar_sinais():
+    """Instala o tratamento só onde o sinal ainda tem o comportamento padrão (o programa não escolheu outro),
+    só na thread principal e só no Linux e no Mac. VIGIA_SINAIS=0 desliga."""
+    if os.name != "posix" or os.environ.get("VIGIA_SINAIS", "1") == "0":
+        return
+    if threading.current_thread() is not threading.main_thread():
+        return
+    for nome in ("SIGTERM", "SIGHUP"):
+        sig = getattr(signal, nome, None)
+        if sig is None or sig in _SINAIS_INSTALADOS:
+            continue
+        try:
+            if signal.getsignal(sig) is signal.SIG_DFL:
+                signal.signal(sig, _ao_sinal)
+                _SINAIS_INSTALADOS[sig] = True
+        except (ValueError, OSError):
+            pass
+
+
+def _encerrar_chrome(processo, pasta_temp, log_nome, extra):
+    """Fecha um Chrome que ficou para trás: o script terminou sem quit(), o objeto foi coletado ou o construtor
+    falhou no meio. Roda uma vez só (weakref.finalize), também na saída do Python. Num filho de os.fork() não faz
+    nada: o Chrome e a conexão são do processo pai, que continua usando."""
+    if extra.get("pid_dono") not in (None, os.getpid()):
+        return
+    conn = extra.get("conn")
+    if conn is not None:
+        try:
+            conn.close()
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        if processo.poll() is None:
+            if os.name == "posix":
+                try:
+                    os.killpg(processo.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass
+            else:
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(processo.pid)], capture_output=True)
+            try:
+                processo.wait(5)
+            except Exception:  # noqa: BLE001
+                pass
+        if os.name == "posix" and os.path.isdir("/proc/self"):
+            for pid in _membros_vivos(processo.pid):  # filhos que sobraram no grupo
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass
+    except Exception:  # noqa: BLE001
+        pass
+    if log_nome:
+        try:
+            os.remove(log_nome)
+        except OSError:
+            pass
+    if pasta_temp:
+        for _ in range(20):
+            shutil.rmtree(pasta_temp, ignore_errors=True)
+            if not os.path.exists(pasta_temp):
+                break
+            time.sleep(0.1)
+
+
 class Navegador(NavegadorExtras):
     """Abre um Chrome (de preferência o chrome-headless-shell) e controla pelo CDP.
 
@@ -791,12 +960,12 @@ class Navegador(NavegadorExtras):
                                    bloquear_imagens=bloquear_imagens, js_compacto=js_compacto,
                                    limite_renderizadores=limite_renderizadores)
         self.flags.append(f"--window-size={tamanho_janela[0]},{tamanho_janela[1]}")
-        proxy_auth = None
+        self._proxy_auth = None
         if proxy:
             import urllib.parse
             u = urllib.parse.urlsplit(proxy)
             if u.username:
-                proxy_auth = (urllib.parse.unquote(u.username), urllib.parse.unquote(u.password or ""))
+                self._proxy_auth = (urllib.parse.unquote(u.username), urllib.parse.unquote(u.password or ""))
             self.flags.append(f"--proxy-server={u.scheme}://{u.hostname}:{u.port}" if u.scheme else f"--proxy-server={proxy}")
         self._perfil_temp = perfil is None
         self._udd = tempfile.mkdtemp(prefix="vigia-") if perfil is None else os.path.abspath(perfil)
@@ -813,20 +982,30 @@ class Navegador(NavegadorExtras):
         else:  # Windows: grupo próprio (para encerrar a árvore) e sem janela de console
             kw["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
         self.process = subprocess.Popen(cmd, **kw)
-        ws = self._esperar_porta(timeout)
-        self._conn = Connection(ws, timeout=timeout, max_fila=fila_eventos, max_entrada=fila_entrada)
-        self._preparar_conexao()
-        self._init_downloads()
-        self.tabs = []
-        pages = [t for t in self._conn.send("Target.getTargets")["targetInfos"] if t["type"] == "page"]
-        if not pages:
-            pages = [{"targetId": self._conn.send("Target.createTarget", {"url": "about:blank"})["targetId"]}]
-        self.current_tab = Tab(self, pages[0]["targetId"])
-        self.tabs.append(self.current_tab)
-        if pasta_download:
-            self.set_download_dir(pasta_download)
-        if proxy_auth:
-            self.current_tab.authenticate(*proxy_auth)
+        self._fim_extra = {"pid_dono": os.getpid()}
+        _tratar_sinais()
+        self._finalizador = weakref.finalize(self, _encerrar_chrome, self.process,
+                                             self._udd if self._perfil_temp else None, self._log_chrome.name,
+                                             self._fim_extra)
+        try:
+            ws = self._esperar_porta(timeout)
+            self._conn = Connection(ws, timeout=timeout, max_fila=fila_eventos, max_entrada=fila_entrada)
+            self._fim_extra["conn"] = self._conn
+            self._preparar_conexao()
+            self._init_downloads()
+            self.tabs = []
+            pages = [t for t in self._conn.send("Target.getTargets")["targetInfos"] if t["type"] == "page"]
+            if not pages:
+                pages = [{"targetId": self._conn.send("Target.createTarget", {"url": "about:blank"})["targetId"]}]
+            self.current_tab = Tab(self, pages[0]["targetId"])
+            self.tabs.append(self.current_tab)
+            if pasta_download:
+                self.set_download_dir(pasta_download)
+        except BaseException:
+            # O construtor falhou no meio (porta que não abriu, aba que caiu...): não deixa o Chrome aberto.
+            self._fechando = True
+            self._finalizador()
+            raise
 
     def _preparar_conexao(self):
         """Resposta padrão quando a fila de eventos lota: a requisição segue sem mudança e a autenticação
@@ -980,6 +1159,23 @@ class Navegador(NavegadorExtras):
         return getattr(self.current_tab, name)
 
     # -- abas ----------------------------------------------------------------------
+    def authenticate_proxy(self, usuario, senha):
+        """Usuário e senha do proxy do navegador, para quando a URL do proxy não traz a senha (por exemplo, proxy
+        passado em extra_flags). Vale para todas as abas, menos as de um contexto com proxy próprio, e só responde ao
+        proxy, nunca a um site. Para a senha de um site, use authenticate()."""
+        self._proxy_auth = (usuario, senha)
+        for t in list(self.tabs):
+            ctx = getattr(t, "_contexto", None)
+            if not (ctx is not None and getattr(ctx, "_proxy_url", None)):
+                t._autenticar_proxy(self._proxy_auth)
+
+    def _proxy_auth_para(self, contexto_id):
+        """A senha do proxy que vale para uma aba: a do contexto, se ele tem proxy próprio; senão, a do navegador."""
+        ctx = next((c for c in getattr(self, "contexts", ()) if c.id == contexto_id), None) if contexto_id else None
+        if ctx is not None and getattr(ctx, "_proxy_url", None):
+            return ctx._auth_proxy
+        return getattr(self, "_proxy_auth", None)
+
     def new_tab(self, url="about:blank", switch=True):
         tid = self._conn.send("Target.createTarget", {"url": "about:blank"})["targetId"]
         tab = Tab(self, tid)
@@ -1047,6 +1243,11 @@ class Navegador(NavegadorExtras):
             time.sleep(0.02)
 
     def quit(self):
+        dono = getattr(self, "_fim_extra", {}).get("pid_dono")
+        if dono is not None and dono != os.getpid():
+            # Filho de os.fork() saindo por um with ou finally: o Chrome e a conexão são do processo pai, que
+            # continua usando. Mandar Browser.close daqui fecharia o navegador do pai.
+            return
         self._fechando = True
         if not self._dono:  # conectado com conectar(): só desconecta
             self._conn.close()
@@ -1079,6 +1280,9 @@ class Navegador(NavegadorExtras):
                 if not os.path.exists(self._udd):
                     break
                 time.sleep(0.1)
+        fin = getattr(self, "_finalizador", None)
+        if fin is not None:
+            fin.detach()
 
     def __enter__(self):
         return self

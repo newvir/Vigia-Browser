@@ -1,0 +1,38 @@
+# Publica o site (pasta site/) no GitHub Pages a cada push na main que mexa nele, nos relatórios da suíte ou na versão.
+# Uma vez só, no GitHub: Settings > Pages > Build and deployment > Source: GitHub Actions.
+name: site
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "tests/ultimate/reports/**", "benchmarks/resultados/**", "vigia/__init__.py", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install openpyxl   # só para gerar a planilha compare.xlsx de cada idioma
+      - run: python site/build.py _site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5

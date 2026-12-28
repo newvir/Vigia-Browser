@@ -1,4 +1,4 @@
-# Vigia: referência completa (0.5.2)
+# Vigia: referência completa (0.5.4)
 
 Controla o Chrome direto pelo DevTools Protocol (CDP), sem chromedriver, com uma API parecida com a do Selenium
 e recursos que vieram do Puppeteer e do Playwright.
@@ -138,7 +138,9 @@ o proxy do navegador. Num redirecionamento para outra origem (outro esquema, hos
 destino recebe só os cookies que o navegador tem para ele. Cookies que o servidor mandar voltam para o navegador, inclusive nos redirecionamentos, então a
 página e o HTTP continuam na mesma sessão. O download não sobrescreve (vira `arquivo (1).pdf`), cria a pasta, e se a
 conexão cair continua de onde parou quando o servidor aceita. Só biblioteca padrão: nenhuma dependência nova. Proxy
-SOCKS não funciona no cliente HTTP (use `SessaoHTTP(..., proxy="http://...")` ou `proxy=False`).
+SOCKS não funciona no cliente HTTP (use `SessaoHTTP(..., proxy="http://...")` ou `proxy=False`). O cliente só aceita
+http e https, também nos redirecionamentos: um site que redireciona para `file://`, `ftp://` ou `data:` dá `ValueError`.
+Um `Set-Cookie` cujo Domain não é o host nem um domínio acima dele, ou é um sufixo público da lista da Mozilla (`com.br`, `co.uk`, `github.io`), é ignorado.
 
 ### Três camadas
 
@@ -209,7 +211,7 @@ para `vigia-falhas/` (mude com `--vigia-capturas`). A fixture `navegador` dá o 
 | Selenium | vigia |
 |---|---|
 | `webdriver.Chrome(options=...)` | `Navegador()` (preset "seguro") ou `Navegador(preset="leve")` |
-| `get`, `title`, `current_url`, `page_source`, `back`, `forward`, `refresh` | iguais |
+| `get`, `title`, `current_url`, `page_source`, `back`, `forward`, `refresh` | iguais; `back`, `forward` e `refresh` esperam o `load` da página (aceitam `timeout`) |
 | `find_element(By..., ...)`, `find_elements` | iguais, mais `timeout=` para esperar |
 | `implicitly_wait(s)` | igual (vale para achar e clicar) |
 | `WebDriverWait(...).until(visibility_of...)` | `nav.wait_visible(By.ID, "x", timeout=10)` |
@@ -233,9 +235,9 @@ para `vigia-falhas/` (mude com `--vigia-capturas`). A fixture `navegador` dá o 
 | Recurso | vigia |
 |---|---|
 | Teclado e mouse em baixo nível | `nav.keyboard.press("Control+A")`, `down/up/type`; `nav.mouse.move/down/up/click/wheel` |
-| Interceptar requisições | `nav.route("*/api/*", lambda r: r.fulfill(body=..., content_type=...))`, `r.abort()`, `r.continue_(headers=...)`; `nav.unroute()`. Cada handler tem `Navegador(prazo_route=30)` segundos para responder; passou, a requisição segue sem mudança. A fila de espera desses eventos tem limite (`Navegador(fila_eventos=1024)`); cheia, a requisição segue na hora sem passar pelo handler e uma chamada de `expose_function()` tem a Promise rejeitada. Nenhuma thread espera vaga, então navegação, downloads e console continuam andando mesmo com todos os handlers ocupados. Com routes só de glob (`*` e `?`), o Chrome pausa só as URLs que casam; com regex ou função, pausa todas. Os outros eventos esperam a thread de despacho numa fila com limite (`Navegador(fila_entrada=10000)`): eventos de navegação, abas, alertas e downloads nunca são descartados e saem primeiro; detalhes de rede e console saem do mais antigo quando o limite passa. Numa VPS pequena, um limite menor (ex.: 2000) segura a memória. `nav.fila_eventos()` mostra o uso e os contadores. |
+| Interceptar requisições | `nav.route("*/api/*", lambda r: r.fulfill(body=..., content_type=...))`, `r.abort()`, `r.continue_(headers=...)`; `nav.unroute()`. Cada handler tem `Navegador(prazo_route=30)` segundos para responder; passou, a requisição segue sem mudança. A fila de espera desses eventos tem limite (`Navegador(fila_eventos=1024)`); cheia, a requisição segue na hora sem passar pelo handler e uma chamada de `expose_function()` tem a Promise rejeitada. Nenhuma thread espera vaga, então navegação, downloads e console continuam andando mesmo com todos os handlers ocupados. Com routes só de glob (`*` e `?`), o Chrome pausa só as URLs que casam; com regex ou função, pausa todas. Os outros eventos esperam a thread de despacho numa fila com limite (`Navegador(fila_entrada=10000)`): eventos de navegação, abas, alertas e downloads nunca são descartados e saem primeiro; detalhes de rede e console saem do mais antigo quando o limite passa. Numa VPS pequena, um limite menor (ex.: 2000) segura a memória. `nav.fila_eventos()` mostra o uso e os contadores: picos de descartáveis e de críticos guardados com os limites de cada um, descartes por evento (`entrada_descartados_por_metodo`) e quanto os eventos de handler esperaram um trabalhador (`espera_trabalhador_ms_max`). Dentro do handler, `r.recebida_em` é o momento (`time.monotonic()`) em que o Chrome avisou da requisição. |
 | Ouvir rede | `nav.on_request(fn)`, `nav.on_response(fn)`, `nav.response_body(request_id)` |
-| Headers extras, login HTTP, proxy com senha | `nav.set_extra_headers({...})`, `nav.authenticate(u, s)`, `Navegador(proxy="http://u:s@host:porta")` |
+| Headers extras, login HTTP, proxy com senha | `nav.set_extra_headers({...})`, `nav.authenticate(u, s, origem="https://site:443")` (só para sites), `Navegador(proxy="http://u:s@host:porta")` ou `nav.authenticate_proxy(u, s)` (só para o proxy, em todas as abas) |
 | Offline e internet lenta | `nav.set_offline(True)`, `nav.throttle(download_kbps, upload_kbps, latencia_ms)` |
 | Esperas | `wait_for_function(js)`, `wait_for_url(padrao)`, `wait_for_network_idle()`, `wait_load()`, e `with nav.expect_navigation() as n: el.click()` para esperar a navegação que um clique provocar, inclusive sem recarregar (hash, `history.pushState()` e `replaceState()`, comuns em SPA); depois, `n.url` e `n.mesmo_documento` dizem o que aconteceu. `get()`, `wait_load()` e `expect_navigation()` lançam `TimeoutError` quando passam do prazo. |
 | Console e erros da página | `nav.capture_console()`, depois `nav.console_logs` e `nav.page_errors`. Mensagens de console e detalhes de rede são descartáveis: se a página gerar mais do que o ouvinte consegue tratar e a fila de entrada lotar (`fila_entrada`, 10.000 por padrão), as mais antigas são descartadas e contadas em `nav.fila_eventos()["entrada_descartados"]`. Para guardar tudo numa rajada, aumente `fila_entrada` ou deixe o ouvinte mais rápido. Navegação, abas, alertas e downloads nunca são descartados. |
@@ -250,6 +252,13 @@ para `vigia-falhas/` (mude com `--vigia-capturas`). A fixture `navegador` dá o 
 Opções do `Navegador`: `preset` ("seguro", o padrão, ou "leve"), `limite_renderizadores` (processos de renderização; padrão do Chrome no "seguro", 1 no "leve"), `js_heap_mb` (256), `js_compacto` (True liga `--optimize-for-size`),
 `bloquear_imagens`, `extra_flags`, `pasta_download`, `tamanho_janela`, `timeout`, `perfil`, `proxy`, `espera_implicita`,
 `headless` (False abre a janela; precisa do Chrome completo).
+
+Fechar o Chrome: use `with Navegador() as nav:` ou chame `nav.quit()`. Se o script terminar sem isso, sair com erro ou o
+construtor falhar no meio, o Chrome e o perfil temporário são fechados na saída do Python. No Linux e no Mac, SIGTERM
+(`docker stop`, systemd) e SIGHUP viram `SystemExit` quando o programa não trata esses sinais e o navegador é criado na
+thread principal ou por `aio.iniciar()`; `VIGIA_SINAIS=0` desliga. Um `Navegador` criado numa thread sua não instala o
+tratamento: trate o sinal no programa ou chame `quit()`. Num filho de `os.fork()`, `quit()` e a limpeza da saída não fazem
+nada, porque o Chrome é do processo pai. Um Python morto com `kill -9` deixa o Chrome aberto.
 
 ## Comparação com outras bibliotecas
 
@@ -321,12 +330,14 @@ python tests/test_v03.py --chrome CAMINHO --chrome-completo CHROME_COM_JANELA   
 pytest tests/test_com_pytest.py --vigia-chrome CAMINHO                         # 3 testes do plugin
 python tests/test_050.py --chrome CAMINHO    # 21 testes da 0.5: localizadores, contextos, HTTP e extração
 python tests/test_regressao_052.py --chrome CAMINHO   # 9 testes das correções da 0.5.2
+python tests/rodar_todos.py --chrome CAMINHO --saida logs   # todos acima, com o log de cada um
 ```
 
 ### Suíte completa (tests/ultimate)
 
-35 testes em seis grupos: interação (T001 a T005), navegação e recursos (T006 a T010), concorrência (T011 a T015),
-carga (T016 a T020), falhas e recuperação (T021 a T028) e segurança e funcionalidades (T029 a T035). Usa só servidores
+36 testes em seis grupos: interação (T001 a T005), navegação e recursos (T006 a T010), concorrência (T011 a T015),
+carga (T016 a T020), falhas e recuperação (T021 a T028 e T036, perda real de pacotes TCP) e segurança e
+funcionalidades (T029 a T035). Usa só servidores
 locais, um simulador de Chrome que falha de propósito e um proxy que deixa a rede lenta ou cai. Precisa do `psutil`.
 
 ```

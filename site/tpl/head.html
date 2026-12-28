@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="{{_lang}}">
+<head>
+<meta charset="utf-8">
+{{@BASE404}}<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{@TITLE}}</title>
+<meta name="description" content="{{@DESC}}">
+<meta name="claude:search" content="{{a:search}}">
+<script>
+(() => {
+  const r = document.documentElement;
+  const sistema = () => matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro';
+  const doVisor = () => r.dataset.theme === 'light' ? 'claro' : r.dataset.theme === 'dark' ? 'escuro' : sistema();
+  let salvo = null;
+  try { salvo = localStorage.getItem('vigia-tema'); } catch (e) {}
+  r.dataset.tema = salvo || doVisor();
+  if (!salvo) {
+    new MutationObserver(() => { r.dataset.tema = doVisor(); }).observe(r, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (!r.dataset.temaFixo) r.dataset.tema = doVisor(); });
+  }
+})();
+</script>
+{{@REDIR}}<link rel="icon" href="{{@R}}favicon.png">
+{{@HREFLANG}}<meta property="og:title" content="Vigia">
+<meta property="og:description" content="{{a:og}}">
+<meta property="og:image" content="{{@R}}vigia-og.jpg">
+<meta property="og:locale" content="{{@OGLOC}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{@R}}vigia.css">
+</head>
+<body>

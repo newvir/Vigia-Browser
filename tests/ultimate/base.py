@@ -47,6 +47,19 @@ class LimiteDeRam(Exception):
     pass
 
 
+# Marca no ambiente: todo Chrome aberto por esta rodada herda a variável, e só eles contam como da suíte. Sem isso, um
+# Chrome de outro programa aberto durante o teste contaria como órfão (e seria encerrado no fim do teste).
+MARCA = "VIGIA_SUITE_RODADA"
+os.environ.setdefault(MARCA, f"{os.getpid()}-{time.time_ns()}")
+
+
+def _da_suite(p):
+    try:
+        return p.environ().get(MARCA) == os.environ[MARCA]
+    except (psutil.Error, OSError):
+        return False
+
+
 def navegadores_rodando():
     out = set()
     for p in psutil.process_iter(["pid", "name", "cmdline", "status"]):
@@ -56,7 +69,7 @@ def navegadores_rodando():
             nome = os.path.basename((p.info["cmdline"] or [p.info["name"] or ""])[0]).lower()
         except (IndexError, TypeError):
             continue
-        if ("chrome" in nome or "chromium" in nome) and "chromedriver" not in nome:
+        if ("chrome" in nome or "chromium" in nome) and "chromedriver" not in nome and _da_suite(p):
             out.add(p.info["pid"])
     return out
 

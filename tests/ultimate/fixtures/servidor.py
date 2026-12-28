@@ -42,6 +42,7 @@ class Servidor:
 
         class H(http.server.BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
+            disable_nagle_algorithm = True  # sem isso, cabeçalho e corpo em dois envios esperam o ACK atrasado (~40 ms)
 
             def log_message(self, *a):
                 pass

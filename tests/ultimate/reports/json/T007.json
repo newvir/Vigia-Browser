@@ -13,14 +13,14 @@
  "taxa_falha_inesperada": 0.0,
  "latencia": {
   "n": 50,
-  "media_ms": 58.85,
-  "p50_ms": 57.74,
-  "p95_ms": 69.64,
-  "p99_ms": 74.51,
-  "max_ms": 74.51
+  "media_ms": 33.43,
+  "p50_ms": 33.56,
+  "p95_ms": 39.27,
+  "p99_ms": 40.31,
+  "max_ms": 40.31
  },
- "pico_python_mb": 32.7,
- "pico_chrome_mb": 161.9,
+ "pico_python_mb": 34.3,
+ "pico_chrome_mb": 161.2,
  "pico_threads": 6,
  "criterios": [
   {
@@ -40,8 +40,8 @@
    "criterio": "ouvintes não acumulam",
    "ok": true,
    "detalhe": [
-    9,
-    11
+    12,
+    14
    ]
   },
   {
@@ -66,7 +66,7 @@
  "motivos_de_falha": {},
  "fim": {
   "futures_pendentes_antes_de_fechar": 0,
-  "ouvintes": 11,
+  "ouvintes": 14,
   "entrada_pico": 5,
   "entrada_descartados": 0,
   "entrada_criticos_descartados": 0,
@@ -74,54 +74,36 @@
   "eventos_sem_vaga": 0,
   "processos_chrome_orfaos": 0,
   "threads_a_mais_no_fim": 0,
-  "cpu_python_pct": 13.8,
-  "duracao_s": 3.8
+  "cpu_python_pct": 10.7,
+  "duracao_s": 2.4
  },
  "amostras": [
   {
    "s": 0.5,
-   "python_mb": 32.7,
-   "chrome_mb": 161.9,
+   "python_mb": 34.3,
+   "chrome_mb": 157.2,
    "threads": 6
   },
   {
    "s": 1.0,
-   "python_mb": 32.7,
-   "chrome_mb": 159.2,
+   "python_mb": 34.3,
+   "chrome_mb": 161.2,
    "threads": 6
   },
   {
    "s": 1.5,
-   "python_mb": 32.7,
-   "chrome_mb": 156.7,
-   "threads": 6
-  },
-  {
-   "s": 2.1,
-   "python_mb": 32.7,
-   "chrome_mb": 146.6,
-   "threads": 6
-  },
-  {
-   "s": 2.6,
-   "python_mb": 32.7,
-   "chrome_mb": 149.0,
-   "threads": 6
-  },
-  {
-   "s": 3.1,
-   "python_mb": 32.7,
-   "chrome_mb": 154.0,
+   "python_mb": 34.3,
+   "chrome_mb": 161.1,
    "threads": 6
   }
  ],
  "excecoes": [],
  "ambiente": {
-  "vigia": "0.5.2",
+  "vigia": "0.5.4",
   "python": "3.13.18",
   "chromium": "Google Chrome for Testing 159.0.8154.36",
   "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
-  "processador": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "nucleos": 4,
   "ram_gb": 15.7,
   "configuracao": {
@@ -129,7 +111,7 @@
    "reserva_mb": 512,
    "limite_chrome_mb": 0,
    "preset": "seguro",
-   "inicio": "2026-12-25 03:26:06"
+   "inicio": "2026-12-26 00:14:32"
   }
  }
 }

@@ -1,4 +1,4 @@
-# Vigia Ultimate Test Suite (T001 a T035)
+# Vigia Ultimate Test Suite (T001 a T036)
 
 Testes de interação, navegação, concorrência, carga, falhas e segurança. Tudo roda com servidores locais
 (`fixtures/servidor.py`), um simulador de Chrome que falha de propósito (`fixtures/cdp_falso.py`) e um proxy que deixa
@@ -18,7 +18,7 @@ python tests/ultimate/rodar.py --chrome CAMINHO --saida nova --comparar anterior
 | B, navegação e recursos | T006 a T010 |
 | C, concorrência | T011 a T015 |
 | D, requisições e eventos em massa | T016 a T020 |
-| E, falhas e recuperação | T021 a T028 |
+| E, falhas e recuperação | T021 a T028, e T036 (perda real de pacotes TCP, com iptables) |
 | F, segurança e funcionalidades | T029 a T035 |
 
 ## Regras
@@ -30,8 +30,10 @@ python tests/ultimate/rodar.py --chrome CAMINHO --saida nova --comparar anterior
 - Aprovado só quando todos os critérios do teste passam e, no fim, não sobra processo do Chrome, thread a mais, comando
   esperando resposta ou falha inesperada. Falhas provocadas de propósito são contadas à parte e não reprovam.
 - Evento descartado pelo limite da fila é contado como descarte, nunca como processado.
-- Teste que não pode rodar na máquina fica como inconclusivo, nunca como aprovado (o T035 fica inconclusivo fora do
-  Windows, por exemplo).
+- Teste que não pode rodar na máquina fica como inconclusivo, nunca como aprovado (o T036 sem root e iptables, por
+  exemplo).
+- O T035 prova só a máquina em que roda: o sistema dela e cada Python achado nela. Windows e outras versões do Python
+  vêm dos artefatos do CI (`suite-Windows-py3.10` e os outros).
 
 ## Saída
 
@@ -47,5 +49,6 @@ Em `--saida` (padrão `tests/ultimate/reports`):
 
 ## Resultados guardados aqui
 
-`reports/` traz a rodada da 0.5.2 na escala pequena, `reports/media/` a escala média e `reports/completa/` os testes de
-carga na escala completa, todos numa máquina Linux de 4 núcleos e 16 GB.
+`reports/` traz a rodada da 0.5.3 na escala pequena, `reports/media/` a escala média e `reports/completa/` a escala
+completa, os 36 testes em cada uma, numa máquina Linux de 4 núcleos e 16 GB. O site do Vigia lê esses arquivos para a
+seção de testes. O CI sobe a rodada de cada sistema e versão do Python como artefato (`suite-Linux-py3.13` e outros).

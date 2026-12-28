@@ -1,5 +1,6 @@
 """Recursos extras (no estilo de Puppeteer/Playwright/Selenium) adicionados às classes principais."""
 import base64
+import collections
 import logging
 import fnmatch
 import json
@@ -7,6 +8,7 @@ import os
 import tempfile
 import threading
 import time
+import urllib.parse
 
 log = logging.getLogger("vigia")
 
@@ -235,6 +237,8 @@ class Requisicao:
 
     def __init__(self, tab, p):
         self._tab, self._p = tab, p
+        from .cdp import recebido_agora
+        self.recebida_em = recebido_agora()  # time.monotonic() de quando o Chrome avisou; None fora de um handler
         self._trava = threading.Lock()
         self._estado, self._vencido = self.LIVRE, False
         r = p["request"]
@@ -348,10 +352,19 @@ def _casa(padrao, url):
     return fnmatch.fnmatch(url, padrao)
 
 
+def _origem_de(url):
+    """'https://Site.com/x' -> 'https://site.com:443'. Para comparar a origem de um pedido de senha."""
+    u = urllib.parse.urlsplit(url if "://" in url else "https://" + url)
+    porta = u.port or {"http": 80, "https": 443}.get(u.scheme.lower())
+    return f"{u.scheme.lower()}://{(u.hostname or '').lower()}:{porta}"
+
+
 class TabExtras:
     def _init_extras(self):
         self.mouse, self.keyboard = Mouse(self), Teclado(self)
         self._routes, self._auth, self._fetch_on = [], None, False
+        self._auth_origem, self._auth_proxy = None, None
+        self._senhas_dadas = collections.OrderedDict()  # requestIds que já receberam usuário e senha
         self._net_on, self._inflight, self._last_net = False, set(), time.monotonic()
         self.console_logs, self.page_errors = [], []
         self._bindings = {}
@@ -483,7 +496,7 @@ class TabExtras:
     def _padroes_fetch(self):
         """Quais URLs o Chrome deve pausar. Se todos os routes são globs simples (só * e ?), pausa só essas:
         as outras requisições (imagens, scripts...) nem passam pelo Python. Com regex, função ou login HTTP: todas."""
-        if self._auth or not self._routes:
+        if self._auth or self._auth_proxy or not self._routes:
             return ["*"]
         globs = []
         for padrao, _ in self._routes:
@@ -515,11 +528,28 @@ class TabExtras:
             self._conn.relogio.cancelar(tok)
 
     def _pediu_senha(self, p):
-        if self._auth:
-            resp = {"response": "ProvideCredentials", "username": self._auth[0], "password": self._auth[1]}
+        """Responde um pedido de login. A senha do proxy só vai para o proxy e a do site só para os sites
+        (e só para a origem escolhida, se houver). Cada requisição recebe cada senha uma vez: se o mesmo servidor
+        pedir de novo, a senha estava errada e o pedido é cancelado, em vez de repetir até o Chrome desistir."""
+        rid = p["requestId"]
+        desafio = p.get("authChallenge") or {}
+        fonte = "Proxy" if desafio.get("source") == "Proxy" else "Server"
+        cred = None
+        if fonte == "Proxy":
+            cred = self._auth_proxy
+        elif self._auth and (self._auth_origem is None or
+                             _origem_de(desafio.get("origin") or p.get("request", {}).get("url", "")) == self._auth_origem):
+            cred = self._auth
+        chave = (rid, fonte)  # a mesma requisição pode pedir a senha do proxy e depois a do site
+        if cred and chave not in self._senhas_dadas:
+            self._senhas_dadas[chave] = True
+            while len(self._senhas_dadas) > 4096:
+                self._senhas_dadas.popitem(last=False)
+            resp = {"response": "ProvideCredentials", "username": cred[0], "password": cred[1]}
         else:
+            self._senhas_dadas.pop(chave, None)
             resp = {"response": "CancelAuth"}
-        self._send("Fetch.continueWithAuth", {"requestId": p["requestId"], "authChallengeResponse": resp})
+        self._send("Fetch.continueWithAuth", {"requestId": rid, "authChallengeResponse": resp})
 
     def route(self, padrao, handler):
         """Intercepta requisições cuja URL casa com `padrao` (glob '*', regex compilada ou função).
@@ -529,15 +559,26 @@ class TabExtras:
 
     def unroute(self, padrao=None):
         self._routes = [r for r in self._routes if padrao is not None and r[0] != padrao]
-        if not self._routes and not self._auth and self._fetch_on:
+        if not self._routes and not self._auth and not self._auth_proxy and self._fetch_on:
             self._send("Fetch.disable"); self._fetch_on = False; self._fetch_padroes = None
         elif self._fetch_on:
             self._ligar_fetch()
 
-    def authenticate(self, usuario, senha):
-        """Responde pedidos de login HTTP (Basic/Digest) e de proxy com este usuário e senha."""
+    def authenticate(self, usuario, senha, origem=None):
+        """Responde pedidos de login HTTP (Basic/Digest) dos sites com este usuário e senha.
+        origem='https://intranet.exemplo:443' limita a senha a esse site; sem ela, qualquer site que pedir recebe.
+        Ela nunca vai para o proxy: a senha do proxy vem da URL do proxy ou de nav.authenticate_proxy()."""
         self._auth = (usuario, senha)
+        self._auth_origem = _origem_de(origem) if origem else None
         self._ligar_fetch()
+
+    def _autenticar_proxy(self, cred):
+        """Usuário e senha que só respondem ao proxy (vem da URL do proxy do navegador ou do contexto)."""
+        self._auth_proxy = tuple(cred) if cred else None
+        if self._auth_proxy:
+            self._ligar_fetch()
+        elif self._fetch_on:
+            self.unroute("\0nenhum")
 
     # ---- emulação -------------------------------------------------------------------------
     def set_viewport(self, largura, altura, escala=1, mobile=False, toque=False):
@@ -934,7 +975,7 @@ class NavegadorExtras:
         from .navegador import Tab
         ctx = self._conn.send("Target.createBrowserContext", {"disposeOnDetach": True})["browserContextId"]
         tid = self._conn.send("Target.createTarget", {"url": "about:blank", "browserContextId": ctx})["targetId"]
-        tab = Tab(self, tid)
+        tab = Tab(self, tid, contexto_id=ctx)
         tab.browser_context_id = ctx
         if getattr(self, "_pasta_download", None):  # o contexto novo também baixa para a pasta escolhida
             self._conn.send("Browser.setDownloadBehavior", {"behavior": "allowAndName", "downloadPath": self._pasta_download,

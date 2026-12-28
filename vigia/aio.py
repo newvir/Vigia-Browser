@@ -104,6 +104,9 @@ def expect(alvo, mensagem=None):
 
 async def iniciar(*args, **kwargs):
     """Abre o navegador sem travar o loop. Aceita os mesmos argumentos do Navegador."""
+    # O Navegador é criado numa thread de trabalho, onde não dá para tratar sinais: o SIGTERM/SIGHUP fica tratado
+    # aqui, na thread do loop (normalmente a principal).
+    _n._tratar_sinais()
     return await _rodar(_n.Navegador, *args, **kwargs)
 
 

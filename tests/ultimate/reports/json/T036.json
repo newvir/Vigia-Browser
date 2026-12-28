@@ -1,0 +1,208 @@
+{
+ "codigo": "T036",
+ "grupo": "E",
+ "titulo": "Perda real de pacotes TCP",
+ "status": "aprovado",
+ "motivo": null,
+ "escala": "pequena",
+ "operacoes": 54,
+ "sucessos": 54,
+ "falhas_inesperadas": 0,
+ "falhas_esperadas": 0,
+ "taxa_sucesso": 1.0,
+ "taxa_falha_inesperada": 0.0,
+ "latencia": {
+  "n": 54,
+  "media_ms": 61.42,
+  "p50_ms": 2.09,
+  "p95_ms": 206.93,
+  "p99_ms": 1019.76,
+  "max_ms": 1439.97
+ },
+ "pico_python_mb": 68.6,
+ "pico_chrome_mb": 176.3,
+ "pico_threads": 26,
+ "criterios": [
+  {
+   "criterio": "perda 1%: 5 navegações e o clique",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "perda 1%: 50 fetch da página com a resposta certa",
+   "ok": true,
+   "detalhe": [
+    50,
+    50
+   ]
+  },
+  {
+   "criterio": "perda 1%: 20 pedidos do HTTP do Vigia certos",
+   "ok": true,
+   "detalhe": [
+    20,
+    20
+   ]
+  },
+  {
+   "criterio": "perda 1%: download de 8 MB íntegro",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "perda 5%: 5 navegações e o clique",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "perda 5%: 50 fetch da página com a resposta certa",
+   "ok": true,
+   "detalhe": [
+    50,
+    50
+   ]
+  },
+  {
+   "criterio": "perda 5%: 20 pedidos do HTTP do Vigia certos",
+   "ok": true,
+   "detalhe": [
+    20,
+    20
+   ]
+  },
+  {
+   "criterio": "perda 5%: download de 8 MB íntegro",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "sem perda de novo: volta ao normal",
+   "ok": true,
+   "detalhe": null
+  },
+  {
+   "criterio": "os pacotes foram mesmo descartados",
+   "ok": true,
+   "detalhe": [
+    6,
+    30
+   ]
+  },
+  {
+   "criterio": "sem processos do Chrome órfãos",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem threads sobrando",
+   "ok": true,
+   "detalhe": 0
+  },
+  {
+   "criterio": "sem falhas inesperadas",
+   "ok": true,
+   "detalhe": 0
+  }
+ ],
+ "metricas": {
+  "etapas": [
+   {
+    "perda": "1%",
+    "segundos": 0.5,
+    "pacotes_descartados": 6
+   },
+   {
+    "perda": "5%",
+    "segundos": 3.7,
+    "pacotes_descartados": 30
+   }
+  ]
+ },
+ "motivos_de_falha": {},
+ "fim": {
+  "futures_pendentes_antes_de_fechar": 0,
+  "ouvintes": 12,
+  "entrada_pico": 7,
+  "entrada_descartados": 0,
+  "entrada_criticos_descartados": 0,
+  "em_uso_pico": 0,
+  "eventos_sem_vaga": 0,
+  "processos_chrome_orfaos": 0,
+  "threads_a_mais_no_fim": 0,
+  "cpu_python_pct": 19.5,
+  "duracao_s": 5.5
+ },
+ "amostras": [
+  {
+   "s": 0.6,
+   "python_mb": 68.5,
+   "chrome_mb": 169.2,
+   "threads": 25
+  },
+  {
+   "s": 1.1,
+   "python_mb": 68.6,
+   "chrome_mb": 176.3,
+   "threads": 26
+  },
+  {
+   "s": 1.6,
+   "python_mb": 68.6,
+   "chrome_mb": 175.3,
+   "threads": 25
+  },
+  {
+   "s": 2.1,
+   "python_mb": 68.6,
+   "chrome_mb": 172.8,
+   "threads": 25
+  },
+  {
+   "s": 2.6,
+   "python_mb": 68.6,
+   "chrome_mb": 172.8,
+   "threads": 25
+  },
+  {
+   "s": 3.1,
+   "python_mb": 68.6,
+   "chrome_mb": 172.8,
+   "threads": 24
+  },
+  {
+   "s": 3.6,
+   "python_mb": 68.6,
+   "chrome_mb": 172.8,
+   "threads": 24
+  },
+  {
+   "s": 4.4,
+   "python_mb": 68.6,
+   "chrome_mb": 172.8,
+   "threads": 24
+  },
+  {
+   "s": 4.9,
+   "python_mb": 68.6,
+   "chrome_mb": 173.3,
+   "threads": 23
+  }
+ ],
+ "excecoes": [],
+ "ambiente": {
+  "vigia": "0.5.4",
+  "python": "3.13.18",
+  "chromium": "Google Chrome for Testing 159.0.8154.36",
+  "sistema": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "processador": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "nucleos": 4,
+  "ram_gb": 15.7,
+  "configuracao": {
+   "escala": "pequena",
+   "reserva_mb": 512,
+   "limite_chrome_mb": 0,
+   "preset": "seguro",
+   "inicio": "2026-12-26 00:14:32"
+  }
+ }
+}

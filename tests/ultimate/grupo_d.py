@@ -10,8 +10,10 @@ from base import teste
 # uma vez só quando termina (bem ou mal). Devolve o resumo por tipo e os ids repetidos ou que nunca terminaram.
 _TEMPESTADE = r"""async function(total, conc, prazoMs){
   const tipos = ['get200', 'post200', 'redir', 'e404', 'e500', 'abort', 'grande', 'echo'];
-  const res = new Map(), por = {}, dup = [];
+  const res = new Map(), por = {}, dup = [], lat = {}, seg = [];
+  const t0 = performance.now();
   const um = async (i) => {
+    const ini = performance.now();
     const t = (i % 100 === 0) ? 'lento' : tipos[i % tipos.length];
     const ctl = new AbortController();
     let url = '/seq?i=' + i, op = {signal: ctl.signal};
@@ -32,6 +34,9 @@ _TEMPESTADE = r"""async function(total, conc, prazoMs){
            mod: t === 'echo' ? JSON.parse(corpo).headers['x-vigia-mod'] || null : undefined, tam: corpo.length};
     } catch (e) { r = {t, err: e.name}; }
     clearTimeout(tempo);
+    const fim = performance.now();
+    (lat[t] = lat[t] || []).push(fim - ini);              // latência desta requisição
+    const s = Math.floor((fim - t0) / 1000); seg[s] = (seg[s] || 0) + 1;   // terminadas em cada segundo
     if (res.has(i)) dup.push(i); else res.set(i, r);
     por[t] = por[t] || {}; const k = r.err ? 'err:' + r.err : String(r.st); por[t][k] = (por[t][k] || 0) + 1;
     if (t === 'echo' && r.mod !== '1') { por.semMod = (por.semMod || 0) + 1; }
@@ -39,7 +44,16 @@ _TEMPESTADE = r"""async function(total, conc, prazoMs){
   let prox = 0;
   const trab = async () => { while (prox < total) { const i = prox++; await um(i); } };
   await Promise.all(Array.from({length: conc}, trab));
-  return {terminaram: res.size, duplicados: dup.length, por};
+  const pct = (v, p) => v[Math.min(v.length - 1, Math.floor(p / 100 * v.length))];
+  const latencias = {};
+  for (const [t, v] of Object.entries(lat)) {
+    v.sort((a, b) => a - b);
+    latencias[t] = {n: v.length, p50: +pct(v, 50).toFixed(1), p95: +pct(v, 95).toFixed(1), p99: +pct(v, 99).toFixed(1),
+                    max: +v[v.length - 1].toFixed(1)};
+  }
+  const porSeg = Array.from(seg, x => x || 0);
+  const amostras = [].concat(...Object.values(lat)).map(x => Math.round(x * 10) / 10);
+  return {terminaram: res.size, duplicados: dup.length, por, latencias, por_segundo: porSeg, amostras};
 }"""
 
 
@@ -49,12 +63,29 @@ def t016(ctx):
     nav = ctx.navegador()
     nav.get(ctx.srv.url + "/normal")
     chamadas = [0]
+    tempos, trava = {"espera": [], "handler": [], "continuar": []}, threading.Lock()
 
     def mudar_cabecalho(req):  # interceptação que muda o cabeçalho de /echo?mod=1
+        ini = time.monotonic()
         chamadas[0] += 1
-        req.continue_(headers=dict(req.headers, **{"X-Vigia-Mod": "1"}))
+        h = dict(req.headers, **{"X-Vigia-Mod": "1"})
+        antes = time.monotonic()
+        req.continue_(headers=h)
+        fim = time.monotonic()
+        with trava:
+            if req.recebida_em is not None:  # do aviso do Chrome até o handler começar (espera por um trabalhador)
+                tempos["espera"].append((ini - req.recebida_em) * 1000)
+            tempos["handler"].append((fim - ini) * 1000)
+            tempos["continuar"].append((fim - antes) * 1000)  # mandar a resposta ao Chrome (depois do handler)
+
+    def resumir(v):
+        v = sorted(v)
+        if not v:
+            return None
+        p = lambda q: round(v[min(len(v) - 1, int(q / 100 * len(v)))], 2)  # noqa: E731
+        return {"n": len(v), "p50": p(50), "p95": p(95), "p99": p(99), "max": round(v[-1], 2)}
     nav.route("*/echo?mod=1*", mudar_cabecalho)
-    resumo = []
+    resumo, lat_requisicoes = [], []
     for total, conc in rodadas:
         ctx.verificar_ram(600)
         f0 = dict(nav._conn.fila())
@@ -69,8 +100,17 @@ def t016(ctx):
         abort = por.get("abort", {})
         echo_total = sum(por.get("echo", {}).values())
         sem_vaga = nav._conn.fila()["eventos_sem_vaga"] - f0["eventos_sem_vaga"]
+        with trava:
+            interc = {k: resumir(v) for k, v in tempos.items()}
+            for v in tempos.values():
+                v.clear()
+        ps = r["por_segundo"]
         resumo.append({"total": total, "concorrencia": conc, "segundos": round(seg, 1), "por_s": round(total / seg),
-                       "por_tipo": por})
+                       "por_tipo": por, "latencia_ms_por_tipo": r["latencias"],
+                       "vazao_por_segundo": {"media": round(sum(ps) / max(1, len(ps))), "min": min(ps or [0]),
+                                             "max": max(ps or [0]), "serie": ps},
+                       "interceptacao_ms": interc})
+        lat_requisicoes.extend(r["amostras"])
         ctx.checar(f"{total}: todas terminaram, nenhuma pendurada", r["terminaram"] == total, r["terminaram"])
         ctx.checar(f"{total}: nenhuma resposta duplicada", r["duplicados"] == 0, r["duplicados"])
         ctx.checar(f"{total}: cada tipo teve o status certo", not errados, errados)
@@ -86,6 +126,9 @@ def t016(ctx):
     ctx.checar("nenhum evento crítico descartado", f["entrada_criticos_descartados"] == 0)
     ctx.checar("nenhum handler pendurado no fim", nav._conn.fila()["em_uso"] == 0)
     ctx.metrica("rodadas", resumo)
+    # os percentis do teste (JSON, CSV e HTML) passam a ser os de cada requisição, não a duração das rodadas
+    ctx.lat[:] = lat_requisicoes
+    ctx.metrica("latencia_e_por_requisicao", True)
 
 
 @teste("T017", "D", "Tempestade de console")
@@ -316,14 +359,34 @@ def t020(ctx):
     seg = time.monotonic() - t0
     f = nav._conn.fila()
     ctx.metrica("fila", {k: f[k] for k in ("eventos_sem_vaga", "em_uso_pico", "rodando_pico", "esperando_pico",
-                                            "entrada_pico", "entrada_descartados", "entrada_limite", "limite")})
+                                            "entrada_pico", "entrada_descartaveis_pico", "entrada_criticos_pico",
+                                            "entrada_descartados", "entrada_criticos_descartados", "entrada_limite",
+                                            "entrada_limite_criticos", "limite", "espera_trabalhador_ms_max")})
     ctx.checar("a fila de handlers lotou de verdade (o teste satura)", f["eventos_sem_vaga"] > 0, f["eventos_sem_vaga"])
     ctx.checar("todas as requisições terminaram com 200 (com ou sem handler)", r == n_req, (r, n_req))
     ctx.checar("handlers ao mesmo tempo nunca passaram do limite", f["em_uso_pico"] <= f["limite"],
                (f["em_uso_pico"], f["limite"]))
-    ctx.checar("fila de entrada dentro do limite (descartáveis)", f["entrada_pico"] <= 200 * 10 + 100, f["entrada_pico"])
-    ctx.checar("descarte contado, não perdido", f["entrada_descartados"] > 0, f["entrada_descartados"])
-    ctx.checar("nenhum evento crítico descartado", f["entrada_criticos_descartados"] == 0)
+    # cada tipo contra o próprio limite: descartáveis (200, configurado) e críticos (teto de segurança, 10 vezes)
+    ctx.checar("pico de descartáveis guardados <= limite dos descartáveis (200)",
+               f["entrada_descartaveis_pico"] <= f["entrada_limite"], (f["entrada_descartaveis_pico"], f["entrada_limite"]))
+    ctx.checar("pico de críticos guardados <= limite dos críticos",
+               f["entrada_criticos_pico"] <= f["entrada_limite_criticos"],
+               (f["entrada_criticos_pico"], f["entrada_limite_criticos"]))
+    ctx.checar("a fila de descartáveis encheu e o descarte foi contado", f["entrada_descartados"] > 0,
+               f["entrada_descartados"])
+    ctx.checar("nenhum evento crítico perdido", f["entrada_criticos_descartados"] == 0, f["entrada_criticos_descartados"])
+    # todo console.log gerado ou chegou ao ouvinte ou foi contado como descartado ou juntado (nada some sem conta)
+    fim = time.monotonic() + 30
+    while nav._conn.fila()["entrada"] and time.monotonic() < fim:
+        time.sleep(0.05)
+    f2 = nav._conn.fila()
+    recebidos = sum(1 for m in list(nav.console_logs) if m["text"].startswith("x "))
+    desc_console = f2["entrada_descartados_por_metodo"].get("Runtime.consoleAPICalled", 0)
+    ctx.metrica("console", {"gerados": n_log, "recebidos": recebidos, "descartados": desc_console,
+                            "descartados_por_evento": f2["entrada_descartados_por_metodo"]})
+    ctx.checar("console: nenhuma mensagem recebida duas vezes", recebidos <= n_log, (recebidos, n_log))
+    ctx.checar("console: recebidos + descartados contados = gerados (nada some sem conta)",
+               recebidos + desc_console == n_log, (recebidos, desc_console, n_log))
     t1 = time.monotonic()
     fim = time.monotonic() + 20
     while nav._conn.fila()["em_uso"] and time.monotonic() < fim:

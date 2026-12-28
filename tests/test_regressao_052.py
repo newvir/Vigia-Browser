@@ -43,7 +43,9 @@ def main():
         antes = len(nav._conn._listeners)
         for _ in range(30):
             nav.execute_script("const w = window.open('about:blank', '_blank'); w.close()")
-        time.sleep(2)
+        fim = time.monotonic() + 15  # numa máquina lenta (CI) os avisos de aba fechada demoram mais
+        while (len(nav._conn._listeners) - antes > 2 or len(nav.tabs) > 1) and time.monotonic() < fim:
+            time.sleep(0.1)
         depois = len(nav._conn._listeners)
         assert depois - antes <= 2, f"ouvintes {antes} → {depois}"
         assert len(nav.tabs) == 1, f"{len(nav.tabs)} abas na lista"
@@ -70,7 +72,7 @@ def main():
             nav._conn.send_async("Page.crash", None, aba.session_id)
         except CDPError:
             pass
-        fim = time.monotonic() + 10
+        fim = time.monotonic() + 30
         while not aba._caiu and time.monotonic() < fim:
             time.sleep(0.05)
         t0 = time.monotonic()
@@ -147,8 +149,11 @@ def main():
                 nav.cdp_browser("Target.closeTarget", {"targetId": p.target_id})
             else:
                 nav.close_tab(p)
-        time.sleep(3)
-        orfas = {s for m, s, cb in nav._conn._listeners if s and s not in vivos()}
+        fim = time.monotonic() + 20
+        orfas = {1}
+        while orfas and time.monotonic() < fim:
+            time.sleep(0.2)
+            orfas = {s for m, s, cb in nav._conn._listeners if s and s not in vivos()}
         assert not orfas and len(nav.tabs) == 1, (len(orfas), len(nav.tabs))
 
     caso("300 popups fechados de vários jeitos não deixam ouvintes", popups_fechados_de_varios_jeitos)
