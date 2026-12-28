@@ -1,0 +1,25 @@
+﻿,Пункт,Результат Vigia,Vigia,Selenium,Playwright,Puppeteer,SeleniumBase,Cypress,chromedp,DrissionPage,Helium
+Измерено,RAM в простое,▲ Меньше всех измеренных,163 МБ,406 МБ,300 МБ,400 МБ,433 МБ,не измерено,391 МБ,473 МБ,455 МБ
+Измерено,Пик на тяжёлой странице,▲ Меньше всех измеренных,332 МБ,574 МБ,473 МБ,571 МБ,616 МБ,не измерено,553 МБ,639 МБ,620 МБ
+Измерено,Процессов в простое,"= Меньше всех, наравне с Playwright",6,11,6,11,11,не измерено,13,14,11
+Измерено,Запуск браузера,▲ Быстрее всех измеренных,"0,08 с","0,50 с","0,50 с","0,29 с","0,42 с",не измерено,"0,28 с","0,41 с","0,78 с"
+Измерено,Клик,▲ Быстрее всех измеренных,"4,1 мс","77,2 мс","43,0 мс","32,6 мс","92,9 мс",не измерено,"6,9 мс","252,4 мс","316,8 мс"
+Измерено,Ввод текста,▲ Быстрее всех измеренных,"4,0 мс","43,7 мс","7,3 мс","15,6 мс","42,1 мс",не измерено,"12,3 мс","19,2 мс","108,2 мс"
+Измерено,Найти элемент и прочитать текст,▲ Быстрее всех измеренных,"1,6 мс","20,6 мс","2,5 мс","6,4 мс","39,7 мс",не измерено,"2,0 мс","7,7 мс","49,3 мс"
+Измерено,Выполнить JS,▼ Второе место; быстрее только chromedp,"0,61 мс","7,27 мс","2,19 мс","1,31 мс","7,26 мс",не измерено,"0,43 мс","1,25 мс","5,08 мс"
+Измерено,Переход на страницу,▲ Быстрее всех измеренных,11 мс,28 мс,15 мс,21 мс,26 мс,не измерено,21 мс,29 мс,26 мс
+Установка,Размер установки без браузера,▲ Меньше всех измеренных,"1,3 МБ","40,9 МБ","168,8 МБ","26,3 МБ","101,6 МБ",не измерено,"5,5 МБ","23,8 МБ","41,2 МБ"
+Установка,Прямые зависимости,"= Меньше всех, наравне с Playwright и chromedp",1,6,1 (Python),6 (npm),58,38 (npm),1 (Go),9,1 (selenium)
+Установка,Отдельный driver,"= Как Puppeteer, chromedp и DrissionPage",нет,"да: chromedriver, geckodriver… (их скачивает Selenium Manager)",нет; скачивает свои браузеры,нет,chromedriver; в режиме CDP не нужен,нет; работает внутри браузера,нет,нет,"да, через Selenium"
+Охват,Языки,▼ Нативно только Python,"Python нативно; Node.js, Rust, Go, Java и C# через CDP","Java, Python, C#, Ruby, JavaScript","JavaScript, TypeScript, Python, Java, .NET","JavaScript, TypeScript",Python,"JavaScript, TypeScript",Go,Python,Python
+Охват,Браузеры,"▼ Только Chromium: без Firefox, Safari и WebKit","Chrome, Chromium, Edge","Chrome, Edge, Firefox, Safari","Chromium, Firefox, WebKit","Chrome, Firefox","Chrome, Edge, Firefox, Safari","Chrome, Edge, Electron, Firefox; WebKit экспериментально","Chrome, Chromium","Chrome, Edge","Chrome, Firefox"
+Охват,Системы,▼ macOS пока не проверен,"Linux, Windows (macOS не проверен)","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows"
+Возможности,Async,= Как Playwright и Puppeteer,да (vigia.aio),нет (синхронный API в Python),да,да,"да, в режиме CDP",своя очередь команд,goroutines,нет,нет
+Возможности,Перехват сети,"= Как Playwright, Puppeteer, Cypress и chromedp",да,"да, через WebDriver BiDi",да,да,"да, в режиме CDP",да,да,только прослушивание,нет (только через Selenium)
+Возможности,HAR,▲ Записывают и воспроизводят только Vigia и Playwright,запись и воспроизведение,нет,запись и воспроизведение,нет,нет,нет,нет,нет,нет
+Возможности,Recorder,"= Как Playwright, SeleniumBase и Selenium IDE",vigia-gravar,Selenium IDE (расширение),codegen,экспорт из Recorder в Chrome DevTools,Recorder Mode,Cypress Studio,нет,нет,нет
+Возможности,Test runner,"= pytest, как SeleniumBase и pytest-playwright",плагин pytest,встроенный в язык,"Playwright Test, pytest-playwright",своего нет,"pytest, pynose, behave",свой,встроенный в язык,своего нет,своего нет
+Возможности,Эмуляция мобильных,"= Как Playwright, Puppeteer и chromedp",да,"да, в Chrome",да,да,да,только размер экрана,да,только user agent,нет (только через Selenium)
+Проект,Последняя версия,"▼ Молодой проект, мало версий",0.5.3 (2026-12-25),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
+Проект,Кто поддерживает,"▼ Новый проект, сообщества пока нет",новый проект,Selenium Project,Microsoft,Google,Michael Mintz,Cypress.io,сообщество,g1879,"Michael Herrmann; по словам автора, поддержки мало"
+Проект,Лицензия,"= Та же лицензия, что у SeleniumBase, Cypress, chromedp и Helium",MIT,Apache-2.0,Apache-2.0,Apache-2.0,MIT,MIT,MIT,личное и учебное использование; коммерческое только с разрешения,MIT

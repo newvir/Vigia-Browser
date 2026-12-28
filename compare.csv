@@ -1,0 +1,25 @@
+﻿,Point,Vigia's result,Vigia,Selenium,Playwright,Puppeteer,SeleniumBase,Cypress,chromedp,DrissionPage,Helium
+Measured,Idle RAM,▲ Lowest of all measured,163 MB,406 MB,300 MB,400 MB,433 MB,not measured,391 MB,473 MB,455 MB
+Measured,Peak on a heavy page,▲ Lowest of all measured,332 MB,574 MB,473 MB,571 MB,616 MB,not measured,553 MB,639 MB,620 MB
+Measured,Processes when idle,= Tied for fewest with Playwright,6,11,6,11,11,not measured,13,14,11
+Measured,Start the browser,▲ Fastest of all measured,0.08 s,0.50 s,0.50 s,0.29 s,0.42 s,not measured,0.28 s,0.41 s,0.78 s
+Measured,Click,▲ Fastest of all measured,4.1 ms,77.2 ms,43.0 ms,32.6 ms,92.9 ms,not measured,6.9 ms,252.4 ms,316.8 ms
+Measured,Type,▲ Fastest of all measured,4.0 ms,43.7 ms,7.3 ms,15.6 ms,42.1 ms,not measured,12.3 ms,19.2 ms,108.2 ms
+Measured,Find element and read text,▲ Fastest of all measured,1.6 ms,20.6 ms,2.5 ms,6.4 ms,39.7 ms,not measured,2.0 ms,7.7 ms,49.3 ms
+Measured,Run JS,▼ Second; only chromedp is faster,0.61 ms,7.27 ms,2.19 ms,1.31 ms,7.26 ms,not measured,0.43 ms,1.25 ms,5.08 ms
+Measured,Navigate to a page,▲ Fastest of all measured,11 ms,28 ms,15 ms,21 ms,26 ms,not measured,21 ms,29 ms,26 ms
+Install,"Install size, without the browser",▲ Lowest of all measured,1.3 MB,40.9 MB,168.8 MB,26.3 MB,101.6 MB,not measured,5.5 MB,23.8 MB,41.2 MB
+Install,Direct dependencies,= Tied for fewest with Playwright and chromedp,1,6,1 (Python),6 (npm),58,38 (npm),1 (Go),9,1 (selenium)
+Install,Separate driver,"= Like Puppeteer, chromedp and DrissionPage",no,"yes: chromedriver, geckodriver… (Selenium Manager downloads them)",no; downloads its own browsers,no,chromedriver; CDP mode skips it,no; runs inside the browser,no,no,"yes, through Selenium"
+Reach,Languages,▼ Only Python is native,"Python native; Node.js, Rust, Go, Java and C# over CDP","Java, Python, C#, Ruby, JavaScript","JavaScript, TypeScript, Python, Java, .NET","JavaScript, TypeScript",Python,"JavaScript, TypeScript",Go,Python,Python
+Reach,Browsers,"▼ Chromium only: no Firefox, Safari or WebKit","Chrome, Chromium, Edge","Chrome, Edge, Firefox, Safari","Chromium, Firefox, WebKit","Chrome, Firefox","Chrome, Edge, Firefox, Safari","Chrome, Edge, Electron, Firefox; WebKit experimental","Chrome, Chromium","Chrome, Edge","Chrome, Firefox"
+Reach,Operating systems,▼ macOS not tested yet,"Linux, Windows (macOS not tested)","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows"
+Features,Async,= Like Playwright and Puppeteer,yes (vigia.aio),no (sync API in Python),yes,yes,"yes, in CDP mode",its own command queue,goroutines,no,no
+Features,Network interception,"= Like Playwright, Puppeteer, Cypress and chromedp",yes,"yes, through WebDriver BiDi",yes,yes,"yes, in CDP mode",yes,yes,listen only,no (only through Selenium)
+Features,HAR,▲ Only Vigia and Playwright record and replay,records and replays,no,records and replays,no,no,no,no,no,no
+Features,Recorder,"= Like Playwright, SeleniumBase and Selenium IDE",vigia-gravar,Selenium IDE (extension),codegen,Chrome DevTools Recorder exports,Recorder Mode,Cypress Studio,no,no,no
+Features,Test runner,"= pytest, like SeleniumBase and pytest-playwright",pytest plugin,the language's own,"Playwright Test, pytest-playwright",none of its own,"pytest, pynose, behave",its own,the language's own,none of its own,none of its own
+Features,Mobile emulation,"= Like Playwright, Puppeteer and chromedp",yes,"yes, in Chrome",yes,yes,yes,viewport size only,yes,user agent only,no (only through Selenium)
+Project,Latest release,▼ Young project with few releases,0.5.3 (2026-12-25),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
+Project,Maintained by,"▼ New project, no community yet",new project,Selenium Project,Microsoft,Google,Michael Mintz,Cypress.io,community,g1879,"Michael Herrmann; little maintenance, per the author"
+Project,License,"= Same license as SeleniumBase, Cypress, chromedp and Helium",MIT,Apache-2.0,Apache-2.0,Apache-2.0,MIT,MIT,MIT,personal and study use; commercial only with permission,MIT

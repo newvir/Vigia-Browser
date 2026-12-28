@@ -1,0 +1,25 @@
+﻿,Punkt,Ergebnis von Vigia,Vigia,Selenium,Playwright,Puppeteer,SeleniumBase,Cypress,chromedp,DrissionPage,Helium
+Gemessen,RAM im Leerlauf,▲ Am niedrigsten von allen gemessenen,163 MB,406 MB,300 MB,400 MB,433 MB,nicht gemessen,391 MB,473 MB,455 MB
+Gemessen,Spitze auf einer schweren Seite,▲ Am niedrigsten von allen gemessenen,332 MB,574 MB,473 MB,571 MB,616 MB,nicht gemessen,553 MB,639 MB,620 MB
+Gemessen,Prozesse im Leerlauf,= Gleichauf mit Playwright bei den wenigsten,6,11,6,11,11,nicht gemessen,13,14,11
+Gemessen,Browser starten,▲ Am schnellsten von allen gemessenen,"0,08 s","0,50 s","0,50 s","0,29 s","0,42 s",nicht gemessen,"0,28 s","0,41 s","0,78 s"
+Gemessen,Klicken,▲ Am schnellsten von allen gemessenen,"4,1 ms","77,2 ms","43,0 ms","32,6 ms","92,9 ms",nicht gemessen,"6,9 ms","252,4 ms","316,8 ms"
+Gemessen,Tippen,▲ Am schnellsten von allen gemessenen,"4,0 ms","43,7 ms","7,3 ms","15,6 ms","42,1 ms",nicht gemessen,"12,3 ms","19,2 ms","108,2 ms"
+Gemessen,Element finden und Text lesen,▲ Am schnellsten von allen gemessenen,"1,6 ms","20,6 ms","2,5 ms","6,4 ms","39,7 ms",nicht gemessen,"2,0 ms","7,7 ms","49,3 ms"
+Gemessen,JS ausführen,▼ Zweiter; nur chromedp ist schneller,"0,61 ms","7,27 ms","2,19 ms","1,31 ms","7,26 ms",nicht gemessen,"0,43 ms","1,25 ms","5,08 ms"
+Gemessen,Seite aufrufen,▲ Am schnellsten von allen gemessenen,11 ms,28 ms,15 ms,21 ms,26 ms,nicht gemessen,21 ms,29 ms,26 ms
+Installation,Installationsgröße ohne Browser,▲ Am niedrigsten von allen gemessenen,"1,3 MB","40,9 MB","168,8 MB","26,3 MB","101,6 MB",nicht gemessen,"5,5 MB","23,8 MB","41,2 MB"
+Installation,Direkte Abhängigkeiten,= Gleichauf mit Playwright und chromedp am wenigsten,1,6,1 (Python),6 (npm),58,38 (npm),1 (Go),9,1 (selenium)
+Installation,Eigener Driver,"= Wie Puppeteer, chromedp und DrissionPage",nein,"ja: chromedriver, geckodriver… (lädt der Selenium Manager)",nein; lädt eigene Browser,nein,chromedriver; im CDP-Modus nicht nötig,nein; läuft im Browser,nein,nein,"ja, über Selenium"
+Reichweite,Sprachen,▼ Nur Python ist nativ,"Python nativ; Node.js, Rust, Go, Java und C# über CDP","Java, Python, C#, Ruby, JavaScript","JavaScript, TypeScript, Python, Java, .NET","JavaScript, TypeScript",Python,"JavaScript, TypeScript",Go,Python,Python
+Reichweite,Browser,"▼ Nur Chromium: kein Firefox, Safari oder WebKit","Chrome, Chromium, Edge","Chrome, Edge, Firefox, Safari","Chromium, Firefox, WebKit","Chrome, Firefox","Chrome, Edge, Firefox, Safari","Chrome, Edge, Electron, Firefox; WebKit experimentell","Chrome, Chromium","Chrome, Edge","Chrome, Firefox"
+Reichweite,Systeme,▼ macOS noch nicht getestet,"Linux, Windows (macOS nicht getestet)","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows"
+Funktionen,Async,= Wie Playwright und Puppeteer,ja (vigia.aio),nein (synchrone API in Python),ja,ja,"ja, im CDP-Modus",eigene Befehlswarteschlange,Goroutines,nein,nein
+Funktionen,Netzwerk abfangen,"= Wie Playwright, Puppeteer, Cypress und chromedp",ja,"ja, über WebDriver BiDi",ja,ja,"ja, im CDP-Modus",ja,ja,nur mithören,nein (nur über Selenium)
+Funktionen,HAR,▲ Nur Vigia und Playwright nehmen auf und spielen ab,aufnehmen und abspielen,nein,aufnehmen und abspielen,nein,nein,nein,nein,nein,nein
+Funktionen,Recorder,"= Wie Playwright, SeleniumBase und Selenium IDE",vigia-gravar,Selenium IDE (Erweiterung),codegen,Export aus dem Chrome-DevTools-Recorder,Recorder Mode,Cypress Studio,nein,nein,nein
+Funktionen,Test Runner,"= pytest, wie SeleniumBase und pytest-playwright",pytest-Plugin,der der Sprache,"Playwright Test, pytest-playwright",keiner eigener,"pytest, pynose, behave",eigener,der der Sprache,keiner eigener,keiner eigener
+Funktionen,Mobil-Emulation,"= Wie Playwright, Puppeteer und chromedp",ja,"ja, in Chrome",ja,ja,ja,nur Bildschirmgröße,ja,nur User Agent,nein (nur über Selenium)
+Projekt,Neueste Version,▼ Junges Projekt mit wenigen Versionen,0.5.3 (2026-12-25),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
+Projekt,Gepflegt von,"▼ Neues Projekt, noch keine Community",neues Projekt,Selenium Project,Microsoft,Google,Michael Mintz,Cypress.io,Community,g1879,Michael Herrmann; laut Autor wenig Pflege
+Projekt,Lizenz,"= Dieselbe Lizenz wie SeleniumBase, Cypress, chromedp und Helium",MIT,Apache-2.0,Apache-2.0,Apache-2.0,MIT,MIT,MIT,privat und zum Lernen; kommerziell nur mit Genehmigung,MIT
