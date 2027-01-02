@@ -29,6 +29,6 @@
 機能,Recorder,= Playwright、SeleniumBase、Selenium IDE と同じ,vigia-gravar,Selenium IDE（拡張機能）,codegen,Chrome DevTools Recorder から出力,Recorder Mode,Cypress Studio,なし,なし,なし
 機能,Test runner,= pytest。SeleniumBase、pytest-playwright と同じ,pytest プラグイン,言語標準のもの,"Playwright Test, pytest-playwright",独自のものなし,"pytest, pynose, behave",独自,言語標準のもの,独自のものなし,独自のものなし
 機能,モバイルエミュレーション,= Playwright、Puppeteer、chromedp と同じ,あり,あり（Chrome のみ）,あり,あり,あり,画面サイズのみ,あり,user agent のみ,なし（Selenium 経由のみ）
-プロジェクト,最新バージョン,▼ 新しいプロジェクトで、リリースはまだ少ない,0.6.0 (2027-01-01),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
+プロジェクト,最新バージョン,▼ 新しいプロジェクトで、リリースはまだ少ない,0.6.1 (2027-01-02),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
 プロジェクト,メンテナー,▼ 新しいプロジェクトで、コミュニティはまだない,新しいプロジェクト,Selenium Project,Microsoft,Google,Michael Mintz,Cypress.io,コミュニティ,g1879,Michael Herrmann。作者によるとメンテナンスは少なめ
 プロジェクト,ライセンス,= SeleniumBase、Cypress、chromedp、Helium と同じ,MIT,Apache-2.0,Apache-2.0,Apache-2.0,MIT,MIT,MIT,個人・学習用途。商用は許可が必要,MIT

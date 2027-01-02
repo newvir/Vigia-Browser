@@ -29,6 +29,6 @@ Recursos,HAR,▲ Só o Vigia e o Playwright gravam e reproduzem,grava e reproduz
 Recursos,Recorder,"= Como Playwright, SeleniumBase e Selenium IDE",vigia-gravar,Selenium IDE (extensão),codegen,Recorder do Chrome DevTools exporta,Recorder Mode,Cypress Studio,não,não,não
 Recursos,Test runner,"= pytest, como SeleniumBase e pytest-playwright",plugin do pytest,o da linguagem,"Playwright Test, pytest-playwright",nenhum próprio,"pytest, pynose, behave",próprio,o da linguagem,nenhum próprio,nenhum próprio
 Recursos,Emulação de celular,"= Como Playwright, Puppeteer e chromedp",sim,"sim, no Chrome",sim,sim,sim,só tamanho de tela,sim,só user agent,não (só pelo Selenium)
-Projeto,Última versão,"▼ Projeto novo, com poucas versões",0.6.0 (2027-01-01),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
+Projeto,Última versão,"▼ Projeto novo, com poucas versões",0.6.1 (2027-01-02),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
 Projeto,Quem mantém,"▼ Projeto novo, sem comunidade ainda",projeto novo,Selenium Project,Microsoft,Google,Michael Mintz,Cypress.io,comunidade,g1879,"Michael Herrmann; pouca manutenção, segundo o autor"
 Projeto,Licença,"= Mesma licença de SeleniumBase, Cypress, chromedp e Helium",MIT,Apache-2.0,Apache-2.0,Apache-2.0,MIT,MIT,MIT,uso pessoal e estudo; comercial só com autorização,MIT

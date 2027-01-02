@@ -29,6 +29,6 @@
 功能,Recorder,= 与 Playwright、SeleniumBase、Selenium IDE 相同,vigia-gravar,Selenium IDE（扩展）,codegen,Chrome DevTools Recorder 导出,Recorder Mode,Cypress Studio,无,无,无
 功能,Test runner,= pytest，与 SeleniumBase、pytest-playwright 相同,pytest 插件,语言自带的,"Playwright Test, pytest-playwright",没有自带,"pytest, pynose, behave",自带,语言自带的,没有自带,没有自带
 功能,手机模拟,= 与 Playwright、Puppeteer、chromedp 相同,有,有，仅 Chrome,有,有,有,只有屏幕尺寸,有,只有 user agent,无（只能通过 Selenium）
-项目,最新版本,▼ 新项目，版本还很少,0.6.0 (2027-01-01),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
+项目,最新版本,▼ 新项目，版本还很少,0.6.1 (2027-01-02),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
 项目,维护者,▼ 新项目，还没有社区,新项目,Selenium Project,Microsoft,Google,Michael Mintz,Cypress.io,社区,g1879,Michael Herrmann；作者称维护较少
 项目,许可证,= 与 SeleniumBase、Cypress、chromedp、Helium 相同,MIT,Apache-2.0,Apache-2.0,Apache-2.0,MIT,MIT,MIT,个人和学习使用；商用需授权,MIT
