@@ -219,6 +219,13 @@ def main():
     caso("proxy 'host:porta' sem esquema é usado", proxy_sem_esquema)
     caso("proxy sem porta, com senha, IPv6 e lista", formas_de_proxy)
     caso("extra_flags em texto, --blink-settings e --no-sandbox", juntar_flags)
+    def cofre_do_sistema():
+        """O padrão não usa o cofre (o login do perfil se perderia no cron), e a flag de quem quer o cofre vence."""
+        cofre = "--password-store=gnome-libsecret"
+        for preset in ("seguro", "leve"):
+            fs = [f for f in flags.montar(preset, extra=[cofre], sistema="linux") if f.startswith("--password-store")]
+            assert fs == ["--password-store=basic", cofre], fs  # no Chrome vale a última
+    caso("cofre de senhas: basic por padrão, e extra_flags vence", cofre_do_sistema)
     caso("js_heap_mb: sem teto no seguro, 256 no leve", teto_do_js)
     caso("página com 330 MB de JS não cai no preset padrão", pagina_pesada_nao_cai)
     caso("o mesmo perfil em dois navegadores avisa", perfil_aberto_duas_vezes)

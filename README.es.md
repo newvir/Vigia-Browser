@@ -125,7 +125,7 @@ Más casos, la tabla de excepciones y todos los tiempos por defecto: [Problemas 
 
 ## Sistemas y navegadores
 
-- **Linux:** probado (495 pruebas pasan, más las 36 de carga y fallos). WebGL viene desactivado para gastar menos; actívelo con `extra_flags=["--enable-unsafe-swiftshader"]`.
+- **Linux:** probado (496 pruebas pasan, más las 36 de carga y fallos). WebGL viene desactivado para gastar menos; actívelo con `extra_flags=["--enable-unsafe-swiftshader"]`.
 - **Windows:** probado. Las pruebas completas pasan en GitHub Actions y en una máquina Windows real.
 - **Navegadores:** Chrome y Chromium. Edge debería funcionar, pero no fue probado. Firefox y Safari no son compatibles.
 

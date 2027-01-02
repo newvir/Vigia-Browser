@@ -16,7 +16,11 @@ _DISABLE_FEATURES = [
     "CertificateTransparencyComponentUpdater",
 ]
 
-# Só serviços de fundo e telemetria: nada aqui enfraquece a segurança das páginas.
+# Serviços de fundo e telemetria: nada aqui enfraquece a segurança das páginas abertas.
+# --password-store=basic (Linux) e --use-mock-keychain (Mac) são outra coisa: o Chrome não usa o cofre de senhas do
+# sistema, e os cookies e senhas de um perfil guardado ficam no disco com uma chave fixa, conhecida. É de propósito: com
+# o cofre, um perfil gravado no desktop perde o login ao abrir no cron, por SSH ou no Docker (os cookies são apagados).
+# Quem quer o cofre no Linux passa extra_flags=["--password-store=gnome-libsecret"]: vale a última flag.
 ECO = [
     "--disable-gpu", "--disable-extensions", "--disable-dev-shm-usage",
     "--disable-background-networking", "--disable-component-update",

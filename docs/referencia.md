@@ -406,6 +406,25 @@ A RAM das quatro foi medida na mesma máquina com `python benchmarks/run.py --ru
 - **O que foi testado de verdade:** Linux e Windows. Todos os testes rodam nos dois sistemas no GitHub Actions
   (`.github/workflows/testes.yml`), e o Vigia também foi usado num Windows de verdade. O macOS ainda não foi testado.
 
+## Segurança
+
+- **Perfil guardado e sessão salva valem como senha.** No Linux, o Vigia abre o Chrome com `--password-store=basic`:
+  cookies e senhas de `perfil="pasta"` ficam no disco com uma chave fixa, que qualquer um conhece. O que protege é a
+  permissão da pasta (só o dono lê). Não copie, não envie para o git e não deixe em backup aberto. O mesmo vale para o
+  arquivo de `save_storage_state()` e para o HAR.
+- **Para usar o cofre do sistema (Linux com GNOME):** `Navegador(perfil="pasta", extra_flags=["--password-store=gnome-libsecret"])`,
+  sempre com a mesma flag. Abrir esse perfil sem ela, ou onde o cofre não existe (cron, SSH, Docker), **apaga os logins
+  salvos**. É por isso que o cofre não é o padrão.
+- **A porta de controle do Chrome dá acesso total** ao navegador: páginas, cookies e JavaScript. Mantenha em `127.0.0.1`,
+  nunca publique na rede, e nunca passe para `Navegador.conectar()` um endereço vindo de um usuário do seu serviço.
+  Numa máquina compartilhada, outro usuário local também pode achar essa porta.
+- **URLs de terceiros num servidor:** `nav.get()`, `nav.http` e `download()` abrem qualquer endereço http(s), inclusive
+  `localhost`, a rede interna e o endereço de metadados da nuvem, e seguem redirecionamentos. Se a URL vem de um usuário,
+  use uma lista de domínios permitidos e bloqueie a rede interna no firewall ou no container. Conferir só a primeira URL
+  não basta, porque o redirecionamento e o DNS podem levar a outro lugar.
+- **Preset "leve" só em sites confiáveis:** no Linux ele tira o sandbox do Chrome. Para páginas desconhecidas, use o
+  "seguro" e não rode como root.
+
 ## Docker
 
 ```dockerfile
