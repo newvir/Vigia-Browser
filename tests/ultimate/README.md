@@ -37,7 +37,7 @@ python tests/ultimate/rodar.py --chrome CAMINHO --saida nova --comparar anterior
 
 ## Saída
 
-Em `--saida` (padrão `tests/ultimate/reports`):
+Em `--saida` (padrão `relatorio-suite`, que o git ignora). Não grave em `tests/ultimate/reports` sem querer: o site lê de lá.
 
 - `json/T0xx.json`: ambiente (versões do Vigia, Python e Chrome, sistema, processador, RAM), critérios, métricas,
   latências (média, p50, p95, p99), amostras de memória do Python e do Chrome, CPU, threads, ouvintes, filas, comandos

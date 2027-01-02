@@ -24,6 +24,7 @@
  "copiar": "复制",
  "copiado": "已复制",
  "copiar_erro": "请手动选择复制",
+ "pular": "跳到正文",
  "instalar": "安装",
  "lead": "<b>几乎没有负担</b>的浏览器自动化。你的代码通过 CDP 直接与 Chrome 通信，中间什么都没有。",
  "st_ram": "空闲",
@@ -32,7 +33,7 @@
  "alt_heroi": "双臂交叉的 Vigia 吉祥物：黑色长发、带骷髅的皮帽、疲惫的眼神和小恶魔尾巴",
  "num_h": "真正的轻量",
  "num_lead": "整个浏览器空闲时只占 163 MB。一次点击 4.1 ms。",
- "ficha": "Linux (Ubuntu 24.04) · Xeon 2.1 GHz，4 核 · 16 GB · Chrome 159 · Vigia 0.5.0，seguro 预设（默认） · Python 3.13 · RAM：Python + Chrome 的 PSS · 10 次运行的中位数",
+ "ficha": "Linux (Ubuntu 24.04) · Xeon 2.1 GHz，4 核 · 16 GB · Chrome 159 · Vigia 0.5.0，默认预设 seguro（葡萄牙语“安全”） · Python 3.13 · RAM：Python + Chrome 的 PSS · 10 次运行的中位数 · 2026-12-24 用 0.5.0 测得；当前版本是 {versao}。12-25 在机器更繁忙时复测 0.5.2，结果为 161 MB、每次点击 6.2 ms。",
  "alt_crono": "吉祥物打着哈欠，手里拿着秒表",
  "grande_sub": "每次点击",
  "cifras": [
@@ -62,7 +63,7 @@
    ""
   ],
   [
-   "4.0 ms",
+   "4.1 ms",
    "输入",
    ""
   ],
@@ -83,7 +84,7 @@
   ],
   [
    "143 MB",
-   "空闲内存（leve 预设）",
+   "空闲内存（可选的 leve“轻量”预设）",
    ""
   ]
  ],
@@ -204,7 +205,7 @@
  "p_inicio": "快速开始",
  "p_receitas": "示例",
  "p_ref": "速查",
- "subir_txt": "Headless shell：<code>vigia-instalar</code>，或 <code>npx @puppeteer/browsers install chrome-headless-shell@stable</code> 并让 <code>VIGIA_CHROME</code> 指向该二进制文件。脚本用 leve preset 的 flags 启动浏览器，CDP 在 9222 端口。",
+ "subir_txt": "Headless shell：<code>vigia-instalar</code>，或 <code>npx @puppeteer/browsers install chrome-headless-shell@stable</code> 并让 <code>VIGIA_CHROME</code> 指向该二进制文件。脚本用 leve 预设的 flags 启动浏览器，CDP 在 9222 端口。这个预设会关闭站点隔离，在 Linux 上还会关闭 Chrome 的 sandbox：只打开你信任的网站。",
  "sistema": "系统",
  "rode_com": "运行方式",
  "aviso": "<b>9222 端口可以完全控制浏览器。</b>Chrome 只监听 127.0.0.1；不要把这个端口暴露到网络。",
@@ -319,12 +320,13 @@
  "leg_menos": "更差",
  "leg_igual": "相近",
  "leg_nm": "没有可比较的测量",
- "cmp_ficha": "全部在同一台机器上用 benchmarks/run.py 测量，每个工具使用其默认浏览器（Chrome 159）：Vigia 0.5.0 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4。Cypress 未测量：测试机器上无法下载它的二进制文件。Linux (Ubuntu 24.04) · Xeon 2.1 GHz，4 核 · 16 GB · Python 3.13 · RAM：整个进程树的 PSS（运行时 + driver + Chrome）· 10 次运行的中位数。带离散度的 JSON 和 CSV 在仓库的 benchmarks/resultados 文件夹中。",
+ "cmp_ficha": "全部在同一台机器上用 benchmarks/run.py 测量，Chrome 159，分两种方式。各自的默认浏览器：Vigia 和 Playwright 使用精简的 chrome-headless-shell，其他工具使用完整版 Chrome，它本身就更重。同一浏览器：全部使用 chrome-headless-shell，只比较库本身（DrissionPage 无法在其上运行）。各工具的操作并不完全相同：点击前，Playwright 会等待元素可见、静止且可用；Vigia 0.5.0 一次性插入文本，不会为每个字母触发 keydown。版本：Vigia 0.5.0 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4。Cypress 未测量：测试机器上无法下载它的二进制文件。Linux (Ubuntu 24.04) · Xeon 2.1 GHz，4 核 · 16 GB · Python 3.13 · RAM：整个进程树的 PSS（运行时 + driver + Chrome）· 10 次运行的中位数。带离散度的 JSON 和 CSV 在仓库的 benchmarks/resultados 文件夹中。",
  "cmp_fontes": "版本、许可证和依赖来自 PyPI、npm 和 Go 模块代理，查询日期 2026-12-24。只计直接依赖，不含 extras。",
  "cmp_fora": "未列入表格：pyppeteer（最后版本 2024 年 2 月；项目本身推荐 Playwright）和 undetected-chromedriver（最后版本 2024 年 2 月，没有积极维护）。",
  "cmp_outros_nm": "其他：未测量",
  "cmp": {
-  "g_med": "实测",
+  "g_med": "实测：各自使用默认浏览器",
+  "g_shell": "实测：全部使用 chrome-headless-shell",
   "g_inst": "安装",
   "g_alc": "覆盖范围",
   "g_rec": "功能",
@@ -362,7 +364,7 @@
   "v_sel_mais": "优于 Selenium；其他工具未测量",
   "v_sel_menos": "不如 Selenium；其他工具未测量",
   "v_nm": "其他工具没有测量",
-  "v_deps": "与 Playwright、chromedp 并列最少",
+  "v_deps": "与 Playwright、chromedp、Helium 并列最少",
   "v_driver": "与 Puppeteer、chromedp、DrissionPage 相同",
   "v_langs": "只有 Python 是原生",
   "v_browsers": "仅 Chromium：不支持 Firefox、Safari、WebKit",
@@ -390,13 +392,14 @@
   "vigia_langs": "Python 原生；Node.js、Rust、Go、Java、C# 通过 CDP",
   "cy_browsers": "Chrome、Edge、Electron、Firefox；WebKit 实验性",
   "vigia_os": "Linux、Windows（macOS 未测试）",
+  "vigia_browsers": "Chrome、Chromium（Edge 未测试）",
   "yes_aio": "有（vigia.aio）",
   "sel_async": "无（Python 中为同步 API）",
   "sb_cdp": "有，在 CDP 模式下",
   "cy_async": "自己的命令队列",
   "go_async": "goroutines",
   "sel_net": "有，通过 WebDriver BiDi",
-  "dp_listen": "只能监听",
+  "dp_listen": "可监听、可按 URL 屏蔽；不能修改",
   "no_own": "无（只能通过 Selenium）",
   "har_both": "录制和回放",
   "sel_ide": "Selenium IDE（扩展）",
@@ -415,6 +418,10 @@
   "r_nav": "导航到页面",
   "r_ram_leve": "空闲内存（leve 预设）",
   "v_menor": "所有已测工具中最低",
+  "v_ram": "已测工具中最低；除 Playwright 外，其他工具都用完整版 Chrome",
+  "v_sh_ram": "第二；只有 chromedp 更少",
+  "v_sh_proc": "与几乎所有工具并列",
+  "v_sh_start": "与 chromedp 基本持平",
   "v_rapido": "所有已测工具中最快",
   "v_proc": "与 Playwright 并列最少",
   "v_find": "接近最快的 chromedp 和 Playwright",
@@ -427,7 +434,7 @@
  "compat": [
   [
    "浏览器",
-   "Chrome、Chromium 和 Edge。默认：chrome-headless-shell。"
+   "Chrome 和 Chromium。Edge 应该可用，但未测试。默认：chrome-headless-shell。"
   ],
   [
    "Firefox 和 WebKit",
@@ -451,15 +458,15 @@
   ],
   [
    "Presets",
-   "leve：2 个进程，Linux 上无 sandbox。seguro：保留 Chrome 的 sandbox。"
+   "seguro（“安全”，默认）：保留 Chrome 的 sandbox，每个标签页一个进程。来自其他网站的 iframe 只有在完整版 Chrome 中才有独立进程，在 chrome-headless-shell 中没有。在 Linux 上以 root 运行时，Chrome 只能在无 sandbox 下启动。leve（“轻量”）：2 个进程，没有站点隔离，在 Linux 上也没有 sandbox；只用于你信任的网站。"
   ],
   [
-   "leve preset 下的标签页",
+   "leve 预设下的标签页",
    "共用一个渲染进程。"
   ],
   [
    "V8 调优",
-   "默认开启 --optimize-for-size。Navegador(js_compacto=False) 可关闭。"
+   "仅限 leve 预设：开启 --optimize-for-size。Navegador(preset=\"leve\", js_compacto=False) 可关闭。"
   ],
   [
    "其他语言",
@@ -496,15 +503,15 @@
  "f_nav": "默认浏览器",
  "f_cmd": "命令",
  "f_pytest": "pytest",
- "f_pytest_v": "aba 和 navegador fixtures",
+ "f_pytest_v": "aba（标签页）和 navegador（浏览器）fixtures",
  "alt_sumi_b": "用墨汁画的 Vigia 吉祥物，穿着长外套和靴子",
  "n_ficha": "简介",
  "n_como": "工作原理",
  "n_versoes": "版本",
  "como_h": "它如何与 Chrome 通信",
  "como_script": "你的脚本",
- "como_fim": "2 个进程 · 空闲 143 MB",
- "pecas_h": "轻量浏览器的三个部分",
+ "como_fim": "默认：6 个进程，空闲 163 MB · leve 预设：2 个进程，143 MB",
+ "pecas_h": "可选的 leve（“轻量”）预设的三个部分",
  "alt_sumi_a": "用墨汁画的 Vigia 吉祥物，回头看",
  "p1_h": "chrome-headless-shell",
  "p1": [
@@ -512,19 +519,19 @@
   "磁盘：281 MB，只保留 en-US 和 pt-BR 时 234 MB。",
   "下载：132 MB，或 103 MB。"
  ],
- "p2_h": "leve preset 的 flags",
- "p2_linux": "（Linux）",
+ "p2_h": "leve 预设的 flags（不是默认）",
+ "p2_linux": "（Linux；会去掉 sandbox）",
  "p3_h": "V8 调优",
- "p3_pico": "重型页面峰值：272 MB。",
+ "p3_pico": "--optimize-for-size：仅限 leve 预设。重型页面峰值：272 MB（默认预设为 332 MB）。",
  "mods_h": "包的模块",
  "mods": [
   "Navegador、Tab、Element、By、Keys 和异常",
   "网络、模拟、HAR、会话、键盘、鼠标和 shadow DOM",
   "与浏览器的 WebSocket 连接",
-  "leve 和 seguro presets",
+  "预设：seguro（“安全”，默认）和 leve（“轻量”）",
   "async 版本",
-  "vigia-gravar",
-  "vigia-instalar",
+  "vigia-gravar，脚本录制器",
+  "vigia-instalar，下载浏览器",
   "pytest fixtures",
   "定位器、自动等待和 expect()",
   "隔离的上下文和弹出窗口",
@@ -536,7 +543,8 @@
   "网络、wait、模拟、会话、drag and drop、upload、shadow DOM。",
   "Windows、async、HAR、recorder 和 pytest 插件。",
   "改名为 vigia-browser，import vigia。",
-  "自动等待的定位器、上下文、带浏览器会话的 HTTP、结构化提取和 36 个测试的测试套件。直到 0.5.4，包含评审中要求的修复。"
+  "自动等待的定位器、上下文、带浏览器会话的 HTTP、结构化提取和 36 个测试的测试套件。直到 0.5.4，包含评审中要求的修复。",
+  "打开的 alert 不再卡住命令，真实的按键事件，跨站 iframe，编辑器类型提示，以及 20 个方面的审查。"
  ],
  "e_title": "页面未找到 · Vigia",
  "e_h": "这个页面不存在",
@@ -582,7 +590,7 @@
  "vps": [
   [
    "1 GB",
-   "1 到 2 个标签页，一次跑一个自动化，用 leve 预设，能屏蔽图片就屏蔽。"
+   "1 到 2 个标签页，一次跑一个自动化，用 leve 预设（只限信任的网站），能屏蔽图片就屏蔽。"
   ],
   [
    "2 GB",
@@ -593,5 +601,5 @@
    "更高的并发，按你自己页面的实测来定。"
   ]
  ],
- "vps_nota": "测试页面下 Chrome 的峰值：10 个标签页 {a10}，30 个 {a30}，50 个 {a50}。"
+ "vps_nota": "测试页面下 Chrome 的峰值：10 个标签页 {a10}，30 个 {a30}，50 个 {a50}。重型页面则不同：50 个标签页同时加载时，Chrome 达到 7.6 GB，6,242 次导航中有 58 次超时。"
 }

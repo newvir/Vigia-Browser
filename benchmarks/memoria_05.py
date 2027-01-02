@@ -3,7 +3,7 @@
 
     python benchmarks/memoria_05.py --chrome CAMINHO --saida benchmarks/resultados/memoria_05.json
 
-Mede o processo Python (RSS) e o Chrome inteiro (PSS) antes e depois de:
+Mede o processo Python (RSS) e o Chrome inteiro (PSS no Linux, USS no Windows e no Mac) antes e depois de:
 - 2.000 ações com localizadores (get_by_role, get_by_label, fill, click, expect);
 - 500 pedidos HTTP com a sessão do navegador;
 - 100 contextos abertos e fechados, cada um com 2 abas.
@@ -13,6 +13,7 @@ import argparse, gc, http.server, json, os, platform, subprocess, sys, threading
 import psutil
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from _memoria import avisar, mem_bytes  # noqa: E402
 import vigia  # noqa: E402
 from vigia import Navegador, expect  # noqa: E402
 
@@ -44,11 +45,7 @@ def pss(nav):
     except psutil.Error:
         return None
     for p in procs:
-        try:
-            m = p.memory_full_info()
-            tot += getattr(m, "pss", m.rss)
-        except psutil.Error:
-            pass
+        tot += mem_bytes(p)
     return round(tot / 2**20, 1)
 
 
@@ -108,6 +105,7 @@ def main():
     with open(a.saida, "w", encoding="utf-8") as f:
         json.dump(r, f, indent=1, ensure_ascii=False)
     print(json.dumps(r, indent=1, ensure_ascii=False))
+    avisar()
 
 
 if __name__ == "__main__":

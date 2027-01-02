@@ -17,8 +17,10 @@ import subprocess, sys, threading, time
 import psutil
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
-sys.path.insert(0, os.path.dirname(AQUI))  # para usar o vigia da pasta do repositório
+sys.path.insert(0, RAIZ)  # para usar o vigia da pasta do repositório
+from _memoria import aproximados, avisar, mem_mb  # noqa: E402
 import paginas  # noqa: E402
 
 METRICAS = ["abrir_s", "parado_mb", "parado_runtime_mb", "parado_driver_mb", "parado_chrome_mb", "procs",
@@ -42,17 +44,6 @@ LIBS = {
 
 
 # ---------------------------------------------------------------- medição de processos
-def _mem(p):
-    try:
-        m = p.memory_full_info()
-        return getattr(m, "pss", None) or m.uss
-    except psutil.Error:
-        try:
-            return p.memory_info().rss
-        except psutil.Error:
-            return 0
-
-
 def arvore(pid):
     try:
         r = psutil.Process(pid)
@@ -76,7 +67,7 @@ def memoria(raiz):
     out = {"runtime": 0.0, "driver": 0.0, "chrome": 0.0, "procs": 0}
     for p in arvore(raiz):
         t = _tipo(p, raiz)
-        out[t] += _mem(p) / 2**20
+        out[t] += mem_mb(p)
         out["procs"] += t == "chrome"
     out["total"] = out["runtime"] + out["driver"] + out["chrome"]
     return out
@@ -94,6 +85,17 @@ def cpu(raiz, seg):
     a = soma(); time.sleep(seg); return (soma() - a) / seg * 100
 
 
+# Tudo o que um medidor abre herda esta variável: é assim que o benchmark sabe quais navegadores são dele.
+MARCA = "VIGIA_BENCH_RODADA"
+
+
+def _do_benchmark(pid):
+    try:
+        return psutil.Process(pid).environ().get(MARCA) == str(os.getpid())
+    except (psutil.Error, OSError):
+        return False
+
+
 def _navegadores():
     """PIDs de navegadores rodando na máquina (qualquer dono do processo)."""
     out = set()
@@ -109,12 +111,14 @@ def _navegadores():
 
 def _matar_sobras(antes):
     """Alguns medidores deixam o navegador aberto fora da árvore de processos (o DrissionPage faz isso quando falha).
-    Um navegador sobrando divide as páginas compartilhadas e baixa o PSS de quem é medido depois, então fecha."""
+    Um navegador sobrando divide as páginas compartilhadas e baixa o PSS de quem é medido depois, então fecha.
+    Só os que o benchmark abriu: um navegador seu, ou uma aba nova nele, aberto no meio da medição não é tocado."""
+    novos = lambda: {x for x in _navegadores() - antes if _do_benchmark(x)}  # noqa: E731
     fim = time.monotonic() + 3  # dá tempo de quem está fechando normalmente terminar
-    while _navegadores() - antes and time.monotonic() < fim:
+    while novos() and time.monotonic() < fim:
         time.sleep(0.1)
     sobras = []
-    for x in _navegadores() - antes:
+    for x in novos():
         try:
             sobras.append(psutil.Process(x))
         except psutil.Error:
@@ -124,15 +128,30 @@ def _matar_sobras(antes):
             q.kill()
         except psutil.Error:
             pass
+    psutil.wait_procs(sobras, timeout=3)  # o kill volta antes de o processo sair de verdade
     return len(sobras)
 
 
-def uma_rodada(cmd, env):
+def uma_rodada(cmd, env, prazo=600):
     antes = _navegadores()
+    env = dict(env, **{MARCA: str(os.getpid())})
     p = subprocess.Popen(cmd, cwd=AQUI, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE, text=True, bufsize=1, encoding="utf-8", errors="replace")
     r, pico, para, err = {}, [0.0], threading.Event(), []
-    threading.Thread(target=lambda: err.extend(p.stderr), daemon=True).start()
+    le_erros = threading.Thread(target=lambda: err.extend(p.stderr), daemon=True)
+    le_erros.start()
+    passou = threading.Event()
+
+    def estourou():  # um medidor travado não pode segurar o benchmark inteiro: encerra a árvore dele
+        passou.set()
+        for q in arvore(p.pid)[::-1]:
+            try:
+                q.kill()
+            except psutil.Error:
+                pass
+    relogio = threading.Timer(prazo, estourou)
+    relogio.daemon = True
+    relogio.start()
 
     def amostrar():
         while not para.is_set():
@@ -156,7 +175,10 @@ def uma_rodada(cmd, env):
                 continue
             p.stdin.write("GO\n"); p.stdin.flush()
         p.wait(60)
+    except OSError:  # o medidor morreu no meio de uma marca: o erro útil é o do stderr dele, logo abaixo
+        pass
     finally:
+        relogio.cancel()
         para.set()
         for q in arvore(p.pid)[::-1]:
             try:
@@ -166,7 +188,10 @@ def uma_rodada(cmd, env):
         n = _matar_sobras(antes)
         if n:
             print(f"    (fechei {n} processos de navegador que o medidor deixou abertos)", flush=True)
+    if passou.is_set():
+        raise RuntimeError(f"passou do prazo de {prazo:g} s e foi encerrado")
     if "navegar_ms" not in r:
+        le_erros.join(5)
         raise RuntimeError("".join(err)[-1000:] or "o medidor terminou sem resultado")
     return r
 
@@ -199,6 +224,13 @@ def _info_python(py, mod, dist):
         return None
 
 
+def _vigia_do_repositorio():
+    """Versão e tamanho do vigia desta pasta (com a dependência dele), que é o medido quando não há --python vigia=."""
+    import vigia
+    return {"versao": vigia.__version__,
+            "mb": round(tamanho_pasta(os.path.join(RAIZ, "vigia")) + tamanho_python("websocket-client"), 1)}
+
+
 def preparar(args):
     """Monta a lista de bibliotecas que dá para medir nesta máquina."""
     libs, pulados = {}, {}
@@ -208,12 +240,14 @@ def preparar(args):
             continue
         if mod:
             py = pythons.get(nome) or pythons.get(nome.split("-")[0]) or sys.executable
-            inf = _info_python(py, mod, dist)
+            deste = mod == "vigia" and py == sys.executable
+            inf = _vigia_do_repositorio() if deste else _info_python(py, mod, dist)
             if inf is None:
                 pulados[nome] = f"não instalado (pip install {dist})"; continue
             libs[nome] = {"cmd": [py, os.path.join(AQUI, arq)], "versao": inf["versao"], "instalacao_mb": inf["mb"]}
-            if nome == "vigia-leve":
-                libs[nome]["env"] = {"VIGIA_PRESET": "leve"}
+            libs[nome]["env"] = {"VIGIA_PRESET": "leve"} if nome == "vigia-leve" else {}
+            if deste:  # sem isto o medidor importaria o vigia instalado no Python, que pode ser outra versão
+                libs[nome]["env"]["PYTHONPATH"] = os.pathsep.join(filter(None, [RAIZ, os.environ.get("PYTHONPATH")]))
         elif nome == "puppeteer":
             node = shutil.which("node")
             nm = args.node_modules or os.path.join(AQUI, "node_modules")
@@ -303,6 +337,29 @@ def maquina(versoes):
     return info
 
 
+def medir_rodadas(libs, modo, env0, runs, aquecer, prazo):
+    """Mede em ordem intercalada: uma rodada de cada biblioteca por vez, começando cada volta por uma diferente. Se a
+    máquina ficar mais lenta no meio, todas pagam por isso, e não só a que estava sendo medida naquela hora.
+    Devolve (rodadas brutas por biblioteca, erro por biblioteca). Quem falha numa rodada medida sai das seguintes."""
+    brutos, erros, nomes = {n: [] for n in libs}, {}, list(libs)
+    for i in range(-aquecer, runs):
+        giro = i % len(nomes) if nomes else 0
+        for nome in nomes[giro:] + nomes[:giro]:
+            if nome in erros:
+                continue
+            try:
+                r = uma_rodada(libs[nome]["cmd"], dict(env0, **libs[nome].get("env", {})), prazo)
+            except Exception as e:  # noqa: BLE001
+                if i >= 0:  # no aquecimento não conta: a rodada medida mostra o erro se ele continuar
+                    erros[nome] = str(e)[-500:]
+                    print(f"[{modo}] {nome} ERRO: {erros[nome]}", flush=True)
+                continue
+            if i >= 0:
+                brutos[nome].append(r)
+                print(f"[{modo}] {nome} {i+1}/{runs}: parado {r['parado_mb']:.0f} MB, clique {r['clicar_ms']:.1f} ms", flush=True)
+    return brutos, erros
+
+
 def main():
     ap = argparse.ArgumentParser(description="Benchmark do Vigia contra outras bibliotecas.")
     ap.add_argument("--runs", type=int, default=10, help="rodadas medidas por biblioteca (padrão 10)")
@@ -316,6 +373,7 @@ def main():
     ap.add_argument("--python", action="append", metavar="LIB=CAMINHO",
                     help="usa outro Python para uma biblioteca (ex.: playwright=venvs/pw/bin/python); pode repetir")
     ap.add_argument("--saida", default=os.path.join(AQUI, "resultados"))
+    ap.add_argument("--prazo", type=float, default=600, help="segundos por rodada; um medidor travado é encerrado (padrão 600)")
     a = ap.parse_args()
     ja = _navegadores()
     if ja:
@@ -334,26 +392,18 @@ def main():
     for modo in modos:
         env0 = dict(os.environ, BENCH_BASE=base, BENCH_MODO=modo, BENCH_CHROME=chrome, BENCH_SHELL=shell,
                     BENCH_DRIVER=driver, NO_PROXY="127.0.0.1,localhost", PYTHONWARNINGS="ignore")
-        brutos, linhas = {}, []
-        for nome, lib in libs.items():
-            if modo == "shell" and lib.get("so_padrao"):
-                print(f"[{modo}] pulando {nome}: não roda no chrome-headless-shell", flush=True); continue
-            env = dict(env0, **lib.get("env", {}))
-            for _ in range(a.aquecer):
-                try:
-                    uma_rodada(lib["cmd"], env)
-                except Exception:
-                    pass
-            runs = []
-            for i in range(a.runs):
-                try:
-                    r = uma_rodada(lib["cmd"], env); runs.append(r)
-                    print(f"[{modo}] {nome} {i+1}/{a.runs}: parado {r['parado_mb']:.0f} MB, clique {r['clicar_ms']:.1f} ms", flush=True)
-                except Exception as e:
-                    print(f"[{modo}] {nome} ERRO: {str(e)[-500:]}", flush=True); break
-            brutos[nome] = runs
+        linhas = []
+        aproximados.clear()
+        medir = {n: l for n, l in libs.items() if not (modo == "shell" and l.get("so_padrao"))}
+        for nome in libs.keys() - medir.keys():
+            print(f"[{modo}] pulando {nome}: não roda no chrome-headless-shell", flush=True)
+        brutos, erros = medir_rodadas(medir, modo, env0, a.runs, a.aquecer, a.prazo)
+        for nome, lib in medir.items():
+            runs = brutos[nome]
             l = {"biblioteca": nome, "versao": lib["versao"], "modo": modo, "rodadas": len(runs),
                  "instalacao_mb": lib["instalacao_mb"]}
+            if nome in erros:
+                l["erro"] = erros[nome]
             if runs:
                 for k in METRICAS:
                     e = resumo_estat([r[k] for r in runs])
@@ -362,7 +412,8 @@ def main():
                     l[k + "_min"], l[k + "_max"] = round(e["min"], 2), round(e["max"], 2)
             linhas.append(l)
         nomearq = os.path.join(a.saida, f"concorrentes_{modo}")
-        json.dump({"maquina": info, "modo": modo, "rodadas": a.runs, "pulados": pulados, "resumo": linhas,
+        json.dump({"maquina": info, "modo": modo, "rodadas": a.runs, "pulados": pulados,
+                   "ordem": "intercalada", "processos_medidos_por_rss": len(aproximados), "resumo": linhas,
                    "bruto": brutos}, open(nomearq + ".json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
         chaves = list(dict.fromkeys(k for l in linhas for k in l))
         with open(nomearq + ".csv", "w", newline="", encoding="utf-8") as f:
@@ -375,7 +426,11 @@ def main():
         for l in linhas:
             print(f"{l['biblioteca']:13}{fmt(l,'parado_mb'):>16}{fmt(l,'pesada_pico_mb'):>16}{fmt(l,'abrir_s',2):>16}"
                   f"{fmt(l,'clicar_ms',1):>18}{fmt(l,'achar_e_ler_ms',1):>16}{l['instalacao_mb'] or 0:>10.1f}")
+        for l in linhas:
+            if l["rodadas"] < a.runs:
+                print(f"ATENÇÃO: {l['biblioteca']} só tem {l['rodadas']} de {a.runs} rodadas: {l.get('erro', '')[-200:]}")
         print("Salvo em", nomearq + ".json e .csv", flush=True)
+        avisar()
     srv.shutdown()
 
 

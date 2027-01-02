@@ -22,6 +22,14 @@ python benchmarks/run.py --runs 10
 Cada número é a **mediana das rodadas** (padrão 10, mais 1 de aquecimento descartada).
 O JSON e o CSV trazem também o 1º e o 3º quartil e o mínimo e o máximo de cada medida.
 
+As rodadas são intercaladas: uma de cada biblioteca por vez, e cada volta começa por uma biblioteca diferente. Assim,
+se a máquina ficar mais lenta no meio, todas pagam por isso. Uma rodada que passa de `--prazo` segundos (padrão 600) é
+encerrada, a biblioteca sai das rodadas seguintes, e o motivo fica no campo `erro` do resultado.
+
+Os números guardados em `resultados/` são anteriores a isso e têm dois limites: cada biblioteca foi medida inteira antes
+da seguinte, e nem todas na mesma sessão (o Vigia e o Helium foram medidos de novo depois das outras; veja o campo
+`nota` do JSON). Diferenças pequenas entre duas bibliotecas, como as de menos de 1 ms, não querem dizer nada.
+
 As páginas são servidas por um servidor local (`paginas.py`), então a internet não interfere.
 
 ### Como cada biblioteca faz cada comando
@@ -77,9 +85,10 @@ e mais seguro. O Vigia checa visibilidade e se há algo por cima, mas não esper
 3. Para medir cada biblioteca num ambiente virtual próprio (instalação mais justa):
    `--python playwright=caminho/do/venv/bin/python` (pode repetir para cada uma).
 
-Resultados em `benchmarks/resultados/concorrentes_<modo>.json` e `.csv`.
+O Vigia medido é o desta pasta, mesmo que o Python tenha outra versão instalada. Para medir a instalada num ambiente
+virtual, use `--python vigia=caminho/do/venv/bin/python`.
 
-## O que não foi medido
+Resultados em `benchmarks/resultados/concorrentes_<modo>.json` e `.csv`.
 
 ## Estabilidade
 
@@ -131,6 +140,19 @@ outros medidores e avisa o `w_cypress.js` em cada ponto de medição por uma con
 - A RAM soma o Node que inicia o Cypress, o processo do Cypress e o navegador dele.
 - Uma rodada do Cypress demora bem mais que as outras (são cerca de 2.800 comandos do Cypress).
 
+## Conferência da 0.5.2
+
+`resultados/conferencia_052.json` traz o Vigia 0.5.2 e o chromedp medidos na mesma hora, no modo shell, com a máquina mais
+lenta que na tabela do README (chromedp com 6 rodadas, Vigia com 10):
+
+| | RAM parado | Pico | Clicar | Achar e ler | Executar JS |
+|---|---|---|---|---|---|
+| Vigia 0.5.2 | 160 MB | 332 MB | 5,3 ms | 2,5 ms | 1,0 ms |
+| chromedp | 150 MB | 316 MB | 6,1 ms | 2,2 ms | 0,5 ms |
+
+A RAM não mudou. O clique subiu 30% no Vigia e 21% no chromedp; achar e ler subiu 105% no Vigia e 45% no chromedp. Nessa
+medição, achar e ler e executar JS foram mais rápidos no chromedp.
+
 ## Resultados longos (0.5.1, ainda valem para a 0.5.2)
 
 Os arquivos estão em `resultados/`. Dois pontos da revisão da 0.5.1 pedem explicação:
@@ -153,6 +175,12 @@ Os arquivos estão em `resultados/`. Dois pontos da revisão da 0.5.1 pedem expl
 - Windows: o GitHub Actions roda os testes funcionais, não os benchmarks.
 
 ## Limites
+
+- O pico de RAM é o maior valor visto em leituras a cada 0,15 s, mais o tempo de ler a memória de cada processo. Um pico
+  mais curto que isso não aparece, e a leitura gasta CPU enquanto a página pesada carrega, igual para todas.
+- Como usuário comum no Linux, o kernel não deixa ler o PSS dos processos no sandbox do Chrome. O script usa o RSS
+  deles, que é maior, avisa no fim e guarda quantos foram em `processos_medidos_por_rss`. Só o Vigia roda com sandbox
+  nesse caso (os outros medidores passam `--no-sandbox`), então compare a RAM rodando como root.
 
 - Números de uma máquina de nuvem (Linux, 4 núcleos, 16 GB, sem GPU). Na sua máquina eles mudam; rode o script.
 - Como root no Linux, todos os navegadores rodam com `--no-sandbox` (o Chrome exige). Como usuário comum, o resultado do

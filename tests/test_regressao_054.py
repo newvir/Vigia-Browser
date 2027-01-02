@@ -18,6 +18,7 @@ sys.path.insert(0, RAIZ)
 sys.path.insert(0, os.path.join(AQUI, "ultimate"))
 from fixtures.proxy import ProxySenha  # noqa: E402
 from vigia import Navegador  # noqa: E402
+from vigia.cdp import CDPError  # noqa: E402
 from vigia.cliente_http import dominio_cookie_ok  # noqa: E402
 
 warnings.simplefilter("ignore", RuntimeWarning)
@@ -179,7 +180,7 @@ def main():
                 nav.get(f"http://a.test:{P}/")
             except Exception:  # noqa: BLE001
                 pass
-            assert px.recusas <= 3, f"o proxy recusou {px.recusas} vezes"
+            assert 1 <= px.recusas <= 3, f"o proxy recusou {px.recusas} vezes"  # 0 = nem chegou ao proxy
             assert time.monotonic() - t0 < 10
         finally:
             nav.quit()
@@ -499,7 +500,12 @@ def main():
             # Clique que abre a página pendurada e back() logo depois.
             nav.execute_script("location.href = '/pendura'")
             fim = time.monotonic() + 5
-            while "/pendura" not in nav.current_url and time.monotonic() < fim:
+            while time.monotonic() < fim:
+                try:
+                    if "/pendura" in nav.current_url:
+                        break
+                except CDPError:  # current_url roda JavaScript, e a troca de página derrubou o comando: tenta de novo
+                    pass
                 time.sleep(0.05)
             t0 = time.monotonic()
             nav.back(timeout=10)

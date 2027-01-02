@@ -17,6 +17,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 sys.path.insert(0, os.path.dirname(AQUI))
 import paginas  # noqa: E402
+from _memoria import avisar, mem_mb as _mem  # noqa: E402
 import vigia  # noqa: E402
 from vigia import By, Navegador  # noqa: E402
 
@@ -37,14 +38,6 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
 
 
-def _mem(p):
-    try:
-        m = p.memory_full_info()
-        return (getattr(m, "pss", None) or m.uss) / 2**20
-    except psutil.Error:
-        return 0.0
-
-
 def memoria():
     eu = psutil.Process()
     filhos = eu.children(recursive=True)
@@ -60,6 +53,7 @@ def main():
     ap.add_argument("--preset", default="seguro")
     ap.add_argument("--saida", default=os.path.join(AQUI, "resultados", "abas.json"))
     a = ap.parse_args()
+    a.saida = os.path.abspath(a.saida)  # só o nome do arquivo também vale
     etapas = sorted(int(x) for x in a.abas.split(","))
 
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
@@ -146,7 +140,7 @@ def main():
     print(f"\nFase ativa: {at['abas']} abas, {at['navegacoes']} navegações em {at['segundos']} s "
           f"({at['navegacoes_por_s']}/s), latência mediana {at['latencia_mediana_ms']} ms, p95 {at['latencia_p95_ms']} ms, "
           f"erros {at['erros']}")
-    print("Salvo em", a.saida)
+    print("Salvo em", a.saida); avisar()
     return 1 if at["erros"] else 0
 
 

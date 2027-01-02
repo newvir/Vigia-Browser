@@ -79,7 +79,12 @@ def _pss(procs):
     for p in procs:
         try:
             m = p.memory_full_info()
-            t += getattr(m, "pss", None) or m.rss
+            t += getattr(m, "pss", None) or m.uss
+        except psutil.AccessDenied:  # usuário comum: o kernel não deixa ler o PSS dos processos no sandbox do Chrome
+            try:
+                t += p.memory_info().rss
+            except psutil.Error:
+                pass
         except psutil.Error:
             pass
     return t / 2**20

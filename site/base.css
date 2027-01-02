@@ -57,7 +57,7 @@ nav .links a:hover,nav .links a:focus-visible{background:var(--r);color:var(--o)
 
 button{font:inherit;cursor:pointer}
 .copiar{background:var(--r);color:var(--o);border:0;border-radius:6px;padding:0 14px;min-height:36px;font-weight:700;font-size:var(--t0)}
-.copiar:hover{background:var(--r2)}
+.copiar:hover{background:#c4182d}
 :focus-visible{outline:3px solid var(--r2);outline-offset:2px}
 
 /* numeros */
@@ -218,7 +218,7 @@ footer .dir{margin-left:auto;font-size:var(--t0);max-width:44ch}
 [data-tema=claro] .trilho span{background:#fff;border-color:#d6cdbb}
 [data-tema=claro] .trilho.v span{border-color:var(--r)}
 [data-tema=claro] .trilho b,[data-tema=claro] .trilho .fim{color:#5a5248}
-[data-tema=claro] .trilho.v .fim{color:var(--r)}
+[data-tema=claro] .trilho i,[data-tema=claro] .trilho.v .fim{color:var(--r)}
 [data-tema=claro] .mods td{border-bottom-color:#e2d9c6}
 [data-tema=claro] .mods td:first-child{color:#1b1714}
 [data-tema=claro] .mods td:last-child{color:#5a5248}
@@ -234,6 +234,7 @@ nav .wrap{color:var(--o)}[data-tema=claro] nav .wrap{color:#1b1714}
 .erro .ir{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .erro .ir a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border:2px solid currentColor;border-radius:99px;text-decoration:none;font-weight:700}
 .erro .ir a:first-child{background:var(--r);border-color:var(--r);color:#ece4d4}
+html:not([data-tema=claro]) .erro .n404{color:var(--r2)}
 /* sobre */
 .s-hero{padding-top:clamp(28px,5vw,64px)}
 .s-hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(20px,4vw,56px);align-items:end}

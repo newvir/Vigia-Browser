@@ -13,6 +13,7 @@ import psutil
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(AQUI))
+from _memoria import avisar, mem_mb as _mem  # noqa: E402
 import vigia  # noqa: E402
 from vigia import Navegador  # noqa: E402
 
@@ -23,14 +24,6 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         b = b"original" if self.path.startswith("/x") else b"<title>ok</title>"
         self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
-
-
-def _mem(p):
-    try:
-        m = p.memory_full_info()
-        return (getattr(m, "pss", None) or m.uss) / 2**20
-    except psutil.Error:
-        return 0.0
 
 
 def main():
@@ -44,6 +37,7 @@ def main():
     ap.add_argument("--chrome")
     ap.add_argument("--saida", default=os.path.join(AQUI, "resultados", "estresse_handlers.json"))
     a = ap.parse_args()
+    a.saida = os.path.abspath(a.saida)  # só o nome do arquivo também vale
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
     srv.handle_error = lambda *x: None
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -106,7 +100,7 @@ def main():
     os.makedirs(os.path.dirname(a.saida), exist_ok=True)
     json.dump({"maquina": maquina, "resumo": resumo, "amostras": amostras}, open(a.saida, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(json.dumps(resumo, ensure_ascii=False, indent=1))
-    print("Salvo em", a.saida)
+    print("Salvo em", a.saida); avisar()
     return 0 if ok + erro == a.requisicoes and f["em_uso"] == 0 else 1
 
 

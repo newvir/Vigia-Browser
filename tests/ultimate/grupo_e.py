@@ -243,7 +243,8 @@ def t026(ctx):
         try:
             emular(lat, perda)
         except CDPError as e:
-            cen[nome] = f"inconclusivo: {e}"
+            cen[nome] = f"não emulou: {e}"
+            ctx.checar(f"{nome}: o Chrome aceitou a emulação", False, str(e)[:120])  # sem rodar não conta como aprovado
             continue
         t0 = time.monotonic()
         try:

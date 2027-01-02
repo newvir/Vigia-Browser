@@ -4,9 +4,12 @@ import heapq
 import itertools
 import json
 import logging
+import re
+import socket
 import threading
 import time
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import Future, InvalidStateError, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as _PrazoDoFuture  # até o Python 3.10 não é o TimeoutError comum
 
 import websocket  # pacote websocket-client
 
@@ -14,6 +17,20 @@ try:  # acelerador opcional: se o orjson estiver instalado, lê o JSON do Chrome
     from orjson import loads as _loads
 except ImportError:  # sem ele, o json da biblioteca padrão
     _loads = json.loads
+
+
+def _ler_json(raw):
+    """Lê uma mensagem do Chrome. O orjson recusa meio par substituto (um emoji cortado no meio, que o JavaScript
+    permite e o Chrome manda como \\ud83d); o json padrão aceita, então ele fica como segunda tentativa."""
+    try:
+        return _loads(raw)
+    except ValueError:
+        if _loads is json.loads:
+            raise
+        return json.loads(raw)
+
+
+_ID_DA_RESPOSTA = re.compile(r'\s*\{\s*"id"\s*:\s*(\d+)')
 
 log = logging.getLogger("vigia.cdp")
 
@@ -24,6 +41,16 @@ EVENTOS_PARALELOS = {"Fetch.requestPaused", "Fetch.authRequired", "Runtime.bindi
 
 class CDPError(Exception):
     pass
+
+
+class UnexpectedAlertOpenException(Exception):
+    """Há um diálogo aberto na aba (alert, confirm, prompt ou beforeunload) e o comando precisa da página, que fica
+    parada até alguém responder. O diálogo continua aberto: use accept_alert() ou dismiss_alert() e repita.
+    `alert_text` é o texto dele, `tipo` é o tipo, e `durante` diz se ele abriu com o comando já em andamento."""
+
+    def __init__(self, mensagem="há um diálogo aberto na aba", alert_text=None, tipo=None, durante=False):
+        super().__init__(mensagem)
+        self.alert_text, self.tipo, self.durante = alert_text, tipo, durante
 
 
 class _Relogio:
@@ -129,6 +156,18 @@ _evento_atual = threading.local()  # dados do evento que a thread do handler est
 def recebido_agora():
     """Momento (time.monotonic) em que o evento tratado por esta thread de handler chegou do Chrome, ou None."""
     return getattr(_evento_atual, "recebido", None)
+
+
+class _Marca:
+    """Marca de sincronizar(). Entra nas duas filas da _Entrada; quando a segunda sai, tudo o que chegou antes já saiu."""
+
+    def __init__(self, fn):
+        self.fn, self.faltam = fn, 2
+
+    def passou(self):  # só a thread de despacho chama
+        self.faltam -= 1
+        if not self.faltam:
+            self.fn()
 
 
 class _Entrada:
@@ -252,6 +291,17 @@ class _Entrada:
             for m in tirados:  # fora da trava (ex.: confirmar um quadro de screencast que saiu)
                 self._ao_descartar(m)
 
+    def marcar(self, fn):
+        """Chama fn, na thread de despacho, depois que todos os eventos que já estão nas filas forem tratados."""
+        marca = _Marca(fn)
+        with self._cv:
+            self._alta.append([marca, True, None, next(self._seq)])
+            normal = [marca, True, None, next(self._seq)]
+            self._fila.append(normal)
+            self._crit_normal.append(normal)
+            self._n_crit += 2
+            self._cv.notify()
+
     def _tirar(self, d):
         """Tira o próximo item vivo de d (alta ou fila), ou None."""
         while d:
@@ -322,18 +372,29 @@ class Connection:
     (Target.attachToTarget com flatten=True), então um único socket serve tudo."""
 
     def __init__(self, ws_url, timeout=30, workers=16, max_fila=1024, max_entrada=10000):
-        self.ws = websocket.create_connection(ws_url, suppress_origin=True,
-                                              http_no_proxy=["127.0.0.1", "localhost"],
-                                              enable_multithread=True,
-                                              # o Chrome sempre manda UTF-8 válido; a checagem em Python puro custava
-                                              # dezenas de microssegundos por mensagem e atrasava as respostas numa rajada
-                                              skip_utf8_validation=True)
+        try:
+            self.ws = websocket.create_connection(ws_url, suppress_origin=True,
+                                                  timeout=timeout,  # só para conectar; veja settimeout abaixo
+                                                  http_no_proxy=["127.0.0.1", "localhost"],
+                                                  enable_multithread=True,
+                                                  # o Chrome sempre manda UTF-8 válido; a checagem em Python puro custava dezenas
+                                                  # de microssegundos por mensagem e atrasava as respostas numa rajada
+                                                  skip_utf8_validation=True)
+        except websocket.WebSocketTimeoutException:
+            raise TimeoutError(f"o Chrome não aceitou a conexão em {timeout}s") from None
+        self.ws.settimeout(None)      # a leitura espera o próximo evento o tempo que for
         self.timeout, self.ws_url = timeout, ws_url
         self._ids = itertools.count(1)
         self._pending = {}
-        self._listeners = []          # (method, session_id, callback)
+        # (lista de (method, session_id, callback), {method: só os ouvintes dele}). Cada mudança troca o par inteiro,
+        # então quem está percorrendo a lista antiga não é atrapalhado; o índice é montado quando um evento chega.
+        self._ouvintes = ([], {})
+        self._trava_ouvintes = threading.Lock()
         self._lock = threading.Lock()
         self._closed = False
+        self._fechando = False        # close() já foi chamado
+        self._esperas = set()         # Futures que falham se a conexão cair (wait_event, sincronizar)
+        self._despacho_fim = False    # a thread de despacho já entregou tudo e terminou
         # Eventos comuns (navegação, downloads, console...) vão para a _Entrada, que a thread de despacho esvazia.
         # A leitura nunca espera nela; veja _Entrada para o que acontece quando ela enche.
         self.max_entrada = max_entrada
@@ -361,54 +422,68 @@ class Connection:
 
     # -- envio/recebimento -------------------------------------------------
     def send(self, method, params=None, session_id=None, timeout=None):
+        if threading.current_thread() is self._reader:  # ela é quem receberia a resposta: esperar travaria tudo
+            raise CDPError(f"{method}: a thread que lê o Chrome não pode esperar uma resposta; use send_async()")
         fut = self.send_async(method, params, session_id)
         t = timeout if timeout is not None else self.timeout
         try:
             return fut.result(t)
-        except TimeoutError:
+        except (TimeoutError, _PrazoDoFuture):
             raise TimeoutError(f"o Chrome não respondeu {method} em {t}s") from None
         finally:
             with self._lock:
-                for k, f in list(self._pending.items()):
-                    if f is fut:
-                        del self._pending[k]
+                self._pending.pop(fut.mid, None)
 
     def send_async(self, method, params=None, session_id=None):
         if self._closed:
             raise CDPError("conexão com o navegador fechada")
         mid = next(self._ids)
         fut = Future()
-        fut.sessao = session_id
-        with self._lock:
-            self._pending[mid] = fut
+        fut.sessao, fut.mid, fut.enviado = session_id, mid, time.monotonic()
         msg = {"id": mid, "method": method, "params": params or {}}
         if session_id:
             msg["sessionId"] = session_id
         try:
-            self.ws.send(json.dumps(msg))
+            # NaN e Infinity não existem em JSON: o Chrome recusaria sem dizer de qual comando, e a espera iria até o prazo
+            dados = json.dumps(msg, allow_nan=False)
+        except (TypeError, ValueError, RecursionError) as e:
+            raise CDPError(f"não deu para enviar {method}: {e}") from e
+        with self._lock:
+            if self._closed:  # caiu agora há pouco: quem falha os pendentes já passou, e este ficaria esperando
+                raise CDPError("conexão com o navegador fechada")
+            self._pending[mid] = fut
+        try:
+            self.ws.send(dados)
         except Exception as e:  # não deixa o Future pendurado para sempre
             with self._lock:
                 self._pending.pop(mid, None)
             raise CDPError(f"não deu para enviar {method}: {e}") from e
         return fut
 
-    def falhar_sessao(self, session_id, motivo):
-        """Faz os comandos que esperam resposta de uma aba falharem na hora (a aba caiu e não vai responder)."""
+    def falhar_sessao(self, session_id, motivo, erro=CDPError, antes=None):
+        """Faz os comandos que esperam resposta de uma aba falharem na hora (a aba caiu e não vai responder).
+        erro(motivo) cria a exceção; com `antes` (time.monotonic), só falham os comandos enviados até esse momento."""
         with self._lock:
-            alvos = [(k, f) for k, f in self._pending.items() if getattr(f, "sessao", None) == session_id]
+            alvos = [(k, f) for k, f in self._pending.items() if getattr(f, "sessao", None) == session_id
+                     and (antes is None or f.enviado <= antes)]
             for k, _ in alvos:
                 del self._pending[k]
         for _, f in alvos:
             if not f.done():
-                f.set_exception(CDPError(motivo))
+                f.set_exception(erro(motivo))
         return len(alvos)
 
     def _handle_raw(self, raw):
         """Trata uma mensagem do Chrome. Uma mensagem inválida é ignorada (com aviso no log)."""
         try:
-            msg = _loads(raw)
-        except (ValueError, TypeError) as e:
+            msg = _ler_json(raw)
+        except (ValueError, TypeError, RecursionError) as e:
             log.warning("mensagem inválida do Chrome ignorada: %s", e)
+            m = _ID_DA_RESPOSTA.match(raw) if isinstance(raw, str) else None
+            with self._lock:
+                fut = self._pending.pop(int(m.group(1)), None) if m else None
+            if fut and not fut.done():  # era a resposta de um comando: ele falha agora, sem esperar o prazo
+                fut.set_exception(CDPError(f"o Chrome mandou uma resposta que não deu para ler: {e}"))
             return
         if not isinstance(msg, dict):
             return
@@ -457,8 +532,8 @@ class Connection:
     def _despachar_paralelo(self, msg):
         """Entrega um evento de handler ao grupo de threads, sem esperar. Sem vaga: resposta padrão."""
         method, sid, params = msg.get("method"), msg.get("sessionId"), msg.get("params", {})
-        for m, s, cb in list(self._listeners):
-            if (m == method or m == "*") and (s is None or s == sid):
+        for m, s, cb in self._ouvintes_de(method):
+            if s is None or s == sid:
                 if not self._vagas.acquire(blocking=False):
                     self._sem_vaga(method, params, sid, m == "*")
                     continue
@@ -483,10 +558,16 @@ class Connection:
             except Exception:
                 break
             if raw:
-                self._handle_raw(raw)
-        self._closed = True
+                try:
+                    self._handle_raw(raw)
+                except Exception as e:  # noqa: BLE001 - uma mensagem estranha não derruba a leitura (e com ela tudo)
+                    log.warning("erro ao tratar uma mensagem do Chrome: %s: %s", type(e).__name__, e)
+        self._falhar_pendentes()
         self._events.fechar()
+
+    def _falhar_pendentes(self):
         with self._lock:
+            self._closed = True  # com a trava: depois daqui send_async() não registra mais nada
             pend, self._pending = list(self._pending.values()), {}
         for fut in pend:
             if not fut.done():
@@ -505,7 +586,10 @@ class Connection:
                 e["espera_trabalhador_ms_max"] = espera
         _evento_atual.recebido = recebido  # a Requisicao de route() guarda quando o evento chegou
         try:
-            self._chamar(method, cb, params, todos)
+            # Requisições pausadas que esperavam um trabalhador quando a conexão fechou: não existem mais, e rodar
+            # centenas de handlers lentos só seguraria a saída do Python. As chamadas de expose_function() ainda rodam.
+            if not (self._closed and method.startswith("Fetch.")):
+                self._chamar(method, cb, params, todos)
         finally:
             with self._lock:
                 self._rodando -= 1
@@ -542,71 +626,143 @@ class Connection:
     def _chamar(self, method, cb, params, todos=False):
         try:
             cb(method, params) if todos else cb(params)
-        except Exception as e:  # um erro num ouvinte não derruba os outros
-            log.warning("erro ao tratar %s: %s", method, e)
+        except BaseException as e:  # noqa: BLE001 - um erro num ouvinte não derruba os outros. sys.exit() e
+            # pytest.fail() não são Exception: sem isto, encerravam a thread de despacho e nenhum evento chegava mais
+            log.warning("erro ao tratar %s: %s", method, e if isinstance(e, Exception) else repr(e))
 
     def _dispatch_loop(self):
         while True:
             msg = self._events.get()
             if msg is None:
-                return
+                break
+            if msg.__class__ is _Marca:
+                msg.passou()
+                continue
             method, sid, params = msg.get("method"), msg.get("sessionId"), msg.get("params", {})
-            for m, s, cb in list(self._listeners):
-                if (m == method or m == "*") and (s is None or s == sid):
+            for m, s, cb in self._ouvintes_de(method):
+                if s is None or s == sid:
                     self._chamar(method, cb, params, m == "*")
+
+        with self._lock:
+            self._despacho_fim = True
+            esperas, self._esperas = self._esperas, set()
+        for fut in esperas:
+            if not fut.done():
+                fut.set_exception(CDPError("conexão com o navegador fechada"))
+
+    def _nova_espera(self):
+        """Future que falha se a conexão cair antes de alguém completá-lo. Quem cria chama _fim_espera() no final."""
+        fut = Future()
+        with self._lock:
+            if self._despacho_fim:
+                raise CDPError("conexão com o navegador fechada")
+            self._esperas.add(fut)
+        return fut
+
+    def _fim_espera(self, fut):
+        with self._lock:
+            self._esperas.discard(fut)
 
     def sincronizar(self, timeout=2.0):
         """Espera a thread de despacho tratar todos os eventos que já chegaram. Depois de um comando respondido,
-        isso garante que os eventos que o Chrome mandou antes da resposta já passaram pelos ouvintes."""
-        feito = threading.Event()
-        item = self.on("Vigia.marca", lambda p: feito.set() if p.get("id") == id(feito) else None)
+        isso garante que os eventos que o Chrome mandou antes da resposta já passaram pelos ouvintes.
+        Devolve False se isso não aconteceu no prazo, se a conexão caiu, ou na hora quando é chamado de dentro de um
+        ouvinte: ali os eventos seguintes só andam depois que o ouvinte voltar, e esperar só gastaria o prazo."""
+        if threading.current_thread() in (self._dispatcher, self._reader):
+            return False
         try:
-            self._events.put({"method": "Vigia.marca", "params": {"id": id(feito)}})
-            return feito.wait(timeout)
+            fut = self._nova_espera()
+        except CDPError:
+            return False
+        try:
+            self._events.marcar(lambda: fut.done() or fut.set_result(True))
+            return fut.result(timeout)
+        except (TimeoutError, _PrazoDoFuture, CDPError):
+            return False
         finally:
-            self.off(item)
+            self._fim_espera(fut)
 
     # -- eventos -------------------------------------------------------------
     def on(self, method, callback, session_id=None):
         item = (method, session_id, callback)
-        self._listeners.append(item)
+        with self._trava_ouvintes:
+            self._ouvintes = (self._ouvintes[0] + [item], {})
         return item
 
     def off(self, item):
-        try:
-            self._listeners.remove(item)
-        except ValueError:
-            pass
+        with self._trava_ouvintes:
+            lista = list(self._ouvintes[0])
+            try:
+                lista.remove(item)
+            except ValueError:
+                return
+            self._ouvintes = (lista, {})
 
     def off_session(self, session_id):
         """Remove todos os ouvintes de uma aba (chamado ao fechar a aba)."""
-        self._listeners = [l for l in self._listeners if l[1] != session_id]
+        with self._trava_ouvintes:
+            self._ouvintes = ([l for l in self._ouvintes[0] if l[1] != session_id], {})
+
+    @property
+    def _listeners(self):
+        return self._ouvintes[0]
+
+    def _ouvintes_de(self, method):
+        """Os ouvintes de um evento (e os de "*"), na ordem em que foram registrados."""
+        lista, indice = self._ouvintes
+        achados = indice.get(method)
+        if achados is None:
+            achados = indice[method] = [l for l in lista if l[0] == method or l[0] == "*"]
+        return achados
 
     def wait_event(self, method, session_id=None, timeout=30, predicate=None, trigger=None):
         """Espera um evento. `trigger` roda depois de registrar o ouvinte (evita perder o evento)."""
-        done = threading.Event()
-        box = {}
+        fut, box = self._nova_espera(), {}
 
         def cb(params):
-            if predicate is None or predicate(params):
-                box["p"] = params
-                done.set()
+            if not fut.done() and (predicate is None or predicate(params)):
+                try:
+                    fut.set_result(params)
+                except InvalidStateError:  # outro trabalhador entregou antes
+                    pass
         item = self.on(method, cb, session_id)
         try:
             if trigger:
                 box["trigger_result"] = trigger()
-            if not done.wait(timeout):
-                raise TimeoutError(f"evento {method} não chegou em {timeout}s")
-            return box.get("p"), box.get("trigger_result")
+            try:
+                return fut.result(timeout), box.get("trigger_result")
+            except (TimeoutError, _PrazoDoFuture):
+                raise TimeoutError(f"evento {method} não chegou em {timeout}s") from None
         finally:
             self.off(item)
+            self._fim_espera(fut)
+
+    PRAZO_DESPEDIDA = 1.0  # segundos que close() espera o Chrome responder à despedida antes de cortar a conexão
 
     def close(self):
-        self._closed = True
+        """Fecha a conexão. Pode ser chamado mais de uma vez e de qualquer thread. Não fica preso nem com o Chrome
+        congelado: depois de PRAZO_DESPEDIDA a conexão é cortada."""
+        with self._lock:
+            repetido, self._fechando, self._closed = self._fechando, True, True
+        if repetido:
+            return
+        prazo, sock = self.PRAZO_DESPEDIDA, self.ws.sock
         try:
-            self.ws.close()
-        except Exception:
+            # ws.close() não serve aqui: espera, sem prazo, a trava que a thread de leitura segura dentro do recv()
+            self.ws.settimeout(prazo)
+            if self._reader.is_alive() and self.ws.lock.acquire(timeout=prazo):  # sem a trava, um envio está preso
+                self.ws.lock.release()
+                self.ws.send_close()
+                if threading.current_thread() is not self._reader:
+                    self._reader.join(prazo)
+        except Exception:  # noqa: BLE001 - a conexão já tinha caído
             pass
+        try:
+            sock.shutdown(socket.SHUT_RDWR)  # acorda quem ainda estiver lendo ou escrevendo
+        except (OSError, AttributeError):
+            pass
+        self.ws.shutdown()
+        self._falhar_pendentes()
+        self._events.fechar()
         self._pool.shutdown(wait=False)
         self.relogio.parar()
-

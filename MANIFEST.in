@@ -1,0 +1,5 @@
+# Além do que o setuptools já põe no sdist: o histórico e os testes completos (os test_*.py usam tests/ultimate/fixtures)
+include CHANGELOG.md
+recursive-include tests *.py *.html *.md
+prune tests/ultimate/reports
+global-exclude __pycache__ *.py[cod]

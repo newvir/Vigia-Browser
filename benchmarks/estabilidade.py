@@ -18,6 +18,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 sys.path.insert(0, os.path.dirname(AQUI))
 import paginas  # noqa: E402
+from _memoria import avisar, mem_mb as _mem  # noqa: E402
 import vigia  # noqa: E402
 from vigia import By, Navegador  # noqa: E402
 
@@ -37,14 +38,6 @@ class H(http.server.BaseHTTPRequestHandler):
             b = PAGINA.format(i=i).encode()
         self.send_response(200); self.send_header("Content-Type", "text/html")
         self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
-
-
-def _mem(p):
-    try:
-        m = p.memory_full_info()
-        return (getattr(m, "pss", None) or m.uss) / 2**20
-    except psutil.Error:
-        return 0.0
 
 
 def medir_memoria():
@@ -69,6 +62,7 @@ def main():
     ap.add_argument("--preset", default="seguro")
     ap.add_argument("--saida", default=os.path.join(AQUI, "resultados", "estabilidade.json"))
     a = ap.parse_args()
+    a.saida = os.path.abspath(a.saida)  # só o nome do arquivo também vale
 
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -172,7 +166,7 @@ def main():
         os.remove(a.saida + ".parcial")
     except OSError:
         pass
-    print("Salvo em", a.saida)
+    print("Salvo em", a.saida); avisar()
     return 1 if erros else 0
 
 

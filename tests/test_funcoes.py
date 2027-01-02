@@ -22,6 +22,7 @@ FUNC = """<!doctype html><html><head><meta charset=utf-8><title>Funcoes</title><
 <img id=im src="/img.png">
 </body></html>"""
 FRAME = "<!doctype html><p id=t>dentro do iframe de outro site</p><button id=fb onclick=\"this.textContent='ok'\">botao</button>"
+WEBGL = "return !!document.createElement('canvas').getContext('webgl')"
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
 
 
@@ -50,7 +51,7 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{H.port}"
     dl = tempfile.mkdtemp()
-    res = {}
+    res, pulados = {}, []
 
     def t(nome, fn):
         t0 = time.perf_counter()
@@ -110,12 +111,23 @@ def main():
             n.get(base + "/func"); n.block_urls([])
             return H.hits.get("/img.png", 0) == antes
         t("bloquear_urls", bloquear)
-        t("webgl", lambda: n.execute_script("const c=document.createElement('canvas');return !!(c.getContext('webgl')||c.getContext('experimental-webgl'))"))
+        webgl = n.execute_script(WEBGL)
+        sem_gpu = "--disable-gpu" in n.flags
+    if webgl or not sem_gpu:
+        t("webgl", lambda: webgl)
+    else:  # escolha do Vigia para gastar menos RAM, não defeito do navegador: o caso seguinte prova
+        pulados.append("webgl")
+        print("PULADO webgl: o Vigia abre o Chrome com --disable-gpu, que desliga o WebGL")
+    def webgl_por_software():
+        with Navegador(a.chrome, preset=a.preset, extra_flags=["--enable-unsafe-swiftshader"]) as n2:
+            n2.get(base + "/frame")
+            return n2.execute_script(WEBGL)
+    t("webgl_por_software", webgl_por_software)
     falhas = [k for k, v in res.items() if not v]
-    print(f"\n{len(res) - len(falhas)}/{len(res)} passaram. Falhas: {falhas or 'nenhuma'}")
-    print("(WebGL não existe no chrome-headless-shell; falha esperada.)" if falhas == ["webgl"] else "")
+    print(f"\n{len(res) - len(falhas)}/{len(res)} passaram"
+          + (f", {len(pulados)} pulado(s)" if pulados else "") + f". Falhas: {falhas or 'nenhuma'}")
     srv.shutdown()
-    return [f for f in falhas if f != "webgl"]  # WebGL não existe no headless-shell
+    return falhas
 
 
 if __name__ == "__main__":

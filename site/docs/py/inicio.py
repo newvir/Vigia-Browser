@@ -1,7 +1,7 @@
 import os
 from vigia import Navegador, By
 
-with Navegador() as nav:  # abre o navegador leve (fecha sozinho no fim do with)
+with Navegador() as nav:  # abre o navegador (fecha sozinho no fim do with)
     nav.get("https://site.com/login")
     nav.find_element(By.ID, "usuario").fill("ana")
     nav.find_element(By.ID, "senha").fill(os.environ["SITE_SENHA"])

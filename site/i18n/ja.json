@@ -24,6 +24,7 @@
  "copiar": "コピー",
  "copiado": "コピーしました",
  "copiar_erro": "選択してコピー",
+ "pular": "本文へスキップ",
  "instalar": "インストール",
  "lead": "<b>ほとんど重さのない</b>ブラウザ自動化。コードは CDP で Chrome と直接話し、間には何もありません。",
  "st_ram": "アイドル時",
@@ -32,7 +33,7 @@
  "alt_heroi": "腕を組んだ Vigia のマスコット。長い黒髪、ドクロ付きの毛皮帽、眠そうな目、小悪魔のしっぽ",
  "num_h": "本当に軽い",
  "num_lead": "ブラウザ全体がアイドル時 163 MB に収まります。クリックは 4.1 ms。",
- "ficha": "Linux (Ubuntu 24.04) · Xeon 2.1 GHz、4 コア · 16 GB · Chrome 159 · Vigia 0.5.0、seguro プリセット（既定） · Python 3.13 · RAM：Python + Chrome の PSS · 10 回の中央値",
+ "ficha": "Linux (Ubuntu 24.04) · Xeon 2.1 GHz、4 コア · 16 GB · Chrome 159 · Vigia 0.5.0、既定のプリセット seguro（ポルトガル語で「安全」） · Python 3.13 · RAM：Python + Chrome の PSS · 10 回の中央値 · 2026-12-24 に 0.5.0 で測定。現在のバージョンは {versao} です。12-25 に、より負荷の高い状態で 0.5.2 を再測定した結果は 161 MB、1 クリック 6.2 ms でした。",
  "alt_crono": "ストップウォッチを持ってあくびをするマスコット",
  "grande_sub": "クリック 1 回",
  "cifras": [
@@ -62,7 +63,7 @@
    ""
   ],
   [
-   "4.0 ms",
+   "4.1 ms",
    "入力",
    ""
   ],
@@ -83,7 +84,7 @@
   ],
   [
    "143 MB",
-   "アイドル時の RAM（leve プリセット）",
+   "アイドル時の RAM（任意の leve「軽量」プリセット）",
    ""
   ]
  ],
@@ -204,7 +205,7 @@
  "p_inicio": "クイックスタート",
  "p_receitas": "レシピ",
  "p_ref": "クイックリファレンス",
- "subir_txt": "Headless shell：<code>vigia-instalar</code>、または <code>npx @puppeteer/browsers install chrome-headless-shell@stable</code> を使い、<code>VIGIA_CHROME</code> にバイナリのパスを設定。スクリプトは leve preset の flags でブラウザを起動し、CDP はポート 9222 です。",
+ "subir_txt": "Headless shell：<code>vigia-instalar</code>、または <code>npx @puppeteer/browsers install chrome-headless-shell@stable</code> を使い、<code>VIGIA_CHROME</code> にバイナリのパスを設定。スクリプトは leve プリセットの flags でブラウザを起動し、CDP はポート 9222 です。このプリセットはサイト分離を無効にし、Linux では Chrome の sandbox も外します。信頼できるサイトだけを開いてください。",
  "sistema": "OS",
  "rode_com": "実行",
  "aviso": "<b>ポート 9222 はブラウザを完全に操作できます。</b>Chrome は 127.0.0.1 だけで待ち受けます。このポートをネットワークに公開しないでください。",
@@ -319,12 +320,13 @@
  "leg_menos": "下",
  "leg_igual": "同程度",
  "leg_nm": "比較できる測定なし",
- "cmp_ficha": "すべて同じマシンで benchmarks/run.py を使って測定し、各ツールは既定のブラウザ（Chrome 159）で動かしました：Vigia 0.5.0 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4。Cypress は未測定です（テストマシンでバイナリをダウンロードできませんでした）。Linux (Ubuntu 24.04) · Xeon 2.1 GHz、4 コア · 16 GB · Python 3.13 · RAM：プロセスツリー全体の PSS（ランタイム + driver + Chrome）· 10 回の中央値。ばらつきを含む JSON と CSV はリポジトリの benchmarks/resultados フォルダにあります。",
+ "cmp_ficha": "すべて同じマシンで benchmarks/run.py を使い、Chrome 159 で 2 通りに測定しました。各ツールの既定のブラウザ：Vigia と Playwright は軽い chrome-headless-shell、ほかは通常の Chrome で、通常の Chrome はそれだけで重くなります。同じブラウザ：すべて chrome-headless-shell で動かし、ライブラリだけを比べます（DrissionPage は動きません）。操作の中身は同じではありません。Playwright はクリック前に、要素が見えて、止まって、有効になるまで待ちます。Vigia 0.5.0 は文字ごとの keydown なしで、テキストを一度に入力します。バージョン：Vigia 0.5.0 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4。Cypress は未測定です（テストマシンでバイナリをダウンロードできませんでした）。Linux (Ubuntu 24.04) · Xeon 2.1 GHz、4 コア · 16 GB · Python 3.13 · RAM：プロセスツリー全体の PSS（ランタイム + driver + Chrome）· 10 回の中央値。ばらつきを含む JSON と CSV はリポジトリの benchmarks/resultados フォルダにあります。",
  "cmp_fontes": "バージョン、ライセンス、依存関係：PyPI、npm、Go モジュールプロキシ（2026-12-24 時点）。直接依存のみ、extras なし。",
  "cmp_fora": "表に含めないもの：pyppeteer（最終リリース 2024 年 2 月、プロジェクト自身が Playwright を推奨）と undetected-chromedriver（最終リリース 2024 年 2 月、積極的なメンテナンスなし）。",
  "cmp_outros_nm": "ほかのツール：未測定",
  "cmp": {
-  "g_med": "測定",
+  "g_med": "測定：各ツールの既定のブラウザ",
+  "g_shell": "測定：すべて chrome-headless-shell",
   "g_inst": "インストール",
   "g_alc": "対応範囲",
   "g_rec": "機能",
@@ -362,7 +364,7 @@
   "v_sel_mais": "Selenium より上。ほかは未測定",
   "v_sel_menos": "Selenium より下。ほかは未測定",
   "v_nm": "ほかのツールは未測定",
-  "v_deps": "Playwright、chromedp と並んで最少",
+  "v_deps": "Playwright、chromedp、Helium と並んで最少",
   "v_driver": "Puppeteer、chromedp、DrissionPage と同じ",
   "v_langs": "ネイティブは Python だけ",
   "v_browsers": "Chromium のみ：Firefox、Safari、WebKit なし",
@@ -390,13 +392,14 @@
   "vigia_langs": "Python はネイティブ。Node.js、Rust、Go、Java、C# は CDP 経由",
   "cy_browsers": "Chrome、Edge、Electron、Firefox。WebKit は実験的",
   "vigia_os": "Linux、Windows（macOS は未テスト）",
+  "vigia_browsers": "Chrome、Chromium（Edge は未テスト）",
   "yes_aio": "あり（vigia.aio）",
   "sel_async": "なし（Python は同期 API）",
   "sb_cdp": "あり（CDP モード）",
   "cy_async": "独自のコマンドキュー",
   "go_async": "goroutines",
   "sel_net": "あり（WebDriver BiDi）",
-  "dp_listen": "監視のみ",
+  "dp_listen": "監視と URL 単位のブロック。変更は不可",
   "no_own": "なし（Selenium 経由のみ）",
   "har_both": "記録と再生",
   "sel_ide": "Selenium IDE（拡張機能）",
@@ -415,6 +418,10 @@
   "r_nav": "ページ移動",
   "r_ram_leve": "アイドル時の RAM（leve プリセット）",
   "v_menor": "測定したなかで最小",
+  "v_ram": "測定したなかで最小。Playwright 以外は通常の Chrome を使用",
+  "v_sh_ram": "2 位。chromedp だけが少ない",
+  "v_sh_proc": "ほぼすべてと同数",
+  "v_sh_start": "chromedp とほぼ同じ",
   "v_rapido": "測定したなかで最速",
   "v_proc": "Playwright と並んで最少",
   "v_find": "最速の chromedp と Playwright に近い",
@@ -427,7 +434,7 @@
  "compat": [
   [
    "ブラウザ",
-   "Chrome、Chromium、Edge。デフォルト：chrome-headless-shell。"
+   "Chrome と Chromium。Edge は動くはずですが未テスト。デフォルト：chrome-headless-shell。"
   ],
   [
    "Firefox と WebKit",
@@ -451,15 +458,15 @@
   ],
   [
    "Presets",
-   "leve：2 プロセス、Linux では sandbox なし。seguro：Chrome の sandbox あり。"
+   "seguro（「安全」、既定）：Chrome の sandbox を保ち、タブごとに 1 プロセス。別サイトの iframe が専用プロセスになったのは通常の Chrome だけで、chrome-headless-shell ではなりませんでした。Linux で root の場合、Chrome は sandbox なしでしか起動しません。leve（「軽量」）：2 プロセス、サイト分離なし、Linux では sandbox もなし。信頼できるサイトだけで使ってください。"
   ],
   [
-   "leve preset のタブ",
+   "leve プリセットのタブ",
    "1 つのレンダラープロセスを共有。"
   ],
   [
    "V8 の調整",
-   "--optimize-for-size が有効。Navegador(js_compacto=False) で無効。"
+   "leve プリセットのみ：--optimize-for-size が有効。Navegador(preset=\"leve\", js_compacto=False) で無効。"
   ],
   [
    "ほかの言語",
@@ -496,15 +503,15 @@
  "f_nav": "デフォルトのブラウザ",
  "f_cmd": "コマンド",
  "f_pytest": "pytest",
- "f_pytest_v": "aba と navegador の fixtures",
+ "f_pytest_v": "aba（タブ）と navegador（ブラウザ）の fixtures",
  "alt_sumi_b": "墨で描かれた Vigia のマスコット。長いコートとブーツ姿",
  "n_ficha": "概要",
  "n_como": "しくみ",
  "n_versoes": "バージョン",
  "como_h": "Chrome との話し方",
  "como_script": "あなたのスクリプト",
- "como_fim": "2 プロセス · アイドル時 143 MB",
- "pecas_h": "軽量ブラウザの 3 つの部品",
+ "como_fim": "既定：6 プロセス、アイドル時 163 MB · leve プリセット：2 プロセス、143 MB",
+ "pecas_h": "任意の leve（「軽量」）プリセットの 3 つの部品",
  "alt_sumi_a": "墨で描かれた Vigia のマスコット。肩越しに振り返る姿",
  "p1_h": "chrome-headless-shell",
  "p1": [
@@ -512,19 +519,19 @@
   "ディスク：281 MB、en-US と pt-BR のみなら 234 MB。",
   "ダウンロード：132 MB、または 103 MB。"
  ],
- "p2_h": "leve preset の flags",
- "p2_linux": "（Linux）",
+ "p2_h": "leve プリセットの flags（既定ではありません）",
+ "p2_linux": "（Linux。sandbox を外します）",
  "p3_h": "V8 の調整",
- "p3_pico": "重いページでのピーク：272 MB。",
+ "p3_pico": "--optimize-for-size：leve プリセットのみ。重いページでのピーク：272 MB（既定では 332 MB）。",
  "mods_h": "パッケージのモジュール",
  "mods": [
   "Navegador、Tab、Element、By、Keys と例外",
   "ネットワーク、エミュレーション、HAR、セッション、キーボード、マウス、shadow DOM",
   "ブラウザとの WebSocket 接続",
-  "leve と seguro の presets",
+  "プリセット：seguro（「安全」、既定）と leve（「軽量」）",
   "async 版",
-  "vigia-gravar",
-  "vigia-instalar",
+  "vigia-gravar（スクリプトの記録）",
+  "vigia-instalar（ブラウザのダウンロード）",
   "pytest fixtures",
   "ロケーター、自動待機と expect()",
   "分離されたコンテキストとポップアップ",
@@ -536,7 +543,8 @@
   "ネットワーク、wait、エミュレーション、セッション、drag and drop、upload、shadow DOM。",
   "Windows、async、HAR、recorder、pytest プラグイン。",
   "名前を vigia-browser に、import vigia。",
-  "自動待機つきロケーター、コンテキスト、ブラウザのセッションを使う HTTP、構造化抽出、36 テストのスイート。0.5.4 まで、レビューで求められた修正を含みます。"
+  "自動待機つきロケーター、コンテキスト、ブラウザのセッションを使う HTTP、構造化抽出、36 テストのスイート。0.5.4 まで、レビューで求められた修正を含みます。",
+  "アラートが開いていてもコマンドが止まらない、本物のキーイベント、別サイトの iframe、エディター向けの型、20 分野の見直し。"
  ],
  "e_title": "ページが見つかりません · Vigia",
  "e_h": "このページは存在しません",
@@ -582,7 +590,7 @@
  "vps": [
   [
    "1 GB",
-   "タブは 1〜2 個、自動化は一度に 1 つ、leve プリセット、できれば画像をブロック。"
+   "タブは 1〜2 個、自動化は一度に 1 つ、leve プリセット（信頼できるサイトのみ）、できれば画像をブロック。"
   ],
   [
    "2 GB",
@@ -593,5 +601,5 @@
    "より多くの並行処理。自分のページを測って決めます。"
   ]
  ],
- "vps_nota": "テストページでの Chrome のピーク：10 タブで {a10}、30 タブで {a30}、50 タブで {a50}。"
+ "vps_nota": "テストページでの Chrome のピーク：10 タブで {a10}、30 タブで {a30}、50 タブで {a50}。重いページでは話が変わります。50 タブ同時では Chrome が 7.6 GB に達し、6,242 回のナビゲーションのうち 58 回が時間切れになりました。"
 }

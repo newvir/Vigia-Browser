@@ -1,5 +1,98 @@
 # Mudanças
 
+## 0.6.0 (revisão de 20 áreas)
+
+O projeto foi dividido em 20 áreas, cada uma revisada e corrigida à parte. Cada defeito foi reproduzido antes da correção e
+tem um caso em `tests/test_060_*.py`. Quase todas as pendências que a 0.5.4 deixou para a 0.6 entraram.
+
+### O que pode mudar nos seus scripts
+
+- **`expect()` negado exige prova.** `not_to_have_text`, `not_to_be_enabled` e outras passavam na hora com o elemento
+  ausente (um seletor errado aprovava o teste) ou com o Chrome sem responder. Para conferir ausência, use
+  `not_to_be_attached()` ou `to_be_hidden()`. Testes que passavam por engano podem falhar.
+- **Alerta aberto:** os comandos que dependem da página lançam `UnexpectedAlertOpenException` na hora, em vez de esperar
+  30 s e dar `TimeoutError`. O alerta continua aberto para `accept_alert()` ou `dismiss_alert()`.
+- **Campo de senha agora é `textbox`** em `get_by_role`, como no Playwright: numa tela de login, sem `name=`, dá modo
+  estrito. `expanded=False` e `pressed=False` exigem o atributo na página.
+- **`send_keys()` e `keyboard.type()` mandam os eventos de cada tecla** (cerca de 1 ms por letra). Para texto longo use
+  `fill()`, ou `keyboard.insert_text()`, que é o modo antigo. `keyboard.type("\n")` aperta Enter.
+- **Campos desabilitados ou somente leitura** dão `ElementNotInteractableException`; antes o texto ia para o campo que
+  tinha o foco, ou o campo era apagado. Data, cor e range inválidos dão `ValueError`.
+- **Preset "seguro" sem teto de 256 MB de JavaScript:** páginas pesadas não derrubam mais a aba, mas podem usar mais RAM.
+  Numa VPS pequena, use `js_heap_mb=256` ou o preset "leve", que mantém o teto.
+- **`load_storage_state()` só preenche o contexto da aba atual**, e o login não volta sozinho depois do logout.
+- **`nav.http`:** no 301, só POST vira GET; o proxy escolhido vale mesmo com `NO_PROXY` no sistema (`proxy=False` vai direto).
+- **`execute_script()`:** `Date` vira texto ISO, `NaN` e `BigInt` viram `float` e `int`, `Map` vira `dict`.
+- **Gravador:** senhas saem como `os.environ["VIGIA_SENHA"]`; um `--saida` que já existe vira `.bak`.
+- `frame_locator(...).count()` e `is_visible()` não esperam mais o iframe aparecer.
+
+### Segurança
+
+- Um iframe de terceiros que tomava o foco recebia a senha digitada por `fill()`. Em campos de senha, foco e texto agora
+  vão juntos (sem `keydown` nem `beforeinput` nesses campos).
+- `fill()` num campo que a página trocou por `type=file` enviava um arquivo da máquina. Agora dá `ValueError`; use `upload()`.
+- O HAR, o script do gravador e um perfil novo só podem ser lidos pelo dono. A senha de uma URL não aparece mais em exceções.
+- A página podia forjar passos no gravador, inclusive um `upload()`.
+- Uma entrada inválida no HAR ia para a rede; agora é bloqueada.
+- Limites que continuam, agora documentados: `route()` e `block_urls()` não são barreira de segurança; o
+  chrome-headless-shell não isola iframes de outro site em processo próprio.
+
+### Navegador, navegação e abas
+
+- `get()` segue redirecionamento por JavaScript (esperava até o prazo) e volta quando a URL vira download.
+- `title`, `current_url` e `page_source` não falham mais quando a página troca de documento na hora da leitura.
+- Sair sem `quit()` não perde mais o login de um perfil guardado. `quit()` não trava com o Chrome congelado, e
+  `os.fork()` com `conectar()` é seguro.
+- Proxy sem esquema, sem porta ou com IPv6 funciona em `Navegador`, em `new_context()` e no `nav.http`.
+- As opções do contexto (headers, user agent, idioma, scripts, `route()`, login) valem já no primeiro pedido dos popups.
+  Contexto com `locale` volta a receber popups; `geolocation` vale só no contexto; `grant_permissions()` soma.
+- Eventos muito mais rápidos com muitas abas; `sys.exit()` num ouvinte não para os outros; com o orjson, texto com emoji
+  cortado não se perde mais.
+
+### Elementos, localizadores e iframes
+
+- **Iframes de outro site** funcionam com o isolamento de sites ligado (Chrome completo): achar, clicar, preencher, rodar JS.
+- Clique certo em iframes com padding ou escala, em shadow DOM, em links de várias linhas e com `position=` na página rolada.
+- `Keys` tem todas as teclas do Selenium 4, com modificadores: `send_keys(Keys.CONTROL, "a")`. `clear()` avisa o React.
+- `check()` não desmarca mais uma caixa já marcada; clicar no texto de um botão desabilitado espera o botão.
+- Nome acessível, papéis, estados e regex dos localizadores conferidos contra o Playwright.
+- `find_element("h1")`, com um argumento só, é um seletor CSS.
+- Extração: campo ausente usa o padrão do modelo, `alias` funciona e `@` pode aparecer no seletor.
+
+### Rede, downloads e sessão
+
+- Um erro no padrão ou `sys.exit()` no handler de `route()` não pendura mais a requisição. `fulfill()` aceita qualquer
+  status e cabeçalhos repetidos, e responde à consulta de CORS. Novo `req.post_data_bytes`.
+- `wait_for_network_idle()` funciona com Web Workers e espera o documento inteiro.
+- HAR: falhas, status incomuns e POSTs são reproduzidos sem ir à rede. `set_offline()` e `throttle()` são independentes.
+- `nav.http`: cookies `Partitioned`, com JSON, espaço ou mais de 4 KB não se perdem; `download()` não grava conteúdo
+  comprimido, não mistura versões ao retomar e não sobrescreve downloads simultâneos.
+- Nome de download longo demais é cortado; `set_download_dir()` vale para contextos abertos; captura de elemento certa
+  dentro de iframe. `delete_cookie`, `set_geolocation` e `set_locale` corrigidos.
+
+### asyncio, pytest, tipos e gravador
+
+- `async with nav.expect_navigation()` e `expect_page()`; `route`, `on_*` e `expose_function` aceitam funções `async`;
+  `await nav.http.get(url)`; muitas esperas juntas não travam as outras chamadas; cancelar não deixa o Chrome aberto.
+- pytest: captura também em falha de setup e teardown, sem nomes repetidos.
+- **Tipos na API pública (`py.typed`):** autocompletar e verificação com mypy e pyright.
+- O gravador grava iframes, popups, abas novas, shadow DOM, diálogos e datas, e termina quando a janela fecha.
+
+### Instalador, documentação, site e testes
+
+- `vigia-instalar` só troca o Chrome depois de baixar e conferir o novo; se falhar, o antigo continua. Suporte a Linux ARM
+  de 64 bits (ainda não testado numa máquina ARM).
+- A publicação no PyPI exige os testes aprovados e a tag igual à versão; as ações do CI estão fixadas por commit.
+- Referência com tabelas de opções, prazos e exceções, Docker e problemas comuns; um teste confere a documentação contra
+  o código.
+- Site: o conteúdo aparece sem JavaScript, fontes locais, celular, teclado e contraste corrigidos, e a comparação também com
+  todas as bibliotecas no mesmo navegador.
+- `rodar_todos.py` descobre os testes sozinho e tem prazo por arquivo. O benchmark não encerra mais navegadores que não abriu.
+
+Ficam para depois: conexão por pipe em vez da porta local (hoje outro usuário da mesma máquina pode achar a porta e
+controlar o navegador); `route()` nas requisições de iframes de outro site no Chrome completo; origem permitida em
+`expose_function()`; refazer o benchmark numa máquina livre.
+
 ## 0.5.4 (segurança)
 
 Corrige as falhas de segurança e de proxy apontadas na revisão da 0.5.3 e os pontos que mais duas revisões acharam nas

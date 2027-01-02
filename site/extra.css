@@ -34,7 +34,7 @@ nav .wrap{gap:12px}
 .cmp thead th{position:sticky;top:0;z-index:2;background:#1d1919;color:var(--o);font:700 var(--t0) var(--txt);white-space:nowrap;border-bottom:2px solid var(--r)}
 .cmp tbody th{position:sticky;left:0;z-index:1;background:#141111;color:var(--o);font-weight:700;min-width:10em;max-width:12em}
 .cmp thead th:first-child{left:0;z-index:3}
-.cmp .g th{background:#241e1e;color:var(--r2);font:700 var(--t-1) var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.cmp .g th{background:#241e1e;color:#f2576a;font:700 var(--t-1) var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .cmp td{color:var(--o2)}
 .cmp td.vg,.cmp thead th.vg{background:#2a1214;color:var(--o)}
 .cmp td.vg{font-weight:700}
@@ -98,3 +98,39 @@ table.testes.vps td:first-child{font-weight:700;white-space:nowrap}
 ul.destaques{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 24px}
 ul.destaques li{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid rgba(127,127,127,.35)}
 ul.destaques span{opacity:.75;font-size:.92em}
+
+/* acessibilidade: texto só para leitor de tela, atalho para o conteúdo e foco visível sobre o vermelho */
+.so-leitor{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pular{position:absolute;left:12px;top:-80px;z-index:10;padding:12px 18px;border-radius:0 0 8px 8px;background:var(--r);color:var(--o);font-weight:700}
+.pular:focus{top:0}
+footer :focus-visible,.pular:focus-visible{outline-color:var(--o)}
+#tema .vai-escuro,[data-tema=claro] #tema .vai-claro{display:none}
+[data-tema=claro] #tema .vai-escuro{display:inline}
+.nota-l{margin-top:10px}
+.nome-painel{font:400 var(--t3)/1.1 var(--disp);margin:0 0 12px}
+.cmp tbody[hidden]{display:none}
+@media(max-width:560px){.uso .topo{grid-template-columns:minmax(0,1fr)}#tema span{display:none!important}}
+/* celular: o menu desce para uma linha só dele, e os títulos não dividem a largura com o desenho */
+@media(max-width:700px){
+html{scroll-padding-top:112px}
+nav .wrap{flex-wrap:wrap;gap:0 10px;padding-block:8px 0}
+nav .marca span{display:inline!important}
+nav .links{order:3;flex-basis:100%;margin-inline:-8px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px;scrollbar-width:none}
+nav .links a:focus-visible{outline-offset:-3px;outline-color:var(--o)}
+.sel-topo{grid-template-columns:minmax(0,1fr)}.sel-topo img{max-width:150px}
+.pecas-topo{grid-template-columns:minmax(0,1fr) 84px}.pecas-topo h2{font-size:28px}
+.versoes li{grid-template-columns:3em minmax(0,1fr)}
+.lado .grande{font-size:clamp(34px,11vw,64px);white-space:nowrap}
+footer .dir{margin-left:0}
+/* de Selenium para Vigia: um cartão por linha, com o nome de cada coluna */
+.tab-sel,.tab-sel tbody{display:block}
+.tab-sel thead{display:none}
+.tab-sel tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 0;border-bottom:1px solid #2d2828}
+.tab-sel td{padding:0;border:0}
+.tab-sel td:nth-child(1){grid-column:1/-1}
+.tab-sel td[data-l]::before{content:attr(data-l);display:block;font-size:var(--t-1);color:var(--o2)}
+.tab-sel td:last-child{align-self:end}
+[data-tema=claro] .tab-sel tr{border-bottom-color:#e2d9c6}
+[data-tema=claro] .tab-sel td[data-l]::before{color:#5a5248}
+}
+@media(max-width:400px){h2{font-size:30px;overflow-wrap:break-word}.versoes span,.mods td{overflow-wrap:anywhere}}

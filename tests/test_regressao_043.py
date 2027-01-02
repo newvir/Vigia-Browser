@@ -174,9 +174,13 @@ def main():
         try:
             n.expose_function("dobro", lambda x: 2 * x)
             n.get(base + "/")
-            n.execute_script("window.f=0;for(let i=0;i<1000;i++)window.dobro(i).then(()=>window.f++,()=>window.f++)")
+            # fila cheia rejeita a promessa (caso 2), mas quem volta tem de trazer o resultado da própria chamada
+            n.execute_script("window.f=0;window.ok=0;window.errado=0;window.outro=[];for(let i=0;i<1000;i++)window.dobro(i)"
+                             ".then(v=>{v===2*i?window.ok++:window.errado++},e=>{if(!/fila/.test(e))window.outro.push(String(e))})"
+                             ".finally(()=>window.f++)")
             n.wait_for_function("window.f>=1000", timeout=60)
-            return n.fila_eventos()["em_uso"] == 0
+            ok, errado, outro = n.execute_script("return [window.ok, window.errado, window.outro.slice(0, 3)]")
+            return (ok >= 16 and errado == 0 and not outro and n.fila_eventos()["em_uso"] == 0) or (ok, errado, outro)
         finally:
             n.quit()
     t("4_estresse_1000_chamadas_expose_function", estresse_expose)

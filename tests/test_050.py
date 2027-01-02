@@ -135,6 +135,10 @@ class H(http.server.BaseHTTPRequestHandler):
                                         "sessao": self._cookies().get("sessao")}), "application/json")
 
 
+class Pulado(Exception):
+    """O caso não roda nesta máquina. Não conta como aprovado nem como falha."""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--chrome")
@@ -143,7 +147,7 @@ def main():
     srv.handle_error = lambda *x: None
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_address[1]}"
-    res = {}
+    res, pulados = {}, []
 
     def t(nome, fn):
         t0 = time.perf_counter()
@@ -151,6 +155,10 @@ def main():
             r = fn()
             ok = r is True
             err = "" if ok else f"resultado: {r!r}"[:300]
+        except Pulado as e:
+            pulados.append(nome)
+            print(f"PULADO {nome}: {e}", flush=True)
+            return
         except Exception as e:
             ok, err = False, f"{type(e).__name__}: {str(e).splitlines()[0][:220] if str(e) else ''}"
         res[nome] = ok
@@ -339,8 +347,7 @@ def main():
             except ImportError:
                 if os.environ.get("VIGIA_EXIGIR_PYDANTIC"):
                     return "o Pydantic não está instalado (pip install .[extrair])"
-                print("      (pydantic não instalado: pulado)")
-                return True
+                raise Pulado("pydantic não instalado")
             from typing import Optional
 
             class Noticia(BaseModel):
@@ -473,18 +480,19 @@ def main():
         t("20_element_locator_e_api_antiga", element_locator_e_antigo)
 
         def leve():
-            mods = [m for m in ("vigia.contexto", "vigia.cliente_http") if m in sys.modules]
             import subprocess
             r = subprocess.run([sys.executable, "-c", "import sys,vigia;print(','.join(m for m in "
                                 "('vigia.contexto','vigia.cliente_http','pydantic','urllib.request') if m in sys.modules))"],
                                capture_output=True, text=True, cwd=os.path.join(os.path.dirname(__file__), ".."))
-            return r.stdout.strip() in ("", "urllib.request") or r.stdout
+            # sem conferir o código de saída, um import quebrado (saída vazia) passaria no teste
+            return (r.returncode == 0 and r.stdout.strip() in ("", "urllib.request")) or (r.stdout, r.stderr[-200:])
         t("21_import_nao_carrega_extras", leve)
     finally:
         nav.quit()
         srv.shutdown()
     falhas = [k for k, v in res.items() if not v]
-    print(f"\n{len(res) - len(falhas)}/{len(res)} passaram" + (f"; falharam: {falhas}" if falhas else ""))
+    print(f"\n{len(res) - len(falhas)}/{len(res)} passaram" + (f", {len(pulados)} pulado(s)" if pulados else "")
+          + (f"; falharam: {falhas}" if falhas else ""))
     return not falhas
 
 

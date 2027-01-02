@@ -24,6 +24,7 @@
  "copiar": "Copy",
  "copiado": "Copied",
  "copiar_erro": "Select and copy",
+ "pular": "Skip to content",
  "instalar": "Install",
  "lead": "Browser automation that <b>barely weighs anything</b>. Your code talks straight to Chrome over CDP, with nothing in between.",
  "st_ram": "idle",
@@ -32,7 +33,7 @@
  "alt_heroi": "The Vigia mascot with arms crossed: long black hair, a fur hat with a skull, tired eyes and a little devil tail",
  "num_h": "Truly light",
  "num_lead": "The whole browser, idle, fits in 163 MB. A click takes 4.1 ms.",
- "ficha": "Linux (Ubuntu 24.04) · Xeon 2.1 GHz, 4 cores · 16 GB · Chrome 159 · Vigia 0.5.0, seguro preset (the default) · Python 3.13 · RAM: PSS of Python + Chrome · median of 10 runs",
+ "ficha": "Linux (Ubuntu 24.04) · Xeon 2.1 GHz, 4 cores · 16 GB · Chrome 159 · Vigia 0.5.0, default preset, called seguro (Portuguese for “safe”) · Python 3.13 · RAM: PSS of Python + Chrome · median of 10 runs · Measured on Dec 24, 2026 with 0.5.0; the current version is {versao}. In a re-check on Dec 25, with the machine busier, 0.5.2 gave 161 MB and 6.2 ms per click.",
  "alt_crono": "The mascot yawning with a stopwatch in hand",
  "grande_sub": "per click",
  "cifras": [
@@ -62,7 +63,7 @@
    ""
   ],
   [
-   "4.0 ms",
+   "4.1 ms",
    "Type",
    ""
   ],
@@ -83,7 +84,7 @@
   ],
   [
    "143 MB",
-   "Idle RAM, leve preset",
+   "Idle RAM, leve (“light”) preset, optional",
    ""
   ]
  ],
@@ -204,7 +205,7 @@
  "p_inicio": "Quick start",
  "p_receitas": "Recipes",
  "p_ref": "Quick reference",
- "subir_txt": "Headless shell: <code>vigia-instalar</code>, or <code>npx @puppeteer/browsers install chrome-headless-shell@stable</code> with <code>VIGIA_CHROME</code> pointing to the binary. The script starts the browser with the light preset flags, with CDP on port 9222.",
+ "subir_txt": "Headless shell: <code>vigia-instalar</code>, or <code>npx @puppeteer/browsers install chrome-headless-shell@stable</code> with <code>VIGIA_CHROME</code> pointing to the binary. The script starts the browser with the flags of the leve (“light”) preset, with CDP on port 9222. This preset turns off site isolation and, on Linux, Chrome's sandbox: open only sites you trust.",
  "sistema": "Operating system",
  "rode_com": "run with",
  "aviso": "<b>Port 9222 gives full control of the browser.</b> Chrome only listens on 127.0.0.1; don't expose this port to the network.",
@@ -319,11 +320,12 @@
  "leg_menos": "worse",
  "leg_igual": "similar",
  "leg_nm": "no measurement to compare",
- "cmp_ficha": "All measured on the same machine with benchmarks/run.py, each tool with its default browser (Chrome 159 builds): Vigia 0.5.0 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4. Cypress was not measured: its binary could not be downloaded on the test machine. Linux (Ubuntu 24.04) · Xeon 2.1 GHz, 4 cores · 16 GB · Python 3.13 · RAM: PSS of the whole process tree (runtime + driver + Chrome) · median of 10 runs. The JSON and CSV with the spread are in the repository's benchmarks/resultados folder.",
+ "cmp_ficha": "All measured on the same machine with benchmarks/run.py, on Chrome 159, in two ways. Each tool's default browser: Vigia and Playwright use the slim chrome-headless-shell, and the others use full Chrome, which already weighs more by itself. Same browser: all of them on chrome-headless-shell, which compares only the library (DrissionPage doesn't run on it). The actions aren't identical: before clicking, Playwright waits for the element to be visible, still and enabled; Vigia 0.5.0 inserts typed text at once, without a keydown per letter. Versions: Vigia 0.5.0 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4. Cypress was not measured: its binary could not be downloaded on the test machine. Linux (Ubuntu 24.04) · Xeon 2.1 GHz, 4 cores · 16 GB · Python 3.13 · RAM: PSS of the whole process tree (runtime + driver + Chrome) · median of 10 runs. The JSON and CSV with the spread are in the repository's benchmarks/resultados folder.",
  "cmp_fontes": "Versions, licenses and dependencies: PyPI, npm and the Go module proxy, on Dec 24, 2026. Direct dependencies, no extras.",
  "cmp_fora": "Not in the table: pyppeteer (last release Feb 2024; the project itself points to Playwright) and undetected-chromedriver (last release Feb 2024, not actively maintained).",
  "cmp": {
-  "g_med": "Measured",
+  "g_med": "Measured, each on its default browser",
+  "g_shell": "Measured, all on chrome-headless-shell",
   "g_inst": "Install",
   "g_alc": "Reach",
   "g_rec": "Features",
@@ -361,7 +363,7 @@
   "v_sel_mais": "Better than Selenium; the others weren't measured",
   "v_sel_menos": "Worse than Selenium; the others weren't measured",
   "v_nm": "No measurement of the others",
-  "v_deps": "Tied for fewest with Playwright and chromedp",
+  "v_deps": "Tied for fewest with Playwright, chromedp and Helium",
   "v_driver": "Like Puppeteer, chromedp and DrissionPage",
   "v_langs": "Only Python is native",
   "v_browsers": "Chromium only: no Firefox, Safari or WebKit",
@@ -389,13 +391,14 @@
   "vigia_langs": "Python native; Node.js, Rust, Go, Java and C# over CDP",
   "cy_browsers": "Chrome, Edge, Electron, Firefox; WebKit experimental",
   "vigia_os": "Linux, Windows (macOS not tested)",
+  "vigia_browsers": "Chrome, Chromium (Edge not tested)",
   "yes_aio": "yes (vigia.aio)",
   "sel_async": "no (sync API in Python)",
   "sb_cdp": "yes, in CDP mode",
   "cy_async": "its own command queue",
   "go_async": "goroutines",
   "sel_net": "yes, through WebDriver BiDi",
-  "dp_listen": "listen only",
+  "dp_listen": "listens and blocks by URL; no modifying",
   "no_own": "no (only through Selenium)",
   "har_both": "records and replays",
   "sel_ide": "Selenium IDE (extension)",
@@ -414,6 +417,10 @@
   "r_nav": "Navigate to a page",
   "r_ram_leve": "Idle RAM, leve preset",
   "v_menor": "Lowest of all measured",
+  "v_ram": "Lowest measured; the others run full Chrome, except Playwright",
+  "v_sh_ram": "Second; only chromedp uses less",
+  "v_sh_proc": "Tied with nearly all of them",
+  "v_sh_start": "Practically tied with chromedp",
   "v_rapido": "Fastest of all measured",
   "v_proc": "Tied for fewest with Playwright",
   "v_find": "Close to the fastest, chromedp and Playwright",
@@ -426,7 +433,7 @@
  "compat": [
   [
    "Browsers",
-   "Chrome, Chromium and Edge. Default: chrome-headless-shell."
+   "Chrome and Chromium. Edge should work but is untested. Default: chrome-headless-shell."
   ],
   [
    "Firefox and WebKit",
@@ -450,7 +457,7 @@
   ],
   [
    "Presets",
-   "leve: 2 processes, no sandbox on Linux. seguro: with Chrome's sandbox."
+   "seguro (“safe”, the default): keeps Chrome's sandbox, with one process per tab. Iframes from other sites got their own process only in full Chrome, not in chrome-headless-shell. As root on Linux, Chrome only opens without the sandbox. leve (“light”): 2 processes, no site isolation and, on Linux, no sandbox; use it only on sites you trust."
   ],
   [
    "Tabs in the leve preset",
@@ -458,7 +465,7 @@
   ],
   [
    "V8 tuning",
-   "--optimize-for-size on. Navegador(js_compacto=False) turns it off."
+   "leve preset only: --optimize-for-size is on. Navegador(preset=\"leve\", js_compacto=False) turns it off."
   ],
   [
    "Other languages",
@@ -495,15 +502,15 @@
  "f_nav": "Default browser",
  "f_cmd": "Commands",
  "f_pytest": "pytest",
- "f_pytest_v": "aba and navegador fixtures",
+ "f_pytest_v": "aba (tab) and navegador (browser) fixtures",
  "alt_sumi_b": "The Vigia mascot painted in sumi ink, in a long coat and boots",
  "n_ficha": "Fact sheet",
  "n_como": "How it works",
  "n_versoes": "Versions",
  "como_h": "How it talks to Chrome",
  "como_script": "your script",
- "como_fim": "2 processes · 143 MB idle",
- "pecas_h": "The three parts of the light browser",
+ "como_fim": "default: 6 processes, 163 MB idle · leve preset: 2 processes, 143 MB",
+ "pecas_h": "The optional leve (“light”) preset, in three parts",
  "alt_sumi_a": "The Vigia mascot in sumi ink, looking over the shoulder",
  "p1_h": "chrome-headless-shell",
  "p1": [
@@ -511,19 +518,19 @@
   "Disk: 281 MB, or 234 MB with en-US and pt-BR only.",
   "Download: 132 MB, or 103 MB."
  ],
- "p2_h": "leve preset flags",
- "p2_linux": "(Linux)",
+ "p2_h": "Flags of the leve preset (not the default)",
+ "p2_linux": "(Linux; removes the sandbox)",
  "p3_h": "V8 tuning",
- "p3_pico": "Peak on a heavy page: 272 MB.",
+ "p3_pico": "--optimize-for-size: leve preset only. Peak on a heavy page: 272 MB (332 MB in the default).",
  "mods_h": "Package modules",
  "mods": [
   "Navegador, Tab, Element, By, Keys and the exceptions",
   "network, emulation, HAR, sessions, keyboard, mouse and shadow DOM",
   "WebSocket connection to the browser",
-  "leve and seguro presets",
+  "presets: seguro (“safe”, default) and leve (“light”)",
   "async version",
-  "vigia-gravar",
-  "vigia-instalar",
+  "vigia-gravar, the script recorder",
+  "vigia-instalar, which downloads the browser",
   "pytest fixtures",
   "locators, auto-wait and expect()",
   "isolated contexts and popups",
@@ -535,7 +542,8 @@
   "Network, waits, emulation, sessions, drag and drop, upload, shadow DOM.",
   "Windows, async, HAR, recorder and pytest plugin.",
   "New name vigia-browser and import vigia.",
-  "Locators with auto-wait, contexts, HTTP with the browser session, structured extraction and the 36-test suite. Up to 0.5.4, with the fixes asked for in the reviews."
+  "Locators with auto-wait, contexts, HTTP with the browser session, structured extraction and the 36-test suite. Up to 0.5.4, with the fixes asked for in the reviews.",
+  "An open alert no longer hangs commands, real key events, cross-site iframes, editor types and a review of 20 areas."
  ],
  "e_title": "Page not found · Vigia",
  "e_h": "This page doesn't exist",
@@ -582,7 +590,7 @@
  "vps": [
   [
    "1 GB",
-   "1 or 2 tabs, one automation at a time, the leve preset and images blocked when you can."
+   "1 or 2 tabs, one automation at a time, the leve preset (trusted sites only) and images blocked when you can."
   ],
   [
    "2 GB",
@@ -593,5 +601,5 @@
    "More concurrency, sized by measuring your own pages."
   ]
  ],
- "vps_nota": "Chrome peak with test pages: {a10} with 10 tabs, {a30} with 30 and {a50} with 50."
+ "vps_nota": "Chrome peak with test pages: {a10} with 10 tabs, {a30} with 30 and {a50} with 50. Heavy pages are another story: 50 tabs at once took Chrome to 7.6 GB, and 58 of 6,242 navigations timed out."
 }

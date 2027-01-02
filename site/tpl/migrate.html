@@ -1,10 +1,12 @@
+<main id="conteudo">
 <header class="band sel" id="do-selenium">
   <div class="wrap">
     <div class="sel-topo"><div><h1 class="mig-h">{{mig_h}}</h1>
     <p class="sel-intro">{{mig_intro}}</p></div>
-    <img loading="lazy" decoding="async" src="{{@R}}chaves.webp" width="554" height="760" alt="{{a:alt_cmp}}"></div>
-    <div class="scroll"><table class="tab-sel" id="tabsel"><thead><tr><th>{{sel_col_a}}</th><th>{{sel_col_b}}</th><th></th></tr></thead><tbody></tbody></table></div>
+    <img decoding="async" src="{{@R}}chaves.webp" width="480" height="658" alt="{{a:alt_cmp}}"></div>
+    <div class="scroll"><table class="tab-sel" id="tabsel"><thead><tr><th scope="col">{{sel_col_a}}</th><th scope="col">{{sel_col_b}}</th><th scope="col"><span class="so-leitor">{{igual}} / {{muda}}</span></th></tr></thead><tbody>{{@TABSEL}}</tbody></table></div>
     <h2 class="lado-a-lado">{{mig_lado}}</h2>
-    <div class="duas" id="duas"></div>
+    <div class="duas" id="duas">{{@DUAS}}</div>
   </div>
 </header>
+</main>

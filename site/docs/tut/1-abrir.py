@@ -1,6 +1,6 @@
 from vigia import Navegador, By, Keys
 
-# preset "leve" é o padrão; "seguro" mantém o sandbox do Chrome
-with Navegador(preset="leve", tamanho_janela=(1366, 768)) as nav:
+# "seguro" é o padrão; "leve" gasta menos RAM, mas desliga proteções do Chrome: só para sites confiáveis
+with Navegador(preset="seguro", tamanho_janela=(1366, 768)) as nav:
     ...  # todo o resto do tutorial vai aqui dentro
 # saiu do with: o navegador fechou

@@ -11,11 +11,17 @@ receber o clique (nada por cima). Tudo roda num único script por tentativa, sem
 import re
 import time
 
+from .cdp import CDPError, UnexpectedAlertOpenException
+
 __all__ = ["Locator", "FrameLocator", "StrictModeViolation", "expect", "LocalizadorMixin"]
 
 
 class StrictModeViolation(Exception):
     """A ação pede um elemento só, mas o localizador achou vários. Use .first, .nth(i) ou .filter()."""
+
+
+class _NaoAchado(TimeoutError):
+    """O prazo acabou sem achar o elemento (ou o iframe). Separa isso do TimeoutError de um Chrome que não responde."""
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -24,11 +30,15 @@ class StrictModeViolation(Exception):
 # Atravessa shadow DOM aberto em todas as buscas (como o Playwright).
 _JS = r"""function(chain, modo, extra){
 const norm = s => (s == null ? '' : String(s)).replace(/[\s\u00a0\u200b]+/g, ' ').trim();
+const limpo = s => norm((s == null ? '' : String(s)).replace(/[\u00ad\u200b]/g, ''));  // tira o que não aparece na tela
 const casa = (m, s) => {
   if (m == null) return true;
-  s = norm(s);
-  if (m.re !== undefined) { try { return new RegExp(m.re, m.fl).test(s); } catch (e) { return false; } }
-  return m.exato ? s === norm(m.v) : s.toLowerCase().includes(norm(m.v).toLowerCase());
+  s = limpo(s);
+  if (m.re !== undefined) {
+    try { m.rx = m.rx || new RegExp(m.re, m.fl); } catch (e) { throw new Error('o Chrome não entende esta regex: ' + e.message); }
+    return m.rx.test(s);
+  }
+  return m.exato ? s === limpo(m.v) : s.toLowerCase().includes(limpo(m.v).toLowerCase());
 };
 const IGNORAR = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'HEAD', 'META', 'LINK', 'TITLE']);
 const raizes = r => {  // r e os shadow roots abertos dentro dele
@@ -38,16 +48,28 @@ const raizes = r => {  // r e os shadow roots abertos dentro dele
   return out;
 };
 const todos = r => { const out = []; for (const x of raizes(r)) for (const e of x.querySelectorAll('*')) out.push(e); return out; };
+const pai = x => x.parentElement || (x.getRootNode && x.getRootNode().host) || null;
+// display: contents não tem caixa própria (checkVisibility diz false), mas o conteúdo aparece.
+const semCaixa = (e, est) => est.display === 'contents' && est.visibility === 'visible'
+  && (() => { let x = e.assignedSlot || pai(e); while (x && getComputedStyle(x).display === 'contents') x = x.assignedSlot || pai(x);
+              return !x || !x.checkVisibility || x.checkVisibility(); })();
+const desenhado = e => !e.checkVisibility || e.checkVisibility({visibilityProperty: true}) || semCaixa(e, getComputedStyle(e));
 const visivel = e => {
-  if (!e.isConnected) return false;
-  if (e.checkVisibility && !e.checkVisibility({visibilityProperty: true, opacityProperty: false})) return false;
-  const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0;
+  if (!e.isConnected || !desenhado(e)) return false;
+  const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0) return true;
+  if (getComputedStyle(e).display !== 'contents') return false;
+  return [...e.childNodes].some(n => {
+    if (n.nodeType === 1) return visivel(n);
+    if (n.nodeType !== 3) return false;
+    const g = document.createRange(); g.selectNode(n); const q = g.getBoundingClientRect(); return q.width > 0 && q.height > 0;
+  });
 };
 const escondidoAria = e => {
-  for (let x = e; x; x = x.parentElement || (x.getRootNode && x.getRootNode().host)) {
-    if (x.getAttribute && x.getAttribute('aria-hidden') === 'true') return true;
+  for (let x = e; x; x = pai(x)) if (x.getAttribute && x.getAttribute('aria-hidden') === 'true') return true;
+  if (e.tagName === 'OPTION' || e.tagName === 'OPTGROUP') {  // lista fechada: a opção não é desenhada, mas existe
+    const s = e.closest('select'); if (s) return !desenhado(s);
   }
-  return !!(e.checkVisibility && !e.checkVisibility({visibilityProperty: true}));
+  return !desenhado(e);
 };
 let _rot = null;  // controle -> rótulos, montado uma vez por busca (e.labels é lento: varre o documento a cada um)
 const rotulosDe = e => {
@@ -65,128 +87,210 @@ const TAGROLE = {BUTTON:'button', TEXTAREA:'textbox', OPTION:'option', NAV:'navi
   TFOOT:'rowgroup', UL:'list', OL:'list', MENU:'list', LI:'listitem', PROGRESS:'progressbar', ARTICLE:'article',
   FIELDSET:'group', DETAILS:'group', HR:'separator', P:'paragraph', OUTPUT:'status', METER:'meter', FIGURE:'figure',
   DL:'list', DT:'term', DD:'definition', BLOCKQUOTE:'blockquote', CAPTION:'caption', CODE:'code', IFRAME:'iframe',
-  H1:'heading', H2:'heading', H3:'heading', H4:'heading', H5:'heading', H6:'heading', SUMMARY:'button'};
+  H1:'heading', H2:'heading', H3:'heading', H4:'heading', H5:'heading', H6:'heading', SUMMARY:'button',
+  EM:'emphasis', STRONG:'strong', DEL:'deletion', INS:'insertion', SUB:'subscript', SUP:'superscript', TIME:'time',
+  MARK:'mark', DFN:'term', SEARCH:'search', OPTGROUP:'group', svg:'img', math:'math'};
+const PAPEIS = new Set(('alert alertdialog application article banner blockquote button caption cell checkbox code ' +
+  'columnheader combobox comment complementary contentinfo definition deletion dialog directory document emphasis feed ' +
+  'figure form generic grid gridcell group heading image img insertion link list listbox listitem log main mark marquee ' +
+  'math menu menubar menuitem menuitemcheckbox menuitemradio meter navigation none note option paragraph presentation ' +
+  'progressbar radio radiogroup region row rowgroup rowheader scrollbar search searchbox separator slider spinbutton ' +
+  'status strong subscript suggestion superscript switch tab table tablist tabpanel term textbox time timer toolbar ' +
+  'tooltip tree treegrid treeitem').split(' '));
+const decorativo = r => r === 'none' || r === 'presentation';
+// role=none não vale em quem recebe foco ou tem aria-* global: o navegador mantém o papel da tag.
+const resisteANone = e => e.hasAttribute('tabindex') || e.matches('a[href],button,input,select,textarea,summary,[contenteditable]')
+  ? !e.matches(':disabled') : ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-live', 'aria-controls', 'aria-owns',
+  'aria-details', 'aria-roledescription', 'aria-atomic', 'aria-busy', 'aria-current', 'aria-relevant', 'aria-keyshortcuts']
+    .some(a => e.getAttribute(a));
 const papel = e => {
   const r = e.getAttribute('role');
-  if (r && r.trim()) return r.trim().split(/\s+/)[0].toLowerCase();
+  if (r && r.trim()) {  // vale o primeiro papel conhecido da lista; se nenhum for, vale o da tag
+    for (const x of r.trim().toLowerCase().split(/\s+/)) {
+      if (!PAPEIS.has(x)) { if (/^(doc|graphics)-/.test(x)) return x; continue; }
+      if (decorativo(x) && resisteANone(e)) { const i = papelDaTag(e); return i && !decorativo(i) ? i : x; }
+      return x;
+    }
+  }
+  return papelDaTag(e);
+};
+const tabelaDe = e => { const t = e.closest('table'); return t ? (t.getAttribute('role') || '').trim().toLowerCase() : ''; };
+const papelDaTag = e => {
   const t = e.tagName;
   if (t === 'A' || t === 'AREA') return e.hasAttribute('href') ? 'link' : null;
   if (t === 'INPUT') {
     const ty = (e.getAttribute('type') || 'text').toLowerCase();
-    if (ty === 'hidden' || ty === 'password' || ty === 'file') return null;
+    if (ty === 'hidden' || ty === 'file') return null;
     if (['button', 'submit', 'reset', 'image'].includes(ty)) return 'button';
     if (ty === 'checkbox') return 'checkbox';
     if (ty === 'radio') return 'radio';
     if (ty === 'range') return 'slider';
     if (ty === 'number') return 'spinbutton';
-    if (ty === 'search') return e.hasAttribute('list') ? 'combobox' : 'searchbox';
-    if (['text', 'email', 'tel', 'url'].includes(ty) || !ty) return e.hasAttribute('list') ? 'combobox' : 'textbox';
+    if (ty === 'search') return e.list ? 'combobox' : 'searchbox';
+    if (['text', 'email', 'tel', 'url'].includes(ty) || !ty) return e.list ? 'combobox' : 'textbox';
     return 'textbox';
   }
   if (t === 'SELECT') return (e.multiple || e.size > 1) ? 'listbox' : 'combobox';
-  if (t === 'IMG') return e.getAttribute('alt') === '' ? 'presentation' : 'img';
+  if (t === 'IMG') return e.getAttribute('alt') === '' && !e.getAttribute('title') && !resisteANone(e) ? 'presentation' : 'img';
   if (t === 'SECTION') return (e.hasAttribute('aria-label') || e.hasAttribute('aria-labelledby')) ? 'region' : null;
   if (t === 'HEADER') return e.closest('article,aside,main,nav,section') ? null : 'banner';
   if (t === 'FOOTER') return e.closest('article,aside,main,nav,section') ? null : 'contentinfo';
-  if (t === 'TH') return e.getAttribute('scope') === 'row' ? 'rowheader' : 'columnheader';
+  if (t === 'LI') { const l = e.parentElement; return l && /^(UL|OL|MENU)$/.test(l.tagName) && decorativo(papel(l)) ? null : 'listitem'; }
+  if (/^(TR|TD|TH|THEAD|TBODY|TFOOT)$/.test(t) && decorativo(tabelaDe(e))) return null;  // tabela só de leiaute
+  if (t === 'TD') return /^(tree)?grid$/.test(tabelaDe(e)) ? 'gridcell' : 'cell';
+  if (t === 'TH') {
+    const sc = (e.getAttribute('scope') || '').toLowerCase();
+    if (sc === 'row' || sc === 'rowgroup') return 'rowheader';
+    if (sc === 'col' || sc === 'colgroup') return 'columnheader';
+    const a = e.previousElementSibling, d = e.nextElementSibling, dado = x => x && x.tagName === 'TD' && norm(x.textContent);
+    return dado(a) || dado(d) ? 'rowheader' : 'columnheader';  // <tr><th>Nome</th><td>Ana</td></tr>
+  }
   return TAGROLE[t] || null;
 };
 const DO_CONTEUDO = new Set(['button', 'link', 'heading', 'cell', 'columnheader', 'rowheader', 'checkbox', 'radio',
   'option', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'switch', 'tooltip', 'treeitem', 'gridcell', 'row',
   'term', 'caption', 'listitem']);
-const textoDe = (e, fundo) => {  // texto como o leitor de tela monta: inclui alt e aria-label dos filhos
+// Texto como o leitor de tela monta: inclui alt, aria-label e título dos filhos. o.fora: controle a pular (o campo dentro
+// do próprio rótulo não faz parte do nome dele); o.ocultos: soma também o que está escondido; o.ref: já dentro de aria-labelledby.
+const textoDe = (e, fundo, o) => {
   let out = '';
-  for (const n of (e.shadowRoot ? [...e.shadowRoot.childNodes, ...e.childNodes] : e.childNodes)) {
-    if (n.nodeType === 3) { out += n.data; continue; }
-    if (n.nodeType !== 1 || IGNORAR.has(n.tagName)) continue;
-    if (n.getAttribute('aria-hidden') === 'true') continue;
-    if (n.checkVisibility && !n.checkVisibility({visibilityProperty: true})) continue;
-    const al = n.getAttribute('aria-label');
-    let parte;
-    if (al && norm(al)) parte = al;
-    else if (n.tagName === 'IMG') parte = n.getAttribute('alt') || '';
-    else if (n.tagName === 'INPUT' && ['text','email','tel','url','search','number'].includes((n.type||'').toLowerCase())) parte = n.value;
-    else if (n.tagName === 'SLOT') parte = n.assignedNodes().map(x => x.nodeType === 3 ? x.data : textoDe(x, fundo + 1)).join(' ');
-    else parte = fundo > 30 ? '' : textoDe(n, fundo + 1);
-    const bloco = getComputedStyle(n).display;
-    out += (bloco && !bloco.startsWith('inline')) ? ' ' + parte + ' ' : parte;
-  }
+  // Com shadow DOM, os filhos de fora só aparecem onde houver <slot>.
+  for (const n of (e.shadowRoot || e).childNodes) out += parteDe(n, fundo, o || {});
   return out;
 };
-const nomeDe = (e, p) => {
-  const lb = e.getAttribute('aria-labelledby');
-  if (lb) { const s = lb.trim().split(/\s+/).map(id => { const x = porId(e, id); return x ? (norm(x.getAttribute('aria-label')) || textoDe(x, 0)) : ''; }).join(' ');
-            if (norm(s)) return norm(s); }
-  const al = e.getAttribute('aria-label'); if (al && norm(al)) return norm(al);
+const tituloSvg = e => { if (e.namespaceURI !== 'http://www.w3.org/2000/svg') return '';
+  for (const f of e.children) if (f.tagName === 'title') return limpo(f.textContent); return ''; };
+const porRefs = (e, o) => {  // o texto dos elementos citados em aria-labelledby, mesmo que estejam escondidos
+  const lb = e.getAttribute('aria-labelledby'); if (!lb) return '';
+  return limpo(lb.trim().split(/\s+/).map(id => {
+    const x = porId(e, id); if (!x) return '';
+    if (limpo(x.getAttribute('aria-label'))) return x.getAttribute('aria-label');
+    return textoDe(x, 0, {...o, ref: true, ocultos: !desenhado(x)}) || (x.tagName === 'IMG' ? x.alt : '');
+  }).join(' '));
+};
+const parteDe = (n, fundo, o) => {
+  if (n.nodeType === 3) return n.data;
+  if (n.nodeType !== 1 || IGNORAR.has(n.tagName) || n === o.fora || fundo > 30) return '';
+  if (n.tagName === 'BR') return ' ';
+  const est = getComputedStyle(n);
+  if (!o.ocultos && (n.getAttribute('aria-hidden') === 'true'
+      || (n.checkVisibility && !n.checkVisibility({visibilityProperty: true}) && !semCaixa(n, est)))) return '';
+  const t = n.tagName, ty = (n.type || '').toLowerCase();
+  let parte = (!o.ref && porRefs(n, o)) || n.getAttribute('aria-label') || '';
+  if (!limpo(parte)) {
+    if (t === 'IMG') parte = n.getAttribute('alt') || '';
+    else if (t === 'INPUT') parte = ['text', 'email', 'tel', 'url', 'search', 'number'].includes(ty) ? n.value : '';
+    else if (t === 'SELECT') parte = [...n.selectedOptions].map(x => x.textContent).join(' ');
+    else if (t === 'SLOT' && n.assignedNodes().length) parte = n.assignedNodes().map(x => parteDe(x, fundo + 1, o)).join('');
+    else parte = tituloSvg(n) || textoDe(n, fundo + 1, o);
+    if (!limpo(parte)) parte = n.getAttribute('title') || parte;
+  }
+  return est.display === 'inline' || est.display === 'contents' ? parte : ' ' + parte + ' ';
+};
+const nomeDe = (e, p, ocultos) => {
+  const o = {ocultos: !!ocultos};
+  const lb = porRefs(e, o); if (lb) return lb;
+  const al = e.getAttribute('aria-label'); if (al && limpo(al)) return limpo(al);
   const t = e.tagName;
   if (t === 'INPUT') {
     const ty = (e.type || '').toLowerCase();
-    if (ty === 'submit' || ty === 'reset' || ty === 'button') return norm(e.value) || (ty === 'submit' ? 'Submit' : ty === 'reset' ? 'Reset' : '');
-    if (ty === 'image') return norm(e.alt || e.value) || 'Submit';
+    if (ty === 'submit' || ty === 'reset' || ty === 'button') {
+      const v = limpo(e.value) || (ty === 'submit' ? 'Submit' : ty === 'reset' ? 'Reset' : ''); if (v) return v;
+    }
+    if (ty === 'image') return limpo(e.alt || e.value) || 'Submit';
   }
-  const ls = rotulosDe(e);
-  if (ls.length) { const s = ls.map(l => textoDe(l, 0)).join(' '); if (norm(s)) return norm(s); }
-  if (t === 'IMG' || t === 'AREA') { const a = e.getAttribute('alt'); if (a && norm(a)) return norm(a); }
-  if (t === 'FIELDSET') { const l = e.querySelector(':scope > legend'); if (l) return norm(textoDe(l, 0)); }
-  if (t === 'TABLE') { const c = e.querySelector(':scope > caption'); if (c) return norm(textoDe(c, 0)); }
-  if (t === 'FIGURE') { const c = e.querySelector(':scope > figcaption'); if (c) return norm(textoDe(c, 0)); }
-  if (p && DO_CONTEUDO.has(p)) { const s = norm(textoDe(e, 0)); if (s) return s; }
-  const ti = e.getAttribute('title'); if (ti && norm(ti)) return norm(ti);
-  const ph = e.getAttribute('placeholder'); if (ph && norm(ph)) return norm(ph);
-  return '';
+  const s = limpo(rotulosDe(e).map(l => limpo(l.getAttribute('aria-label'))
+    || textoDe(l, 0, {fora: e, ocultos: o.ocultos || !desenhado(l)})).join(' '));
+  if (s) return s;
+  if (t === 'IMG' || t === 'AREA') { const a = e.getAttribute('alt'); if (a && limpo(a)) return limpo(a); }
+  if (t === 'OPTGROUP' && limpo(e.label)) return limpo(e.label);
+  const filho = {FIELDSET: 'legend', TABLE: 'caption', FIGURE: 'figcaption'}[t], f = filho && e.querySelector(':scope > ' + filho);
+  if (f) { const x = limpo(textoDe(f, 0, o)); if (x) return x; }
+  const sv = tituloSvg(e); if (sv) return sv;
+  if (p && DO_CONTEUDO.has(p)) {  // a opção de uma lista fechada não é desenhada: vale o texto dela
+    const x = limpo(t === 'OPTION' ? e.label || e.textContent : textoDe(e, 0, o)); if (x) return x;
+  }
+  return limpo(e.getAttribute('title')) || limpo(e.getAttribute('placeholder'));
 };
 const desabilitado = e => {
-  if (e.getAttribute('aria-disabled') === 'true') return true;
-  if (e.closest && e.closest('[aria-disabled="true"]')) return true;
+  const a = e.closest('[aria-disabled="true"],[aria-disabled="false"]');  // vale o mais próximo
+  if (a && a.getAttribute('aria-disabled') === 'true') return true;
   try { return e.matches(':disabled'); } catch (x) { return false; }
 };
-const marcado = e => {
+const marcado = (e, p) => {  // no controle nativo vale o estado real; aria-checked pode estar velho
+  if (e.tagName === 'INPUT' && (e.type === 'checkbox' || e.type === 'radio')) return e.indeterminate ? 'mixed' : e.checked;
   const a = e.getAttribute('aria-checked');
   if (a === 'true') return true; if (a === 'mixed') return 'mixed'; if (a === 'false') return false;
-  if (e.tagName === 'INPUT' && (e.type === 'checkbox' || e.type === 'radio')) return e.indeterminate ? 'mixed' : e.checked;
-  return null;
+  return /^(checkbox|radio|switch|menuitemcheckbox|menuitemradio)$/.test(p) ? false : null;  // sem o atributo = desmarcado
 };
+const expandido = e => {  // null: o elemento não abre nem fecha nada
+  const d = e.tagName === 'DETAILS' ? e : e.tagName === 'SUMMARY' ? e.parentElement : null;
+  if (d && d.tagName === 'DETAILS') return d.open;
+  const a = e.getAttribute('aria-expanded'); return a === 'true' ? true : a === 'false' ? false : null;
+};
+const pressionado = e => { const a = e.getAttribute('aria-pressed'); return a === 'mixed' ? 'mixed' : a === 'true'; };
 const nivel = e => { const a = e.getAttribute('aria-level'); if (a) return +a; const m = /^H([1-6])$/.exec(e.tagName); return m ? +m[1] : null; };
-const textoEl = e => {  // rápido: textContent sem o conteúdo de <script>/<style>
+let _hosp = null;  // elementos que têm shadow DOM em algum ponto dentro deles (o textContent não inclui esse texto)
+const temSombra = e => {
+  if (!_hosp) { _hosp = new Set(); for (const r of raizes(document)) for (let h = r.host; h && !_hosp.has(h); h = pai(h)) _hosp.add(h); }
+  return _hosp.has(e);
+};
+const textoEl = e => {  // rápido: textContent sem o conteúdo de <script>/<style>, com o do shadow DOM
   if (e.tagName === 'INPUT') return ['button','submit','reset'].includes((e.type||'').toLowerCase()) ? e.value : '';
+  if (temSombra(e)) {
+    let s = ''; const ir = x => { for (const n of x.childNodes) {
+      if (n.nodeType === 3) s += n.data; else if (n.nodeType === 1 && !IGNORAR.has(n.tagName)) s += textoEl(n); } };
+    ir(e); if (e.shadowRoot) ir(e.shadowRoot); return s;
+  }
   if (!e.querySelector('script,style,noscript,template')) return e.textContent;
   const c = e.cloneNode(true); c.querySelectorAll('script,style,noscript,template').forEach(x => x.remove()); return c.textContent;
+};
+const emOrdem = l => {  // na ordem da página (o shadow DOM fica no lugar do elemento que o hospeda)
+  const trilha = e => { const o = [e]; for (let h = e.getRootNode().host; h; h = h.getRootNode().host) o.unshift(h); return o; };
+  const t = new Map(l.map(e => [e, trilha(e)]));
+  return l.sort((a, b) => {
+    const x = t.get(a), y = t.get(b); let i = 0;
+    while (i < x.length && i < y.length && x[i] === y[i]) i++;
+    if (i === x.length || i === y.length) return x.length - y.length;
+    return x[i].compareDocumentPosition(y[i]) & 4 ? -1 : 1;
+  });
 };
 const unicos = l => { const s = new Set(), o = []; for (const e of l) if (e && !s.has(e)) { s.add(e); o.push(e); } return o; };
 const xpath = (raiz, ex) => {
   const doc = raiz.ownerDocument || raiz;
+  if (raiz.nodeType !== 9 && ex.startsWith('/')) ex = '.' + ex;  // '//x' a partir de um elemento procura dentro dele
   const r = doc.evaluate(ex, raiz.nodeType === 9 ? raiz : raiz, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
   const o = []; for (let i = 0; i < r.snapshotLength; i++) if (r.snapshotItem(i).nodeType === 1) o.push(r.snapshotItem(i)); return o;
 };
 const buscar = (raiz, p) => {
   switch (p.k) {
-    case 'css': { const o = []; for (const x of raizes(raiz)) o.push(...x.querySelectorAll(p.v)); return o; }
+    case 'css': if (p.v.startsWith('>')) return [...raiz.querySelectorAll(':scope ' + p.v)];  // '> li': filhos diretos
+      { const o = []; for (const x of raizes(raiz)) o.push(...x.querySelectorAll(p.v)); return o; }
     case 'xpath': return xpath(raiz, p.v);
     case 'texto': {
       const cand = todos(raiz).filter(e => !IGNORAR.has(e.tagName) && e.tagName !== 'HTML' && e.tagName !== 'BODY'
                                      && casa(p.m, textoEl(e)));
       const temFilho = new Set();
-      for (const e of cand) for (let x = e.parentElement; x && !temFilho.has(x); x = x.parentElement) temFilho.add(x);
+      for (const e of cand) for (let x = pai(e); x && !temFilho.has(x); x = pai(x)) temFilho.add(x);
       return cand.filter(e => !temFilho.has(e));
     }
     case 'attr': return todos(raiz).filter(e => e.hasAttribute(p.a) && casa(p.m, e.getAttribute(p.a)));
     case 'rotulo': return todos(raiz).filter(e => {
-      if (rotulosDe(e).some(l => casa(p.m, textoDe(l, 0)))) return true;
+      if (rotulosDe(e).some(l => casa(p.m, textoDe(l, 0, {fora: e.tagName === 'BUTTON' ? null : e, ocultos: !desenhado(l)})))) return true;
       const al = e.getAttribute('aria-label'); if (al && casa(p.m, al)) return true;
-      const lb = e.getAttribute('aria-labelledby');
-      return !!(lb && casa(p.m, lb.trim().split(/\s+/).map(id => { const x = porId(e, id); return x ? textoDe(x, 0) : ''; }).join(' ')));
+      const lb = porRefs(e, {}); return !!lb && casa(p.m, lb);
     });
     case 'papel': return todos(raiz).filter(e => {
       const r = papel(e);
-      if (r !== p.r) return false;
+      if (r !== p.r && !(p.r === 'cell' && r === 'gridcell' && e.tagName === 'TD' && !e.hasAttribute('role'))) return false;
       if (!p.ocultos && escondidoAria(e)) return false;
       if (p.nivel != null && nivel(e) !== p.nivel) return false;
-      if (p.marcado != null && marcado(e) !== p.marcado) return false;
+      if (p.marcado != null && marcado(e, r) !== p.marcado) return false;
       if (p.desabilitado != null && desabilitado(e) !== p.desabilitado) return false;
-      if (p.expandido != null && (e.getAttribute('aria-expanded') === 'true') !== p.expandido) return false;
-      if (p.pressionado != null && (e.getAttribute('aria-pressed') === 'true') !== p.pressionado) return false;
+      if (p.expandido != null && expandido(e) !== p.expandido) return false;
+      if (p.pressionado != null && pressionado(e) !== p.pressionado) return false;
       if (p.selecionado != null && ((e.getAttribute('aria-selected') === 'true') || !!e.selected) !== p.selecionado) return false;
-      return p.m == null || casa(p.m, nomeDe(e, r));
+      return p.m == null || casa(p.m, nomeDe(e, r, p.ocultos));
     });
   }
   return [];
@@ -207,11 +311,12 @@ const resolver = (cadeia, inicio) => {
       const i = p.i < 0 ? atual.length + p.i : p.i;
       atual = (i >= 0 && i < atual.length) ? [atual[i]] : [];
     } else if (p.k === 'ou') {
-      const outro = resolver(p.c, inicio);
-      atual = unicos([...atual, ...outro]);
+      atual = emOrdem(unicos([...atual, ...resolver(p.c, p.doc ? document : inicio)]));
     } else if (p.k === 'e') {
-      const outro = new Set(resolver(p.c, inicio));
+      const outro = new Set(resolver(p.c, p.doc ? document : inicio));
       atual = atual.filter(e => outro.has(e));
+    } else if (p.k === 'dentro') {  // outro localizador inteiro, a partir de cada item (o .first dele vale para cada um)
+      atual = unicos([].concat(...atual.map(r => resolver(p.c, r))));
     } else {
       const o = [];
       for (const r of atual) o.push(...buscar(r.nodeType ? r : document, p));
@@ -225,11 +330,15 @@ const achados = resolver(chain, inicio);
 if (modo === 'contar') return achados.length;
 if (modo === 'visiveis') return achados.map(visivel);
 if (modo === 'extrair') {
+  const REFLETIDOS = new Set(['href', 'src', 'srcset', 'poster', 'cite', 'id', 'title', 'alt', 'name', 'lang', 'rel',
+    'target', 'content', 'placeholder']);  // a propriedade é '' quando o atributo não existe
   const val = (c, s) => {
     const alvos = s.sel ? (s.multi ? Array.from(c.querySelectorAll(s.sel)) : [c.querySelector(s.sel)]) : [c];
     const v = alvos.map(a => {
       if (!a) return null;
-      if (s.attr) { const x = a[s.attr]; return (x != null && typeof x !== 'object' && typeof x !== 'function') ? x : a.getAttribute(s.attr); }
+      if (s.attr) { const x = a[s.attr];
+        if (x === '' && REFLETIDOS.has(s.attr) && !a.hasAttribute(s.attr)) return null;  // <a> sem href: não existe
+        return (x != null && typeof x !== 'object' && typeof x !== 'function') ? x : a.getAttribute(s.attr); }
       if (s.html) return a.innerHTML;
       return norm(a.innerText !== undefined && a.isConnected ? a.innerText : a.textContent);
     });
@@ -241,8 +350,26 @@ if (modo === 'textos') return achados.map(e => extra ? e.textContent : norm(e.in
 return achados;
 }"""
 
+# O controle a que um elemento pertence: o texto dentro de um botão fala pelo botão; o rótulo, pelo campo dele.
+_CONTROLE_JS = r"""(e => {
+  if (e.matches('a,input,textarea,select,button,[role=link],[role=button],[role=checkbox],[role=radio],[role=switch]')
+      || e.isContentEditable) return e;
+  const c = e.closest('button,[role=button],[role=checkbox],[role=radio],[role=switch]'); if (c) return c;
+  const l = e.closest('label'); return l && l.control ? l.control : e;
+})"""
+
+# Desabilitado de verdade (:disabled) ou por aria-disabled, que um controle também herda do grupo onde está.
+_DESABILITADO_JS = r"""(e0 => {
+  const e = """ + _CONTROLE_JS + r"""(e0);
+  if (e0.getAttribute('aria-disabled') === 'true') return true;
+  try { if (e.matches(':disabled')) return true; } catch (x) {}
+  if (!e.matches('a[href],input,textarea,select,button,[role]')) return e.getAttribute('aria-disabled') === 'true';
+  const a = e.closest('[aria-disabled="true"],[aria-disabled="false"]');
+  return !!a && a.getAttribute('aria-disabled') === 'true';
+})"""
+
 # Antes de agir: rola até o elemento e confere tudo de uma vez. A estabilidade compara a posição em dois quadros.
-_PRONTO_JS = r"""function(acao, forcar){
+_PRONTO_JS = r"""function(acao, forcar, pos){
   const e = this;
   const TEXTO = new Set(['text', 'email', 'password', 'search', 'tel', 'url', 'number']);
   const VALOR = new Set(['date', 'time', 'datetime-local', 'month', 'week']);  // recebem o valor pronto
@@ -252,8 +379,7 @@ _PRONTO_JS = r"""function(acao, forcar){
                       const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   if (!forcar && !vis()) return {ok: false, motivo: 'não está visível'};
   if (!forcar && acao !== 'hover' && acao !== 'foco') {
-    const d = e.getAttribute('aria-disabled') === 'true' || (()=>{ try { return e.matches(':disabled'); } catch (x) { return false; } })();
-    if (d) return {ok: false, motivo: 'está desabilitado'};
+    if ((""" + _DESABILITADO_JS + r""")(e)) return {ok: false, motivo: 'está desabilitado'};
   }
   if (acao === 'preencher') {
     const tipo = (e.type || 'text').toLowerCase();  // a propriedade já troca tipo inválido por text
@@ -277,12 +403,23 @@ _PRONTO_JS = r"""function(acao, forcar){
       const r = e.getBoundingClientRect();
       if (!forcar && (r.x !== r1.x || r.y !== r1.y || r.width !== r1.width || r.height !== r1.height))
         return res({ok: false, motivo: 'ainda está se mexendo (animação)'});
-      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      let x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (pos) { x = r.left + pos[0]; y = r.top + pos[1]; }
+      else {
+        // Link quebrado em duas linhas: o centro da caixa pode cair fora dele, então vale a primeira linha.
+        const ls = [...e.getClientRects()].filter(q => q.width > 0 && q.height > 0);
+        const q = ls.length > 1 && !ls.some(q => x > q.left && x < q.right && y > q.top && y < q.bottom) ? ls[0] : r;
+        // Elemento maior que a janela: o centro da parte que aparece.
+        const meio = (a, b, fim) => { const c = (a + b) / 2; if (c >= 0 && c < fim) return c;
+                                      const i = Math.max(a, 0), f = Math.min(b, fim); return i < f ? (i + f) / 2 : c; };
+        x = meio(q.left, q.right, innerWidth); y = meio(q.top, q.bottom, innerHeight);
+      }
       if (!forcar && acao !== 'preencher' && acao !== 'foco' && acao !== 'escolher') {
         let topo = document.elementFromPoint(x, y);
         while (topo && topo.shadowRoot) { const t = topo.shadowRoot.elementFromPoint(x, y); if (!t || t === topo) break; topo = t; }
-        let ok = !topo || topo === e;
-        for (let n = topo; !ok && n; n = n.parentNode || n.host) if (n === e) ok = true;
+        if (!topo) return res({ok: false, motivo: 'está fora da área visível da janela'});
+        let ok = topo === e;
+        for (let n = topo; !ok && n; n = n.assignedSlot || n.parentNode || n.host) if (n === e) ok = true;
         if (!ok) { const d = topo.id ? '#' + topo.id : (topo.className && typeof topo.className === 'string' ? '.' + topo.className.trim().split(/\s+/)[0] : '');
                    return res({ok: false, motivo: 'outro elemento está por cima: ' + topo.tagName.toLowerCase() + d}); }
       }
@@ -294,12 +431,53 @@ _PRONTO_JS = r"""function(acao, forcar){
 }"""
 
 
+_LETRA = r"\wªµºÀ-ÖØ-öø-ɏͰ-ԯ"  # o \w do Python inclui letras com acento; o do JavaScript, não
+
+
+def _regex_js(rx):
+    """Passa a regex do Python para a sintaxe do JavaScript: \\A, \\Z, (?P<nome>), (?i) no começo e \\w com acento."""
+    p = re.sub(r"^\(\?[aiLmsux]+\)", "", rx.pattern)  # as flags já vão à parte
+    letra = r"\w" if rx.flags & re.A else _LETRA
+    fora = {"A": r"(?<![\s\S])", "Z": r"(?![\s\S])", "w": f"[{letra}]", "W": f"[^{letra}]",
+            "b": f"(?:(?<=[{letra}])(?![{letra}])|(?<![{letra}])(?=[{letra}]))"}
+    out, i, ini, classe = [], 0, 0, False
+    while i < len(p):
+        c = p[i]
+        if c == "\\" and i + 1 < len(p):
+            d = p[i + 1]
+            out.append((letra if d == "w" else c + d) if classe else fora.get(d, c + d))
+            i += 2
+            continue
+        if classe:
+            classe = c != "]" or i == ini
+        elif c == "[":
+            classe, ini = True, i + (2 if p[i + 1:i + 2] == "^" else 1)  # em []a] o primeiro ] é um caractere
+            if p[ini:ini + 1] == "]":
+                out.append(p[i:ini] + "\\")
+                i = ini
+                continue
+        elif p.startswith("(?P<", i):
+            out.append("(?<")
+            i += 4
+            continue
+        elif p.startswith("(?P=", i):
+            f = p.index(")", i)
+            out.append(f"\\k<{p[i + 4:f]}>")
+            i = f + 1
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
 def _casador(v, exato):
     if v is None:
         return None
     if isinstance(v, re.Pattern):
+        if v.flags & re.X or not isinstance(v.pattern, str):
+            raise ValueError("a busca roda no navegador: use uma regex de texto, sem re.VERBOSE")
         fl = "".join(f for f, b in (("i", re.I), ("m", re.M), ("s", re.S)) if v.flags & b)
-        return {"re": v.pattern, "fl": fl}
+        return {"re": _regex_js(v), "fl": fl}
     return {"v": str(v), "exato": bool(exato)}
 
 
@@ -308,7 +486,7 @@ def _soltar(esc, *oids):
     for oid in oids:
         if oid:
             try:
-                esc.tab._conn.send_async("Runtime.releaseObject", {"objectId": oid}, esc.tab.session_id)
+                esc.tab._conn.send_async("Runtime.releaseObject", {"objectId": oid}, esc._sid)
             except Exception:
                 pass
 
@@ -327,13 +505,15 @@ def _espec_campo(nome, s):
         s = s[0]
     if not isinstance(s, str):
         raise TypeError(f"campo {nome!r}: o seletor deve ser texto, ex.: 'h2' ou 'a@href'")
+    s = s.strip()
     html = s.endswith("::html")
     if html:
         s = s[:-6]
     attr = None
-    if "@" in s:
-        s, attr = s.rsplit("@", 1)
-    s = s.strip()
+    # O @ do atributo é o último, fora de colchetes e aspas: "a[href='mailto:eu@x.com']" é só um seletor.
+    m = re.fullmatch(r"(|.*[^\\])@([^@'\"\[\]()]*)", s, re.S)
+    if m:
+        s, attr = m.group(1).strip(), m.group(2).strip()
     return {"sel": "" if s in ("", ".") else s, "attr": attr or None, "html": html, "multi": multi}
 
 
@@ -344,7 +524,8 @@ def _campos_do_schema(schema):
     campos = {}
     if dataclasses.is_dataclass(schema):
         for f in dataclasses.fields(schema):
-            campos[f.name] = f.metadata.get("seletor")
+            if f.init:
+                campos[f.name] = f.metadata.get("seletor")
     elif hasattr(schema, "model_fields"):        # Pydantic 2
         for n, f in schema.model_fields.items():
             extra = f.json_schema_extra if isinstance(f.json_schema_extra, dict) else {}
@@ -362,13 +543,28 @@ def _campos_do_schema(schema):
 
 
 def _validar(schema, d):
+    """Monta o objeto. Campo que não existe na página (None) usa o valor padrão do modelo, se ele tiver um."""
     import dataclasses
     if dataclasses.is_dataclass(schema):
-        nomes = {f.name for f in dataclasses.fields(schema)}
-        return schema(**{k: v for k, v in d.items() if k in nomes})
-    if hasattr(schema, "model_validate"):
-        return schema.model_validate(d)
-    return schema.parse_obj(d)
+        campos = {f.name: f for f in dataclasses.fields(schema) if f.init}
+        falta = dataclasses.MISSING
+        return schema(**{k: v for k, v in d.items() if k in campos and not (
+            v is None and (campos[k].default is not falta or campos[k].default_factory is not falta))})
+    v2 = hasattr(schema, "model_validate")
+    campos = schema.model_fields if v2 else schema.__fields__
+    por_alias = not v2 or schema.model_config.get("validate_by_alias") is not False
+    dados = {}
+    for k, v in d.items():
+        f = campos.get(k)
+        if f is not None:
+            if v is None and not (f.is_required() if v2 else f.required):
+                continue
+            alias = f.validation_alias if v2 else f.alias
+            alias = getattr(alias, "choices", [alias])[0]  # AliasChoices: qualquer um serve
+            if por_alias and isinstance(alias, str):  # Field(alias=...): o modelo espera o dado com esse nome
+                k = alias
+        dados[k] = v
+    return schema.model_validate(dados) if v2 else schema.parse_obj(dados)
 
 
 class Locator:
@@ -384,9 +580,9 @@ class Locator:
         return Locator(self._escopo_fn, self._passos + list(passos), self._raiz)
 
     def locator(self, seletor=None, has_text=None, has_not_text=None, has=None, has_not=None):
-        """Busca dentro deste. seletor: CSS, 'xpath=...' ou 'texto=...'; também aceita outro Locator."""
+        """Busca dentro deste. seletor: CSS, 'xpath=...', 'text=...' ou '..' (o pai); também aceita outro Locator."""
         if isinstance(seletor, Locator):
-            loc = self._mais(*seletor._passos)
+            loc = self._mais({"k": "dentro", "c": seletor._passos}) if self._passos else self._mais(*seletor._passos)
         else:
             loc = self._mais(_passo_seletor(seletor))
         if any(x is not None for x in (has_text, has_not_text, has, has_not)):
@@ -446,31 +642,56 @@ class Locator:
     def last(self):
         return self.nth(-1)
 
+    def _junta(self, k, outro):
+        p = {"k": k, "c": outro._passos}
+        if outro._raiz is None:
+            if self._raiz is not None:
+                p["doc"] = True  # este parte de um elemento (el.locator), o outro da página toda
+        elif self._raiz is None or self._raiz._oid != outro._raiz._oid:
+            raise ValueError("or_ e and_ precisam de localizadores que partam do mesmo elemento ou da página")
+        return p
+
     def or_(self, outro):
         """Um ou outro (o que aparecer), ex.: botão novo ou o antigo."""
-        return self._mais({"k": "ou", "c": outro._passos})
+        return self._mais(self._junta("ou", outro))
 
     def and_(self, outro):
         """Os dois ao mesmo tempo, ex.: get_by_role('button').and_(get_by_title('Salvar'))."""
-        return self._mais({"k": "e", "c": outro._passos})
+        return self._mais(self._junta("e", outro))
 
     # ---- consultar ----------------------------------------------------------------------------------------
     def _escopo(self):
         return self._escopo_fn()
 
     def _navegador(self):
+        nav = getattr(self._escopo_fn, "navegador", None)
+        if nav is not None:  # dentro de um FrameLocator: não depende de o iframe já existir
+            return nav()
         try:
             return self._escopo().tab.browser
         except Exception:
             return None
 
     def _rodar(self, modo, extra=None):
-        esc = self._escopo()
+        fim = time.monotonic() + 2
+        while True:
+            try:
+                return self._rodar_uma(modo, extra)
+            except CDPError as e:  # a página navegou no meio da busca: procura de novo na página nova
+                if self._raiz is not None or time.monotonic() >= fim or not re.search(
+                        r"context|navigated|could not find object|trocou de", str(e), re.I):
+                    raise
+            time.sleep(0.02)
+
+    def _rodar_uma(self, modo, extra=None):
+        try:
+            esc = self._escopo()
+        except _SemIframe:  # o iframe ainda não existe: nada achado por enquanto; quem chamou espera o prazo dele
+            return 0 if modo == "contar" else []
         raiz = self._raiz._oid if self._raiz else None
         if modo == "lista":
             ro = esc._call(_JS, (self._passos, modo, extra), this_oid=raiz)
             r = esc._to_python(ro)
-            _soltar(esc, ro.get("objectId"))
             return r if isinstance(r, list) else []
         return esc._call(_JS, (self._passos, modo, extra), this_oid=raiz, by_value=True).get("value")
 
@@ -513,7 +734,7 @@ class Locator:
                 _soltar(els[0]._scope, els[0]._oid)
                 ultimo = "o elemento não está visível"
             if time.monotonic() >= fim:
-                raise TimeoutError(f"{self}: {ultimo} em {self._timeout(timeout)} s")
+                raise _NaoAchado(f"{self}: {ultimo} em {self._timeout(timeout)} s")
             time.sleep(0.05)
 
     def _com(self, timeout, fn, estado="attached"):
@@ -546,7 +767,7 @@ class Locator:
             time.sleep(0.05)
 
     # ---- agir (com espera automática) ---------------------------------------------------------------------
-    def _pronto(self, acao, timeout, force=False):
+    def _pronto(self, acao, timeout, force=False, posicao=None):
         """Espera o elemento ficar pronto para a ação e devolve (Element, x, y) já com o deslocamento de iframes."""
         fim = time.monotonic() + self._timeout(timeout)
         motivo = "não achou nenhum elemento"
@@ -559,12 +780,15 @@ class Locator:
             if els:
                 el = els[0]
                 try:
-                    r = el._value_promise(_PRONTO_JS, acao, bool(force))
+                    r = el._value_promise(_PRONTO_JS, acao, bool(force), posicao)
                 except Exception as e:  # sumiu entre achar e conferir: tenta de novo
                     r = {"ok": False, "motivo": str(e)}
                 if r.get("ok"):
-                    ox, oy = el._scope._offset()
-                    return el, r["x"] + ox, r["y"] + oy
+                    mira = acao in ("clicar", "hover")  # as outras ações não usam o ponto
+                    try:
+                        return (el, *el._scope._para_aba(r["x"], r["y"], conferir=mira and not force, assentar=mira))
+                    except Exception as e:  # algo por cima do iframe, ou ele mudou agora
+                        r = {"motivo": str(e)}
                 if r.get("fatal"):  # esperar não resolve: o tipo do campo não aceita a ação
                     _soltar(el._scope, el._oid)
                     raise ValueError(f"{self}: {r['motivo']}")
@@ -574,8 +798,8 @@ class Locator:
                 raise TimeoutError(f"{self}: {motivo} (esperou {self._timeout(timeout)} s)")
             time.sleep(0.05)
 
-    def _agir(self, acao, timeout, force, fn):
-        el, x, y = self._pronto(acao, timeout, force)
+    def _agir(self, acao, timeout, force, fn, posicao=None):
+        el, x, y = self._pronto(acao, timeout, force, posicao)
         try:
             fn(el, x, y)
         finally:
@@ -584,26 +808,29 @@ class Locator:
 
     def click(self, timeout=None, button="left", click_count=1, force=False, modifiers=None, position=None):
         def clicar(el, x, y):
-            if position:
-                b = el.rect
-                ox, oy = el._scope._offset()
-                x, y = b["x"] + ox + position[0], b["y"] + oy + position[1]
             el._clicar_xy(x, y, button=button, cliques=click_count, modificadores=modifiers)
-        return self._agir("clicar", timeout, force, clicar)
+        return self._agir("clicar", timeout, force, clicar, list(position) if position else None)
 
     def dblclick(self, timeout=None, force=False):
         return self.click(timeout, click_count=2, force=force)
 
     def hover(self, timeout=None, force=False):
-        return self._agir("hover", timeout, force, lambda el, x, y: el._tab._send(
-            "Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y}))
+        return self._agir("hover", timeout, force, lambda el, x, y: el._tab.mouse.move(x, y))
 
     def fill(self, value, timeout=None, force=False):
         def preencher(el, x, y):
             if el._value("function(){return ['date','time','datetime-local','month','week']"
                          ".includes((this.type||'').toLowerCase())}"):
-                el._value("function(v){this.focus();this.value=v;this.dispatchEvent(new Event('input',{bubbles:true}));"
-                          "this.dispatchEvent(new Event('change',{bubbles:true}))}", str(value))
+                # O setter do protótipo: o React troca o da instância e ignoraria o evento. Valor fora do formato vira ''.
+                v = str(value)
+                ok = el._value("function(v){this.focus();const a=this.value;const por=x=>Object.getOwnPropertyDescriptor("
+                               "HTMLInputElement.prototype,'value').set.call(this,x);por(v);"
+                               "if(v&&!this.value){por(a);return false}"
+                               "this.dispatchEvent(new Event('input',{bubbles:true}));"
+                               "this.dispatchEvent(new Event('change',{bubbles:true}));return true}", v)
+                if not ok:
+                    raise ValueError(f"{self}: {v!r} não serve para este campo; use o formato do HTML, "
+                                     "ex.: 2026-12-31, 23:59, 2026-12-31T23:59, 2026-12 ou 2026-W52")
             else:
                 el.fill(value)
         return self._agir("preencher", timeout, force, preencher)
@@ -619,7 +846,8 @@ class Locator:
         return self._agir("foco", timeout, False, apertar)
 
     def press_sequentially(self, text, timeout=None):
-        return self._agir("preencher", timeout, False, lambda el, x, y: el.send_keys(text))
+        return self._agir("preencher", timeout, False, lambda el, x, y: el._digitar(
+            str(text), el._value(el._TIPO_JS) == "password"))
 
     type = press_sequentially
 
@@ -696,14 +924,15 @@ class Locator:
 
     def is_enabled(self, timeout=None):
         return not self._com(timeout, lambda e: e._value(
-            "function(){return this.getAttribute('aria-disabled')==='true'||this.matches(':disabled')}"))
+            "function(){return " + _DESABILITADO_JS + "(this)}"))
 
     def is_disabled(self, timeout=None):
         return not self.is_enabled(timeout)
 
     def is_checked(self, timeout=None):
-        v = self._com(timeout, lambda e: e._value("function(){const a=this.getAttribute('aria-checked');"
-                                                  "if(a!==null)return a==='true';return !!this.checked}"))
+        v = self._com(timeout, lambda e: e._value(
+            "function(){const e=" + _CONTROLE_JS + "(this);if(e.tagName==='INPUT'&&/^(checkbox|radio)$/.test(e.type))"
+            "return e.checked;const a=e.getAttribute('aria-checked');return a!==null?a==='true':!!e.checked}"))
         return bool(v)
 
     def is_editable(self, timeout=None):
@@ -711,7 +940,7 @@ class Locator:
         contenteditable. Checkbox, radio, arquivo, faixa (range), cor, botão e <select> não: para eles há
         check(), set_input_files() e select_option()."""
         return bool(self._com(timeout, lambda e: e._value(
-            "function(){if(this.isContentEditable)return true;if(this.disabled||this.readOnly)return false;"
+            "function(){if(this.isContentEditable)return true;if(this.matches(':disabled')||this.readOnly)return false;"
             "if(this.tagName==='TEXTAREA')return true;if(this.tagName!=='INPUT')return false;"
             "return ['text','email','password','search','tel','url','number','date','time','datetime-local','month',"
             "'week'].includes((this.type||'text').toLowerCase())}")))
@@ -724,6 +953,8 @@ class Locator:
             if schema is None:
                 raise ValueError("passe campos={'nome': 'seletor'} ou um schema")
             campos = _campos_do_schema(schema)
+        elif schema is not None:
+            _campos_do_schema(schema)  # schema de tipo errado: TypeError aqui, e não escondido por ignorar_invalidos
         espec = {k: _espec_campo(k, s) for k, s in campos.items()}
         linhas = self._rodar("extrair", espec) or []
         if schema is None:
@@ -764,6 +995,8 @@ def _descrever(passos):
             partes.append(f"label={mm}")
         elif k == "attr":
             partes.append(f"[{p['a']}]={mm}")
+        elif k == "dentro":
+            partes.append(_descrever(p["c"]))
         elif k == "nth":
             partes.append(f"nth={p['i']}")
         elif k == "filtro":
@@ -777,6 +1010,8 @@ def _passo_seletor(s):
     if not isinstance(s, str) or not s.strip():
         raise ValueError("seletor vazio")
     s = s.strip()
+    if s == "..":
+        return {"k": "xpath", "v": ".."}
     if s.startswith("xpath=") or s.startswith("//") or s.startswith("(//"):
         return {"k": "xpath", "v": s[6:] if s.startswith("xpath=") else s}
     if s.startswith("text="):
@@ -788,6 +1023,10 @@ def _passo_seletor(s):
     return {"k": "css", "v": s}
 
 
+class _SemIframe(TimeoutError):
+    """O iframe de um FrameLocator não está na página agora."""
+
+
 class FrameLocator:
     """Localizadores dentro de um iframe: nav.frame_locator('iframe#pagamento').get_by_label('Cartão')."""
 
@@ -796,25 +1035,33 @@ class FrameLocator:
         self._seletor = seletor
 
     def _escopo(self):
+        """Entra no iframe se ele já existe; senão, _SemIframe (sem esperar: o prazo é de quem chamou)."""
         pai = self._pai()
-        el = Locator(lambda: pai, [_passo_seletor(self._seletor)]).first._um(None)
-        return pai.frame(el)
+        els = Locator(lambda: pai, [_passo_seletor(self._seletor)]).first._rodar("lista")
+        if not els:
+            raise _SemIframe(f"o iframe {self._seletor!r} não está na página")
+        return pai.frame(els[0])
+
+    def _navegador(self):
+        nav = getattr(self._pai, "navegador", None)
+        return nav() if nav is not None else self._pai().tab.browser
 
     def _raiz(self):
         cache = {}
 
         def esc():
-            # Reaproveita o mundo isolado enquanto o iframe for o mesmo; acha de novo se ele mudou.
+            # Reaproveita a entrada no iframe enquanto ele for o mesmo (se ele navegar, o Frame entra de novo
+            # sozinho); acha outro se ele saiu da página.
             f = cache.get("f")
             if f is not None:
                 try:
                     if f.iframe_el._value("function(){return this.isConnected}"):
-                        f.execute_script("return 1")
                         return f
                 except Exception:
                     pass
             cache["f"] = self._escopo()
             return cache["f"]
+        esc.navegador = self._navegador
         return esc
 
     def locator(self, seletor):
@@ -823,8 +1070,8 @@ class FrameLocator:
     def frame_locator(self, seletor):
         return FrameLocator(self._raiz(), seletor)
 
-    def get_by_role(self, role, **kw):
-        return Locator(self._raiz(), []).get_by_role(role, **kw)
+    def get_by_role(self, role, name=None, exact=False, **kw):
+        return Locator(self._raiz(), []).get_by_role(role, name=name, exact=exact, **kw)
 
     def get_by_text(self, text, exact=False):
         return Locator(self._raiz(), []).get_by_text(text, exact)
@@ -914,12 +1161,10 @@ class _Expect:
                 erro = None
                 if bool(cond(valor)) != self._negado:
                     return
-            except (StrictModeViolation, TypeError, ValueError):
+            except (StrictModeViolation, TypeError, ValueError, UnexpectedAlertOpenException):
                 raise
-            except Exception as e:  # elemento ainda não existe etc.
-                erro = e
-                if self._negado and isinstance(e, TimeoutError):
-                    return
+            except Exception as e:  # elemento ainda não existe, página trocando, Chrome sem responder etc.
+                erro = e            # sem ler não dá para afirmar nada, nem na forma negada: tenta de novo
             if time.monotonic() >= fim:
                 quem = self._msg or str(self._alvo)
                 extra = f" (erro: {erro})" if erro else f" (valor: {valor!r})"
@@ -931,14 +1176,23 @@ class _Expect:
         loc = self._alvo
         return lambda: f(loc)
 
+    def _existe(self, f, ausente):
+        """Como _el, para o que pergunta se o elemento existe: com o iframe ausente, o elemento também está."""
+        def ler():
+            try:
+                return f(self._alvo)
+            except _NaoAchado:
+                return ausente
+        return ler
+
     def to_be_visible(self, timeout=None):
-        self._tentar("visível", self._el(lambda l: l.is_visible()), bool, timeout)
+        self._tentar("visível", self._existe(lambda l: l.is_visible(), False), bool, timeout)
 
     def to_be_hidden(self, timeout=None):
-        self._tentar("escondido", self._el(lambda l: l.is_hidden()), bool, timeout)
+        self._tentar("escondido", self._existe(lambda l: l.is_hidden(), True), bool, timeout)
 
     def to_be_attached(self, timeout=None):
-        self._tentar("na página", self._el(lambda l: l.count()), lambda n: n >= 1, timeout)
+        self._tentar("na página", self._existe(lambda l: l.count(), 0), lambda n: n >= 1, timeout)
 
     def to_be_enabled(self, timeout=None):
         self._tentar("habilitado", self._el(lambda l: l.is_enabled(0)), bool, timeout)
@@ -947,7 +1201,7 @@ class _Expect:
         self._tentar("desabilitado", self._el(lambda l: l.is_disabled(0)), bool, timeout)
 
     def to_be_checked(self, checked=True, timeout=None):
-        self._tentar("marcado" if checked else "desmarcado", self._el(lambda l: l.is_checked(0)),
+        self._tentar("marcado" if checked else "desmarcado", self._el(_ler_marcado),
                      lambda v: v == checked, timeout)
 
     def to_be_editable(self, timeout=None):
@@ -959,31 +1213,52 @@ class _Expect:
             "return a===e}", timeout=0)), bool, timeout)
 
     def to_have_count(self, n, timeout=None):
-        self._tentar(f"{n} elementos", self._el(lambda l: l.count()), lambda v: v == n, timeout)
+        self._tentar(f"{n} elementos", self._existe(lambda l: l.count(), 0), lambda v: v == n, timeout)
 
     def to_have_text(self, esperado, timeout=None):
         if isinstance(esperado, (list, tuple)):
             self._tentar(f"os textos {list(esperado)!r}", self._el(lambda l: l.all_inner_texts()),
                          lambda v: len(v) == len(esperado) and all(_bate(a, b, True) for a, b in zip(v, esperado)), timeout)
         else:
+            _um_valor("to_have_text", esperado)
             self._tentar(f"o texto {esperado!r}", self._el(lambda l: _norm(l.inner_text(0))),
                          lambda v: _bate(v, esperado, True), timeout)
 
     def to_contain_text(self, esperado, timeout=None):
-        self._tentar(f"conter {esperado!r}", self._el(lambda l: _norm(l.inner_text(0))),
-                     lambda v: _bate(v, esperado, False), timeout)
+        """Com uma lista, cada texto deve estar num elemento diferente, na mesma ordem (pode haver outros no meio)."""
+        if isinstance(esperado, (list, tuple)):
+            def em_ordem(v):
+                it = iter(v)
+                return all(any(_bate(a, b, False) for a in it) for b in esperado)
+            self._tentar(f"conter os textos {list(esperado)!r}", self._el(lambda l: l.all_inner_texts()), em_ordem, timeout)
+        else:
+            _um_valor("to_contain_text", esperado)
+            self._tentar(f"conter {esperado!r}", self._el(lambda l: _norm(l.inner_text(0))),
+                         lambda v: _bate(v, esperado, False), timeout)
 
     def to_have_value(self, esperado, timeout=None):
-        self._tentar(f"o valor {esperado!r}", self._el(lambda l: l.input_value(0)),
-                     lambda v: _bate(v, esperado, True), timeout)
+        """O valor do campo, igual caractere por caractere (espaços contam)."""
+        _um_valor("to_have_value", esperado)
+        self._tentar(f"o valor {esperado!r}", self._el(_ler_valor), lambda v: _igual(v, esperado), timeout)
 
     def to_have_attribute(self, nome, valor=None, timeout=None):
-        self._tentar(f"o atributo {nome}={valor!r}", self._el(lambda l: l.get_attribute(nome, 0)),
-                     lambda v: v is not None if valor is None else _bate(v, valor, True), timeout)
+        """Sem valor, basta o atributo existir. Com valor, deve existir e ser igual (espaços contam)."""
+        if valor is not None:
+            _um_valor("to_have_attribute", valor)
+        self._tentar(f"o atributo {nome}" + ("" if valor is None else f"={valor!r}"),
+                     self._el(lambda l: l.get_attribute(nome, 0)),
+                     lambda v: v is not None and (valor is None or _igual(v, valor)), timeout)
 
     def to_have_class(self, esperado, timeout=None):
-        self._tentar(f"a classe {esperado!r}", self._el(lambda l: l.get_attribute("class", 0) or ""),
-                     lambda v: esperado.search(v) if isinstance(esperado, re.Pattern) else esperado in v.split(), timeout)
+        """Tem a classe; com várias ('btn ativo'), tem todas, em qualquer ordem. Um re.compile() olha o atributo inteiro."""
+        _um_valor("to_have_class", esperado)
+
+        def tem(v):
+            if isinstance(esperado, re.Pattern):
+                return esperado.search(v)
+            pedidas = str(esperado).split()
+            return set(pedidas) <= set(v.split()) if pedidas else not v.split()
+        self._tentar(f"a classe {esperado!r}", self._el(lambda l: l.get_attribute("class", 0) or ""), tem, timeout)
 
     # -- página (Tab ou Navegador) ---------------------------------------------------------------------------
     def to_have_url(self, esperado, timeout=None):
@@ -1002,6 +1277,35 @@ def _bate(valor, esperado, exato):
         return bool(esperado.search(valor or ""))
     valor, esperado = _norm(str(valor if valor is not None else "")), _norm(str(esperado))
     return valor == esperado if exato else esperado in valor
+
+
+def _igual(valor, esperado):
+    """Como _bate, mas sem juntar espaços: para valor de campo e atributo, 'a  b' não é 'a b'."""
+    return bool(esperado.search(str(valor))) if isinstance(esperado, re.Pattern) else str(valor) == str(esperado)
+
+
+def _um_valor(metodo, esperado):
+    # Uma lista onde não cabe (ou None) nunca bateria: a verificação negada passaria sempre.
+    if esperado is None or isinstance(esperado, (list, tuple, set, dict)):
+        raise TypeError(f"{metodo}() recebe um texto ou re.compile(), e não {type(esperado).__name__}")
+
+
+def _ler_valor(loc):
+    v = loc.input_value(0)
+    if v is None:
+        raise LookupError("o elemento não é um campo: não tem valor")
+    return v
+
+
+def _ler_marcado(loc):
+    v = loc._com(0, lambda e: e._value(
+        "function(){const a=this.getAttribute('aria-checked');if(a!==null)return a==='true';"
+        "if(this.tagName==='INPUT'?['checkbox','radio'].includes(this.type):'checked' in this)return !!this.checked;"
+        "return /^(checkbox|radio|switch|menuitemcheckbox|menuitemradio|option|treeitem)$/"
+        ".test((this.getAttribute('role')||'').trim())?false:null}"))
+    if v is None:
+        raise LookupError("o elemento não é checkbox nem radio")
+    return v
 
 
 def expect(alvo, mensagem=None):

@@ -1,4 +1,5 @@
 # Sobe o navegador leve do Vigia (preset "leve" do Windows) na porta 9222
+# Este preset desliga o isolamento de sites do Chrome: abra só sites confiáveis
 # (ou defina $env:VIGIA_CHROME com o caminho que o vigia-instalar mostrou)
 $shell = if ($env:VIGIA_CHROME) { $env:VIGIA_CHROME } else { "$env:USERPROFILE\.vigia\chrome-headless-shell-win64\chrome-headless-shell.exe" }
 $flags = @(

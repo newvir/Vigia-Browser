@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Roda a Ultimate Test Suite do Vigia (T001 a T035) e gera os relatórios.
+"""Roda a Ultimate Test Suite do Vigia (T001 a T036) e gera os relatórios.
 
     python tests/ultimate/rodar.py --chrome CAMINHO                       # tudo, escala pequena
     python tests/ultimate/rodar.py --chrome CAMINHO --grupo A,B --escala media
     python tests/ultimate/rodar.py --chrome CAMINHO --teste T013 --escala completa
-    python tests/ultimate/rodar.py --chrome CAMINHO --comparar tests/ultimate/reports/anterior
+    python tests/ultimate/rodar.py --chrome CAMINHO --comparar tests/ultimate/reports
 
 Escalas: pequena (minutos, cabe numa VPS de 1 GB), media e completa (os volumes do plano: 10.000 navegações,
 50 abas, 50.000 requisições, 100.000 mensagens). Antes de cada teste pesado, a suíte confere a RAM livre e pula o
 teste como inconclusivo se faltar (--reserva-mb fica livre para o sistema). --limite-chrome-mb para o teste se o
 Chrome passar do limite.
 
-Saída em --saida (padrão tests/ultimate/reports): json/T0xx.json, csv/consolidado.csv, raw/excecoes.log,
+Saída em --saida (padrão relatorio-suite, fora do git; tests/ultimate/reports guarda as rodadas que o site mostra, então
+só grave lá de propósito): json/T0xx.json, csv/consolidado.csv, raw/excecoes.log,
 final_report.html. Testes bloqueados ou não executados nunca contam como aprovados.
+Código de saída: 0 se algum teste foi aprovado e nenhum reprovado; 1 se não; 2 se não dá para começar (código ou grupo
+que não existe, navegador que não existe).
 """
 import argparse
 import csv
@@ -38,19 +41,28 @@ def main():
     ap.add_argument("--escala", default="pequena", choices=["pequena", "media", "completa"])
     ap.add_argument("--reserva-mb", type=int, default=512, help="RAM que fica livre para o sistema")
     ap.add_argument("--limite-chrome-mb", type=int, default=0, help="para o teste se o Chrome passar disso (0 = sem)")
-    ap.add_argument("--saida", default=os.path.join(AQUI, "reports"))
+    ap.add_argument("--saida", default="relatorio-suite")
     ap.add_argument("--comparar", help="pasta de um relatório anterior (outra versão) para comparar")
     cfg = ap.parse_args()
     if not cfg.chrome:
         from vigia.navegador import _achar_binario
         cfg.chrome = _achar_binario(None)
+    import shutil
+    if not (os.path.isfile(cfg.chrome) or shutil.which(cfg.chrome)):
+        ap.error(f"não achei o navegador em {cfg.chrome!r}")
     escolhidos = sorted(base.TESTES)
     if cfg.teste:
         pedidos = {x.strip().upper() for x in cfg.teste.split(",")}
+        if pedidos - set(base.TESTES):
+            ap.error(f"teste que não existe: {', '.join(sorted(pedidos - set(base.TESTES))) or '(vazio)'}")
         escolhidos = [c for c in escolhidos if c in pedidos]
     if cfg.grupo:
         grupos = {x.strip().upper() for x in cfg.grupo.split(",")}
+        if grupos - set(base.GRUPOS):
+            ap.error(f"grupo que não existe: {', '.join(sorted(grupos - set(base.GRUPOS))) or '(vazio)'}")
         escolhidos = [c for c in escolhidos if base.TESTES[c]["grupo"] in grupos]
+    if not escolhidos:
+        ap.error("nenhum teste escolhido (--teste e --grupo juntos só rodam o que está nos dois)")
     for d in ("json", "csv", "raw"):
         os.makedirs(os.path.join(cfg.saida, d), exist_ok=True)
     with open(os.path.join(cfg.saida, "raw", "excecoes.log"), "a", encoding="utf-8") as f:
@@ -86,7 +98,7 @@ def main():
     cont = {s: sum(r["status"] == s for r in resultados) for s in ("aprovado", "reprovado", "inconclusivo")}
     print(f"\n{len(resultados)} executados: {cont['aprovado']} aprovados, {cont['reprovado']} reprovados, "
           f"{cont['inconclusivo']} inconclusivos. Relatório: {os.path.join(cfg.saida, 'final_report.html')}")
-    return cont["reprovado"] == 0
+    return cont["reprovado"] == 0 and cont["aprovado"] > 0  # só inconclusivos não prova nada
 
 
 def _csv(resultados, caminho):

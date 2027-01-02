@@ -48,16 +48,17 @@ def servidor():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--chrome"); ap.add_argument("--chrome-completo")
     a = ap.parse_args()
-    tmp = tempfile.mkdtemp(); res = {}
+    tmp = tempfile.mkdtemp(); res, pulados = {}, []
 
     def t(nome, fn):
         t0 = time.perf_counter()
         try:
-            r = fn(); ok = bool(r); err = "" if ok else f"resultado: {r!r}"[:150]
+            r = fn()
+            if r is None:  # o caso avisou que não roda aqui: nem aprovado, nem falha
+                pulados.append(nome); return
+            ok = bool(r); err = "" if ok else f"resultado: {r!r}"[:150]
         except Exception as e:
             ok, err = False, f"{type(e).__name__}: {str(e).splitlines()[0][:150]}"
-        if ok is None:
-            return
         res[nome] = ok
         print(f"{'OK   ' if ok else 'FALHA'} {nome:26} {(time.perf_counter()-t0)*1000:7.1f} ms {err}", flush=True)
 
@@ -151,7 +152,8 @@ def main():
     t("gravador_gera_e_roda", gravador)
 
     falhas = [k for k, v in res.items() if not v]
-    print(f"\n{len(res) - len(falhas)}/{len(res)} passaram. Falhas: {falhas or 'nenhuma'}")
+    print(f"\n{len(res) - len(falhas)}/{len(res)} passaram"
+          + (f", {len(pulados)} pulado(s)" if pulados else "") + f". Falhas: {falhas or 'nenhuma'}")
     srv.shutdown(); shutil.rmtree(tmp, ignore_errors=True)
     return falhas
 

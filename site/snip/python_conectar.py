@@ -1,4 +1,4 @@
-from selenio_leve import Navegador, By
+from vigia import Navegador, By
 
 nav = Navegador.conectar("http://127.0.0.1:9222")  # um navegador do Vigia já aberto
 nav.get("https://example.com")

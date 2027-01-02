@@ -24,6 +24,7 @@
  "copiar": "कॉपी",
  "copiado": "कॉपी हो गया",
  "copiar_erro": "चुनकर कॉपी करें",
+ "pular": "मुख्य सामग्री पर जाएँ",
  "instalar": "इंस्टॉल",
  "lead": "ब्राउज़र ऑटोमेशन जिसका <b>लगभग कोई बोझ नहीं</b>। आपका कोड CDP से सीधे Chrome से बात करता है, बीच में कुछ नहीं।",
  "st_ram": "idle पर",
@@ -32,7 +33,7 @@
  "alt_heroi": "हाथ बाँधे खड़ी Vigia की मैस्कॉट: लंबे काले बाल, खोपड़ी वाली फ़र टोपी, थकी आँखें और छोटी शैतानी पूँछ",
  "num_h": "सच में हल्का",
  "num_lead": "पूरा ब्राउज़र idle पर 163 MB में आ जाता है। एक क्लिक 4.1 ms लेता है।",
- "ficha": "Linux (Ubuntu 24.04) · Xeon 2.1 GHz, 4 कोर · 16 GB · Chrome 159 · Vigia 0.5.0, seguro preset (डिफ़ॉल्ट) · Python 3.13 · RAM: Python + Chrome का PSS · 10 रन का मीडियन",
+ "ficha": "Linux (Ubuntu 24.04) · Xeon 2.1 GHz, 4 कोर · 16 GB · Chrome 159 · Vigia 0.5.0, डिफ़ॉल्ट प्रीसेट seguro (पुर्तगाली में “सुरक्षित”) · Python 3.13 · RAM: Python + Chrome का PSS · 10 रन का मीडियन · 24-12-2026 को 0.5.0 पर मापा गया; मौजूदा वर्ज़न {versao} है। 25-12 को, जब मशीन ज़्यादा व्यस्त थी, 0.5.2 को दोबारा मापने पर 161 MB और हर क्लिक 6.2 ms मिला।",
  "alt_crono": "हाथ में स्टॉपवॉच लिए जम्हाई लेती मैस्कॉट",
  "grande_sub": "हर क्लिक",
  "cifras": [
@@ -62,7 +63,7 @@
    ""
   ],
   [
-   "4.0 ms",
+   "4.1 ms",
    "टाइप करना",
    ""
   ],
@@ -83,7 +84,7 @@
   ],
   [
    "143 MB",
-   "idle पर RAM, leve preset",
+   "idle पर RAM, leve (“हल्का”) प्रीसेट, वैकल्पिक",
    ""
   ]
  ],
@@ -204,7 +205,7 @@
  "p_inicio": "क्विक स्टार्ट",
  "p_receitas": "रेसिपी",
  "p_ref": "क्विक रेफ़रेंस",
- "subir_txt": "Headless shell: <code>vigia-instalar</code>, या <code>npx @puppeteer/browsers install chrome-headless-shell@stable</code> और <code>VIGIA_CHROME</code> को बाइनरी पर पॉइंट करें। स्क्रिप्ट leve preset के flags से ब्राउज़र खोलती है, CDP पोर्ट 9222 पर।",
+ "subir_txt": "Headless shell: <code>vigia-instalar</code>, या <code>npx @puppeteer/browsers install chrome-headless-shell@stable</code> और <code>VIGIA_CHROME</code> को बाइनरी पर पॉइंट करें। स्क्रिप्ट leve प्रीसेट के flags से ब्राउज़र खोलती है, CDP पोर्ट 9222 पर। यह प्रीसेट साइट आइसोलेशन और Linux पर Chrome का sandbox बंद कर देता है: सिर्फ़ भरोसेमंद साइटें खोलें।",
  "sistema": "सिस्टम",
  "rode_com": "ऐसे चलाएँ",
  "aviso": "<b>पोर्ट 9222 से ब्राउज़र का पूरा नियंत्रण मिलता है।</b> Chrome सिर्फ़ 127.0.0.1 पर सुनता है; इस पोर्ट को नेटवर्क पर न खोलें।",
@@ -319,12 +320,13 @@
  "leg_menos": "कमज़ोर",
  "leg_igual": "मिलता-जुलता",
  "leg_nm": "तुलना के लिए माप नहीं",
- "cmp_ficha": "सब एक ही मशीन पर benchmarks/run.py से मापे गए, हर टूल अपने डिफ़ॉल्ट ब्राउज़र (Chrome 159) के साथ: Vigia 0.5.0 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4। Cypress नहीं मापा गया: टेस्ट मशीन पर उसकी binary डाउनलोड नहीं हो सकी। Linux (Ubuntu 24.04) · Xeon 2.1 GHz, 4 कोर · 16 GB · Python 3.13 · RAM: पूरे process tree का PSS (runtime + driver + Chrome) · 10 रन का मीडियन। फैलाव वाले JSON और CSV रिपॉज़िटरी के benchmarks/resultados फ़ोल्डर में हैं।",
+ "cmp_ficha": "सब एक ही मशीन पर benchmarks/run.py से, Chrome 159 पर, दो तरीकों से मापे गए। हर टूल का डिफ़ॉल्ट ब्राउज़र: Vigia और Playwright हल्का chrome-headless-shell इस्तेमाल करते हैं, बाकी पूरा Chrome, जो ख़ुद ही ज़्यादा भारी है। एक ही ब्राउज़र: सब chrome-headless-shell पर, जिससे सिर्फ़ लाइब्रेरी की तुलना होती है (DrissionPage उस पर नहीं चलता)। काम बिल्कुल एक जैसे नहीं हैं: क्लिक से पहले Playwright एलिमेंट के दिखने, रुकने और चालू होने का इंतज़ार करता है; Vigia 0.5.0 टेक्स्ट एक बार में डालता है, हर अक्षर पर keydown के बिना। वर्ज़न: Vigia 0.5.0 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4। Cypress नहीं मापा गया: टेस्ट मशीन पर उसकी binary डाउनलोड नहीं हो सकी। Linux (Ubuntu 24.04) · Xeon 2.1 GHz, 4 कोर · 16 GB · Python 3.13 · RAM: पूरे process tree का PSS (runtime + driver + Chrome) · 10 रन का मीडियन। फैलाव वाले JSON और CSV रिपॉज़िटरी के benchmarks/resultados फ़ोल्डर में हैं।",
  "cmp_fontes": "वर्ज़न, लाइसेंस और dependencies: PyPI, npm और Go मॉड्यूल प्रॉक्सी से, 24-12-2026 को। सिर्फ़ सीधी dependencies, extras के बिना।",
  "cmp_fora": "तालिका से बाहर: pyppeteer (आख़िरी रिलीज़ फ़रवरी 2024; प्रोजेक्ट ख़ुद Playwright की सलाह देता है) और undetected-chromedriver (आख़िरी रिलीज़ फ़रवरी 2024, सक्रिय मेंटेनेंस नहीं)।",
  "cmp_outros_nm": "बाकी: नहीं मापा",
  "cmp": {
-  "g_med": "मापा गया",
+  "g_med": "मापा गया, हर एक अपने डिफ़ॉल्ट ब्राउज़र पर",
+  "g_shell": "मापा गया, सब chrome-headless-shell पर",
   "g_inst": "इंस्टॉलेशन",
   "g_alc": "पहुँच",
   "g_rec": "फ़ीचर",
@@ -362,7 +364,7 @@
   "v_sel_mais": "Selenium से बेहतर; बाकी नहीं मापे गए",
   "v_sel_menos": "Selenium से कमज़ोर; बाकी नहीं मापे गए",
   "v_nm": "बाकी का कोई माप नहीं",
-  "v_deps": "Playwright और chromedp के साथ सबसे कम",
+  "v_deps": "Playwright, chromedp और Helium के साथ सबसे कम",
   "v_driver": "Puppeteer, chromedp और DrissionPage की तरह",
   "v_langs": "सिर्फ़ Python नेटिव है",
   "v_browsers": "सिर्फ़ Chromium: Firefox, Safari या WebKit नहीं",
@@ -390,13 +392,14 @@
   "vigia_langs": "Python नेटिव; Node.js, Rust, Go, Java और C# CDP से",
   "cy_browsers": "Chrome, Edge, Electron, Firefox; WebKit प्रायोगिक",
   "vigia_os": "Linux, Windows (macOS टेस्ट नहीं हुआ)",
+  "vigia_browsers": "Chrome, Chromium (Edge टेस्ट नहीं हुआ)",
   "yes_aio": "हाँ (vigia.aio)",
   "sel_async": "नहीं (Python में sync API)",
   "sb_cdp": "हाँ, CDP मोड में",
   "cy_async": "अपनी कमांड कतार",
   "go_async": "goroutines",
   "sel_net": "हाँ, WebDriver BiDi से",
-  "dp_listen": "सिर्फ़ सुनता है",
+  "dp_listen": "सुनता है और URL से ब्लॉक करता है; बदलता नहीं",
   "no_own": "नहीं (सिर्फ़ Selenium से)",
   "har_both": "रिकॉर्ड और रीप्ले",
   "sel_ide": "Selenium IDE (एक्सटेंशन)",
@@ -415,6 +418,10 @@
   "r_nav": "पेज पर जाना",
   "r_ram_leve": "idle पर RAM, leve preset",
   "v_menor": "मापे गए सभी में सबसे कम",
+  "v_ram": "मापे गए सभी में सबसे कम; Playwright को छोड़कर बाकी पूरा Chrome चलाते हैं",
+  "v_sh_ram": "दूसरा; सिर्फ़ chromedp कम लेता है",
+  "v_sh_proc": "लगभग सबके बराबर",
+  "v_sh_start": "chromedp के लगभग बराबर",
   "v_rapido": "मापे गए सभी में सबसे तेज़",
   "v_proc": "Playwright के साथ सबसे कम",
   "v_find": "सबसे तेज़ chromedp और Playwright के करीब",
@@ -427,7 +434,7 @@
  "compat": [
   [
    "ब्राउज़र",
-   "Chrome, Chromium और Edge. डिफ़ॉल्ट: chrome-headless-shell."
+   "Chrome और Chromium. Edge चलना चाहिए, पर टेस्ट नहीं हुआ। डिफ़ॉल्ट: chrome-headless-shell."
   ],
   [
    "Firefox और WebKit",
@@ -451,15 +458,15 @@
   ],
   [
    "Presets",
-   "leve: 2 प्रोसेस, Linux पर sandbox नहीं। seguro: Chrome के sandbox के साथ।"
+   "seguro (“सुरक्षित”, डिफ़ॉल्ट): Chrome का sandbox बनाए रखता है, हर टैब का अलग प्रोसेस। दूसरी साइटों के iframe को अलग प्रोसेस सिर्फ़ पूरे Chrome में मिला, chrome-headless-shell में नहीं। Linux पर root के रूप में Chrome सिर्फ़ sandbox के बिना खुलता है। leve (“हल्का”): 2 प्रोसेस, साइट आइसोलेशन नहीं और Linux पर sandbox भी नहीं; सिर्फ़ भरोसेमंद साइटों पर इस्तेमाल करें।"
   ],
   [
-   "leve preset में टैब",
+   "leve प्रीसेट में टैब",
    "एक ही renderer प्रोसेस साझा करते हैं।"
   ],
   [
    "V8 ट्यूनिंग",
-   "--optimize-for-size चालू। Navegador(js_compacto=False) बंद करता है।"
+   "सिर्फ़ leve प्रीसेट में: --optimize-for-size चालू। Navegador(preset=\"leve\", js_compacto=False) बंद करता है।"
   ],
   [
    "दूसरी भाषाएँ",
@@ -496,15 +503,15 @@
  "f_nav": "डिफ़ॉल्ट ब्राउज़र",
  "f_cmd": "कमांड",
  "f_pytest": "pytest",
- "f_pytest_v": "aba और navegador fixtures",
+ "f_pytest_v": "aba (टैब) और navegador (ब्राउज़र) fixtures",
  "alt_sumi_b": "सुमी स्याही से बनी Vigia की मैस्कॉट, लंबे कोट और जूतों में",
  "n_ficha": "जानकारी",
  "n_como": "यह कैसे काम करता है",
  "n_versoes": "वर्ज़न",
  "como_h": "यह Chrome से कैसे बात करता है",
  "como_script": "आपकी स्क्रिप्ट",
- "como_fim": "2 प्रोसेस · idle पर 143 MB",
- "pecas_h": "हल्के ब्राउज़र के तीन हिस्से",
+ "como_fim": "डिफ़ॉल्ट: 6 प्रोसेस, idle पर 163 MB · leve प्रीसेट: 2 प्रोसेस, 143 MB",
+ "pecas_h": "वैकल्पिक leve (“हल्का”) प्रीसेट के तीन हिस्से",
  "alt_sumi_a": "सुमी स्याही में Vigia की मैस्कॉट, कंधे के ऊपर से देखती हुई",
  "p1_h": "chrome-headless-shell",
  "p1": [
@@ -512,19 +519,19 @@
   "डिस्क: 281 MB, या सिर्फ़ en-US और pt-BR के साथ 234 MB.",
   "डाउनलोड: 132 MB, या 103 MB."
  ],
- "p2_h": "leve preset के flags",
- "p2_linux": "(Linux)",
+ "p2_h": "leve प्रीसेट के flags (डिफ़ॉल्ट नहीं)",
+ "p2_linux": "(Linux; sandbox हटाता है)",
  "p3_h": "V8 ट्यूनिंग",
- "p3_pico": "भारी पेज पर पीक: 272 MB.",
+ "p3_pico": "--optimize-for-size: सिर्फ़ leve प्रीसेट में। भारी पेज पर पीक: 272 MB (डिफ़ॉल्ट में 332 MB).",
  "mods_h": "पैकेज के मॉड्यूल",
  "mods": [
   "Navegador, Tab, Element, By, Keys और exceptions",
   "नेटवर्क, इम्यूलेशन, HAR, सेशन, कीबोर्ड, माउस और shadow DOM",
   "ब्राउज़र से WebSocket कनेक्शन",
-  "leve और seguro presets",
+  "प्रीसेट: seguro (“सुरक्षित”, डिफ़ॉल्ट) और leve (“हल्का”)",
   "async वर्ज़न",
-  "vigia-gravar",
-  "vigia-instalar",
+  "vigia-gravar, स्क्रिप्ट रिकॉर्डर",
+  "vigia-instalar, ब्राउज़र डाउनलोड करता है",
   "pytest fixtures",
   "लोकेटर, ऑटो-वेट और expect()",
   "अलग-अलग कॉन्टेक्स्ट और पॉपअप",
@@ -536,7 +543,8 @@
   "नेटवर्क, wait, इम्यूलेशन, सेशन, drag and drop, upload, shadow DOM.",
   "Windows, async, HAR, recorder और pytest प्लगइन।",
   "नया नाम vigia-browser और import vigia.",
-  "अपने आप इंतज़ार करने वाले लोकेटर, कॉन्टेक्स्ट, ब्राउज़र सेशन वाला HTTP, स्ट्रक्चर्ड एक्सट्रैक्शन और 36 टेस्ट का सूट। 0.5.4 तक, रिव्यू में माँगे गए सुधारों के साथ।"
+  "अपने आप इंतज़ार करने वाले लोकेटर, कॉन्टेक्स्ट, ब्राउज़र सेशन वाला HTTP, स्ट्रक्चर्ड एक्सट्रैक्शन और 36 टेस्ट का सूट। 0.5.4 तक, रिव्यू में माँगे गए सुधारों के साथ।",
+  "खुला alert अब कमांड नहीं रोकता, असली की-इवेंट, दूसरी साइट के iframe, एडिटर के लिए टाइप और 20 क्षेत्रों की समीक्षा।"
  ],
  "e_title": "पेज नहीं मिला · Vigia",
  "e_h": "यह पेज मौजूद नहीं है",
@@ -582,7 +590,7 @@
  "vps": [
   [
    "1 GB",
-   "1 या 2 टैब, एक बार में एक ऑटोमेशन, leve प्रीसेट, और हो सके तो इमेज ब्लॉक।"
+   "1 या 2 टैब, एक बार में एक ऑटोमेशन, leve प्रीसेट (सिर्फ़ भरोसेमंद साइटों पर), और हो सके तो इमेज ब्लॉक।"
   ],
   [
    "2 GB",
@@ -593,5 +601,5 @@
    "ज़्यादा concurrency, अपने पेज नापकर तय करें।"
   ]
  ],
- "vps_nota": "टेस्ट पेजों के साथ Chrome का पीक: 10 टैब पर {a10}, 30 पर {a30} और 50 पर {a50}."
+ "vps_nota": "टेस्ट पेजों के साथ Chrome का पीक: 10 टैब पर {a10}, 30 पर {a30} और 50 पर {a50}. भारी पेजों पर बात अलग है: एक साथ 50 टैब ने Chrome को 7.6 GB तक पहुँचा दिया, और 6,242 में से 58 नेविगेशन समय सीमा पार कर गए।"
 }

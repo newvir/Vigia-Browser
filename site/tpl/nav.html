@@ -1,6 +1,7 @@
-<nav><div class="wrap">
-  <a class="marca" href="{{@HOME}}" aria-label="{{a:@MARCA}}"><img src="{{@R}}icone.png" alt=""> <span>Vigia</span></a>
+<a class="pular" href="#conteudo">{{pular}}</a>
+<nav aria-label="Vigia"><div class="wrap">
+  <a class="marca" href="{{@HOME}}" aria-label="{{a:@MARCA}}"><img src="{{@R}}icone.png" width="38" height="38" alt=""> <span>Vigia</span></a>
   <div class="links">{{@LINKS}}</div>
-  <details class="idioma"><summary aria-label="{{a:idioma}}"><span aria-hidden="true">文A</span> {{@CODE}}</summary><ul>{{@SWITCH}}</ul></details>
-  <button id="tema" type="button" data-claro="{{a:tema_claro}}" data-escuro="{{a:tema_escuro}}" data-a-claro="{{a:tema_a_claro}}" data-a-escuro="{{a:tema_a_escuro}}"><i aria-hidden="true"></i><span>{{tema_claro}}</span></button>
+  <details class="idioma"><summary><span class="so-leitor">{{idioma}}: </span><span aria-hidden="true">文A</span> {{@CODE}}</summary><ul>{{@SWITCH}}</ul></details>
+  <button id="tema" type="button" aria-label="{{a:tema_a_claro}}" data-a-claro="{{a:tema_a_claro}}" data-a-escuro="{{a:tema_a_escuro}}"><i aria-hidden="true"></i><span class="vai-claro">{{tema_claro}}</span><span class="vai-escuro">{{tema_escuro}}</span></button>
 </div></nav>

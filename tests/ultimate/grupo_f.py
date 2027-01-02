@@ -348,7 +348,7 @@ def t034(ctx):
 @teste("T035", "F", "Compatibilidade e instalação (nesta máquina)")
 def t035(ctx):
     """Monta a wheel e instala em ambientes novos com cada Python achado nesta máquina, com e sem o extra do Pydantic.
-    Cada máquina só prova o próprio sistema: Windows e outras versões vêm dos relatórios do CI (job suite-compat)."""
+    Cada máquina só prova o próprio sistema: Windows e outras versões vêm dos relatórios do CI (job suite)."""
     import platform
     trab = tempfile.mkdtemp(prefix="suite-inst-")
     try:

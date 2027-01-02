@@ -1,0 +1,15 @@
+/* fontes servidas pelo próprio site (fontes/LICENCA.txt); as -ja são recortes com os caracteres de i18n/ja.json */
+@font-face{font-family:"Dela Gothic One";src:url(fontes/dela-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Dela Gothic One";src:url(fontes/dela-400-cirilico.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+400-4FF}
+@font-face{font-family:"Zen Kaku Gothic New";src:url(fontes/zen-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Zen Kaku Gothic New";src:url(fontes/zen-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Zen Kaku Gothic New";src:url(fontes/zen-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fontes/jetbrains-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fontes/jetbrains-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Shippori Mincho B1";src:url(fontes/shippori-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Shippori Hanko";src:url(fontes/shippori-800-hanko.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Dela JA";src:url(fontes/dela-400-ja.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Zen JA";src:url(fontes/zen-400-ja.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Zen JA";src:url(fontes/zen-700-ja.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Shippori JA";src:url(fontes/shippori-800-ja.woff2) format("woff2");font-weight:800;font-display:swap}
+html:lang(ja){--disp:"Dela Gothic One","Dela JA","Arial Black",sans-serif;--txt:"Zen Kaku Gothic New","Zen JA","Hiragino Sans","Yu Gothic",system-ui,sans-serif;--min:"Shippori Mincho B1","Shippori JA","Noto Serif JP","Hiragino Mincho ProN",serif}

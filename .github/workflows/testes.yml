@@ -2,7 +2,9 @@
 # Cada combinação de sistema e Python guarda a saída de todos os testes como artefato (aba Actions > a execução >
 # Artifacts), para servir de evidência: testes-<sistema>-py<versão> e suite-<sistema>-py<versão>.
 name: testes
-on: [push, pull_request, workflow_dispatch]
+on: [push, pull_request, workflow_dispatch, workflow_call]   # workflow_call: o publicar.yml roda estes testes antes
+permissions:
+  contents: read
 jobs:
   testes:
     strategy:
@@ -16,14 +18,14 @@ jobs:
       PYTHONUTF8: "1"              # acentos certos no log do Windows (o console padrão de lá é cp1252)
       PYTHONIOENCODING: utf-8
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
       - name: liberar o sandbox do Chrome (Ubuntu 23.10+ restringe por AppArmor)
         if: runner.os == 'Linux'
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-      - run: pip install ".[pytest,extrair]"
+      - run: pip install ".[pytest,extrair]" build openpyxl psutil mypy   # sem eles, parte dos test_060_* é pulada
       - run: python -m vigia.instalar
       - run: python -m vigia.instalar --completo
       - name: caminhos dos navegadores
@@ -36,7 +38,7 @@ jobs:
               f.write(f"CHROME_BIN={binario_instalado(completo=True)}\n")
       - name: todos os testes funcionais e de regressão (com log de cada um)
         run: python tests/rodar_todos.py --chrome "${{ env.SHELL_BIN }}" --chrome-completo "${{ env.CHROME_BIN }}" --saida ci-logs
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: testes-${{ runner.os }}-py${{ matrix.python }}
@@ -58,8 +60,8 @@ jobs:
       PYTHONUTF8: "1"
       PYTHONIOENCODING: utf-8
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
       - if: runner.os == 'Linux'
@@ -75,7 +77,7 @@ jobs:
         run: |
           $bin = python -c "from vigia.instalar import binario_instalado as b; print(b())"
           python tests/ultimate/rodar.py --chrome "$bin" --grupo A,B,C,F --escala pequena --saida relatorio-suite
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: suite-${{ runner.os }}-py${{ matrix.python }}

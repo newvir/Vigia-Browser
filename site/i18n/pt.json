@@ -24,6 +24,7 @@
  "copiar": "Copiar",
  "copiado": "Copiado",
  "copiar_erro": "Selecione e copie",
+ "pular": "Pular para o conteúdo",
  "instalar": "Instalar",
  "lead": "Automação de navegador que <b>quase não pesa</b>. Seu código fala direto com o Chrome pelo CDP, sem nada no meio.",
  "st_ram": "parado",
@@ -32,7 +33,7 @@
  "alt_heroi": "A mascote do Vigia de braços cruzados: cabelo preto longo, chapéu de pele com uma caveira, olhar cansado e rabo de diabinho",
  "num_h": "Leve de verdade",
  "num_lead": "O navegador inteiro, parado, cabe em 163 MB. Um clique leva 4,1 ms.",
- "ficha": "Linux (Ubuntu 24.04) · Xeon 2,1 GHz, 4 núcleos · 16 GB · Chrome 159 · Vigia 0.5.0, preset seguro (o padrão) · Python 3.13 · RAM: PSS de Python + Chrome · mediana de 10 rodadas",
+ "ficha": "Linux (Ubuntu 24.04) · Xeon 2,1 GHz, 4 núcleos · 16 GB · Chrome 159 · Vigia 0.5.0, preset padrão (\"seguro\") · Python 3.13 · RAM: PSS de Python + Chrome · mediana de 10 rodadas · Medido em 24/12/2026 com a 0.5.0; a versão atual é a {versao}. Conferida de novo em 25/12, com a máquina mais ocupada, a 0.5.2 deu 161 MB e 6,2 ms por clique.",
  "alt_crono": "A mascote bocejando com um cronômetro na mão",
  "grande_sub": "por clique",
  "cifras": [
@@ -62,7 +63,7 @@
    ""
   ],
   [
-   "4,0 ms",
+   "4,1 ms",
    "Digitar",
    ""
   ],
@@ -83,7 +84,7 @@
   ],
   [
    "143 MB",
-   "RAM parado, preset leve",
+   "RAM parado, preset leve (opcional)",
    ""
   ]
  ],
@@ -204,7 +205,7 @@
  "p_inicio": "Começo rápido",
  "p_receitas": "Receitas",
  "p_ref": "Referência rápida",
- "subir_txt": "Headless-shell: <code>vigia-instalar</code>, ou <code>npx @puppeteer/browsers install chrome-headless-shell@stable</code> com <code>VIGIA_CHROME</code> apontando para o binário. O script abre o navegador com as flags do preset leve, com o CDP na porta 9222.",
+ "subir_txt": "Headless-shell: <code>vigia-instalar</code>, ou <code>npx @puppeteer/browsers install chrome-headless-shell@stable</code> com <code>VIGIA_CHROME</code> apontando para o binário. O script abre o navegador com as flags do preset leve, com o CDP na porta 9222. Esse preset desliga o isolamento de sites e, no Linux, o sandbox do Chrome: abra só sites confiáveis.",
  "sistema": "Sistema",
  "rode_com": "rode com",
  "aviso": "<b>A porta 9222 dá controle total do navegador.</b> O Chrome só escuta no 127.0.0.1; não abra essa porta para a rede.",
@@ -319,11 +320,12 @@
  "leg_menos": "pior",
  "leg_igual": "parecido",
  "leg_nm": "sem medida para comparar",
- "cmp_ficha": "Todos medidos na mesma máquina com o benchmarks/run.py, cada ferramenta com o navegador que usa por padrão (Chrome 159): Vigia 0.5.0 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4. O Cypress não foi medido: o binário dele não pôde ser baixado na máquina de teste. Linux (Ubuntu 24.04) · Xeon 2,1 GHz, 4 núcleos · 16 GB · Python 3.13 · RAM: PSS de toda a árvore de processos (runtime + driver + Chrome) · mediana de 10 rodadas. O JSON e o CSV com a variação estão na pasta benchmarks/resultados do repositório.",
+ "cmp_ficha": "Todos medidos na mesma máquina com benchmarks/run.py, no Chrome 159, de dois jeitos. Navegador padrão de cada um: Vigia e Playwright usam o chrome-headless-shell, que é enxuto, e os outros usam o Chrome completo, que já pesa mais sozinho. Mesmo navegador: todos no chrome-headless-shell, o que compara só a biblioteca (o DrissionPage não roda nele). As ações não são idênticas: antes de clicar, o Playwright espera o elemento ficar visível, parado e habilitado; o Vigia 0.5.0 põe o texto digitado de uma vez, sem um keydown por letra. Versões: Vigia 0.5.0 (seguro), Selenium 4.55.0, Playwright 1.66.1, Puppeteer 26.3.0, SeleniumBase 4.60.5, chromedp 0.24.8, DrissionPage 4.1.1.4, Helium 7.0.4. O Cypress não foi medido: o binário dele não pôde ser baixado na máquina de teste. Linux (Ubuntu 24.04) · Xeon 2,1 GHz, 4 núcleos · 16 GB · Python 3.13 · RAM: PSS de toda a árvore de processos (runtime + driver + Chrome) · mediana de 10 rodadas. O JSON e o CSV com a variação estão na pasta benchmarks/resultados do repositório.",
  "cmp_fontes": "Versões, licenças e dependências: PyPI, npm e o proxy de módulos do Go, em 24/12/2026. Dependências diretas, sem extras.",
  "cmp_fora": "Fora da tabela: pyppeteer (última versão em fev/2024; o próprio projeto indica o Playwright) e undetected-chromedriver (última versão em fev/2024, sem manutenção ativa).",
  "cmp": {
-  "g_med": "Medido",
+  "g_med": "Medido, cada um no seu navegador padrão",
+  "g_shell": "Medido, todos no chrome-headless-shell",
   "g_inst": "Instalação",
   "g_alc": "Alcance",
   "g_rec": "Recursos",
@@ -361,7 +363,7 @@
   "v_sel_mais": "Melhor que o Selenium; os outros não foram medidos",
   "v_sel_menos": "Pior que o Selenium; os outros não foram medidos",
   "v_nm": "Sem medida dos outros",
-  "v_deps": "Empata no mínimo com Playwright e chromedp",
+  "v_deps": "Empata no mínimo com Playwright, chromedp e Helium",
   "v_driver": "Como Puppeteer, chromedp e DrissionPage",
   "v_langs": "Só o Python é nativo",
   "v_browsers": "Só Chromium: sem Firefox, Safari ou WebKit",
@@ -389,13 +391,14 @@
   "vigia_langs": "Python nativo; Node.js, Rust, Go, Java e C# via CDP",
   "cy_browsers": "Chrome, Edge, Electron, Firefox; WebKit experimental",
   "vigia_os": "Linux, Windows (macOS não testado)",
+  "vigia_browsers": "Chrome, Chromium (Edge não testado)",
   "yes_aio": "sim (vigia.aio)",
   "sel_async": "não (API síncrona em Python)",
   "sb_cdp": "sim, no modo CDP",
   "cy_async": "fila de comandos própria",
   "go_async": "goroutines",
   "sel_net": "sim, pelo WebDriver BiDi",
-  "dp_listen": "só escuta",
+  "dp_listen": "escuta e bloqueia por URL; não altera",
   "no_own": "não (só pelo Selenium)",
   "har_both": "grava e reproduz",
   "sel_ide": "Selenium IDE (extensão)",
@@ -414,6 +417,10 @@
   "r_nav": "Navegar para uma página",
   "r_ram_leve": "RAM parado, preset leve",
   "v_menor": "O menor de todos os medidos",
+  "v_ram": "O menor dos medidos; os outros usam o Chrome completo, menos o Playwright",
+  "v_sh_ram": "Segundo; só o chromedp usa menos",
+  "v_sh_proc": "Empata com quase todos",
+  "v_sh_start": "Praticamente empatado com o chromedp",
   "v_rapido": "O mais rápido de todos os medidos",
   "v_proc": "Empata com o Playwright como o que usa menos",
   "v_find": "Perto dos mais rápidos, chromedp e Playwright",
@@ -426,7 +433,7 @@
  "compat": [
   [
    "Navegadores",
-   "Chrome, Chromium e Edge. Padrão: chrome-headless-shell."
+   "Chrome e Chromium. Edge deve funcionar, mas não foi testado. Padrão: chrome-headless-shell."
   ],
   [
    "Firefox e WebKit",
@@ -450,7 +457,7 @@
   ],
   [
    "Presets",
-   "leve: 2 processos, sem sandbox no Linux. seguro: com o sandbox do Chrome."
+   "seguro (o padrão): mantém o sandbox do Chrome, com um processo por aba. O isolamento de iframes de outros sites em processo próprio só foi visto no Chrome completo, não no chrome-headless-shell. Como root no Linux, o Chrome só abre sem o sandbox. leve: 2 processos, sem isolamento de sites e, no Linux, sem sandbox; use só em sites confiáveis."
   ],
   [
    "Abas no preset leve",
@@ -458,7 +465,7 @@
   ],
   [
    "Ajuste do V8",
-   "--optimize-for-size ligado. Navegador(js_compacto=False) desliga."
+   "Só no preset leve: --optimize-for-size ligado. Navegador(preset=\"leve\", js_compacto=False) desliga."
   ],
   [
    "Outras linguagens",
@@ -502,8 +509,8 @@
  "n_versoes": "Versões",
  "como_h": "Como ele fala com o Chrome",
  "como_script": "seu script",
- "como_fim": "2 processos · 143 MB parado",
- "pecas_h": "As três peças do navegador leve",
+ "como_fim": "padrão: 6 processos, 163 MB parado · preset leve: 2 processos, 143 MB",
+ "pecas_h": "O preset leve (opcional) em três peças",
  "alt_sumi_a": "A mascote do Vigia em tinta sumi, olhando por cima do ombro",
  "p1_h": "chrome-headless-shell",
  "p1": [
@@ -511,19 +518,19 @@
   "Disco: 281 MB, ou 234 MB só com en-US e pt-BR.",
   "Download: 132 MB, ou 103 MB."
  ],
- "p2_h": "Flags do preset leve",
- "p2_linux": "(Linux)",
+ "p2_h": "Flags do preset leve (não são do padrão)",
+ "p2_linux": "(Linux; tira o sandbox)",
  "p3_h": "Ajuste do V8",
- "p3_pico": "Pico na página pesada: 272 MB.",
+ "p3_pico": "--optimize-for-size: só no preset leve. Pico na página pesada: 272 MB (332 MB no padrão).",
  "mods_h": "Módulos do pacote",
  "mods": [
   "Navegador, Tab, Element, By, Keys e as exceções",
   "rede, emulação, HAR, sessões, teclado, mouse e shadow DOM",
   "conexão WebSocket com o navegador",
-  "presets leve e seguro",
+  "presets seguro (padrão) e leve",
   "versão async",
-  "vigia-gravar",
-  "vigia-instalar",
+  "vigia-gravar, o gravador de scripts",
+  "vigia-instalar, que baixa o navegador",
   "fixtures do pytest",
   "localizadores, espera automática e expect()",
   "contextos isolados e popups",
@@ -535,7 +542,8 @@
   "Rede, waits, emulação, sessões, drag and drop, upload, shadow DOM.",
   "Windows, async, HAR, recorder e plugin do pytest.",
   "Nome vigia-browser e import vigia.",
-  "Localizadores com espera automática, contextos, HTTP com a sessão do navegador, extração estruturada e a suíte de 36 testes. Até a 0.5.4, com as correções pedidas nas revisões."
+  "Localizadores com espera automática, contextos, HTTP com a sessão do navegador, extração estruturada e a suíte de 36 testes. Até a 0.5.4, com as correções pedidas nas revisões.",
+  "Alerta aberto não trava mais, teclas de verdade, iframes de outro site, tipos para o editor e a revisão de 20 áreas."
  ],
  "e_title": "Página não encontrada · Vigia",
  "e_h": "Essa página não existe",
@@ -582,7 +590,7 @@
  "vps": [
   [
    "1 GB",
-   "1 ou 2 abas, uma automação por vez, preset leve e imagens bloqueadas quando der."
+   "1 ou 2 abas, uma automação por vez, preset leve (só em sites confiáveis) e imagens bloqueadas quando der."
   ],
   [
    "2 GB",
@@ -593,5 +601,5 @@
    "Mais concorrência, dimensionada medindo as suas páginas."
   ]
  ],
- "vps_nota": "Pico do Chrome com páginas de teste: {a10} com 10 abas, {a30} com 30 e {a50} com 50."
+ "vps_nota": "Pico do Chrome com páginas de teste: {a10} com 10 abas, {a30} com 30 e {a50} com 50. Com páginas pesadas é outra história: 50 abas ao mesmo tempo levaram o Chrome a 7,6 GB, e 58 de 6.242 navegações estouraram o prazo."
 }

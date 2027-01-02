@@ -105,8 +105,8 @@ def main():
             E("arq").send_keys(f1); time.sleep(0.2)  # jeito do Selenium
             return ok1 and E("arq_info").text == "a.txt=um"
         t("upload_arquivo", upload)
-        t("select_opcao", lambda: (E("sel").select_option(text="Beta"), E("sel").get_attribute("value") == "b",
-                                    E("sel").select_option(value="c"), E("sel").selected_options == ["Gama"])[3])
+        t("select_opcao", lambda: (E("sel").select_option(text="Beta"), E("sel").selected_options)[1] == ["Beta"]
+          and (E("sel").select_option(value="c"), E("sel").selected_options)[1] == ["Gama"])
         t("hover", lambda: (E("hv").hover(), E("hv").value_of_css_property("color") == "rgb(255, 0, 0)")[1])
         t("duplo_clique", lambda: (E("dbl").double_click(), E("dbl").text == "duplo ok")[1])
         t("clique_direito", lambda: (E("ctx").context_click(), E("ctx").text == "direito ok")[1])
@@ -193,7 +193,7 @@ def main():
             return n.find_element(By.ID, "tarde").text == "ok"
         t("espera_implicita", espera_implicita)
         t("metricas", lambda: n.metrics().get("Nodes", 0) > 0)
-        t("acessibilidade", lambda: (n.get(base + "/pag"), any(x["role"] == "button" and x["name"] == "duplo ok" or x["name"] == "duplo" for x in n.accessibility_tree()))[1])
+        t("acessibilidade", lambda: (n.get(base + "/pag"), any(x["role"] == "button" and x["name"] == "duplo" for x in n.accessibility_tree()))[1])
         def gravar():
             pasta = os.path.join(tmp, "video"); n.start_screencast(pasta)
             n.execute_script("let i=0;window.__an=setInterval(()=>document.body.style.background=(i++%2)?'#fff':'#f00',50)")
@@ -229,16 +229,17 @@ def main():
 
     def conectar():
         udd = os.path.join(tmp, "ext")
-        p = subprocess.Popen([a.chrome or shutil.which("chrome-headless-shell"), "--no-sandbox", "--remote-debugging-port=9333",
+        p = subprocess.Popen([a.chrome or shutil.which("chrome-headless-shell"), "--no-sandbox", "--remote-debugging-port=0",  # o Chrome escolhe uma livre
                               f"--user-data-dir={udd}", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
-            for _ in range(100):
-                if os.path.exists(os.path.join(udd, "DevToolsActivePort")): break
+            arq, linhas = os.path.join(udd, "DevToolsActivePort"), []
+            for _ in range(600):  # até 30 s: numa máquina carregada o Chrome demora a abrir
+                if os.path.exists(arq) and len(linhas := open(arq).read().split("\n")) >= 2: break
                 time.sleep(0.05)
-            n5 = Navegador.conectar("http://127.0.0.1:9333"); n5.get(base + "/destino"); ok = n5.title == "destino"; n5.quit()
+            n5 = Navegador.conectar(f"http://127.0.0.1:{linhas[0]}"); n5.get(base + "/destino"); ok = n5.title == "destino"; n5.quit()
             return ok and p.poll() is None
         finally:
-            p.terminate()
+            p.terminate(); p.wait(15)
     t("conectar_chrome_aberto", conectar)
 
     falhas = [k for k, v in res.items() if not v]

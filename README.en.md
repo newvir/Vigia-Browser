@@ -18,7 +18,7 @@ using the commands you already know from Selenium plus the features of Puppeteer
 | Helium | 243 MB | 397 MB | 0.47 s | 316.7 ms | 48.8 ms |
 | Playwright | 298 MB | 470 MB | 0.42 s | 33.4 ms | 2.1 ms |
 
-Vigia numbers measured on version 0.5.0, on 12/24/2026. I measured 0.5.2 again on 12/25: RAM stayed the same (160 MB idle, 332 MB peak) and timings kept the same ratio to chromedp measured at the same time, so the table still holds. Every library on the same browser (chrome-headless-shell 159), median of 10 runs on the same machine (Linux, 4 cores, 16 GB). DrissionPage does not run on the headless shell and Cypress has not been measured yet. With each library on its default browser, Vigia uses 163 MB idle and 4.1 ms per click, and the ones on full Chrome use 390 to 475 MB. The spread, the default mode, the 10,000-navigation test and the script to measure on your own machine are in [benchmarks/](https://github.com/newvir/Vigia-Browser/tree/main/benchmarks).
+Vigia numbers measured on version 0.5.0, on 12/24/2026. I measured 0.5.2 again on 12/25: RAM stayed the same (160 MB idle, 332 MB peak); timings went up, and finding and reading text rose more than in chromedp (2.5 vs 2.2 ms). 0.6.0 has not been measured yet. Every library on the same browser (chrome-headless-shell 159), median of 10 runs on the same machine (Linux, 4 cores, 16 GB). DrissionPage does not run on the headless shell and Cypress has not been measured yet. With each library on its default browser, Vigia uses 163 MB idle and 4.1 ms per click, and the ones on full Chrome use 390 to 475 MB. The spread, the default mode, the 10,000-navigation test and the script to measure on your own machine are in [benchmarks/](https://github.com/newvir/Vigia-Browser/tree/main/benchmarks).
 
 ## Install
 
@@ -27,9 +27,9 @@ pip install vigia-browser
 vigia-instalar
 ```
 
-With lots of events (console, network), `pip install vigia-browser[rapido]` installs orjson, which reads Chrome's messages about 3 times faster. It's optional.
+The second command downloads a slim Chrome (chrome-headless-shell) just for Vigia. If you already have Chrome, Chromium or, on Windows, Edge, you can skip it: Vigia uses what is installed.
 
-The second command downloads a slim Chrome (chrome-headless-shell) just for Vigia. If you already have Chrome or Edge, it uses that.
+With lots of events (console, network), `pip install vigia-browser[rapido]` installs orjson, which reads Chrome's messages about 3 times faster. It's optional.
 
 ## First script
 
@@ -72,7 +72,7 @@ with Navegador() as nav:              # Navegador = browser
 | `switch_to.frame(el)` | `f = nav.frame(el)` |
 | `switch_to.alert.accept()` | `nav.accept_alert()` |
 
-`get`, `find_element`, `click`, `send_keys`, `execute_script`, `title` and the rest keep the same names.
+`get`, `find_element`, `click`, `send_keys`, `execute_script`, `title` and almost everything else keep the same names. The differences are in the [reference](https://github.com/newvir/Vigia-Browser/blob/main/docs/referencia.md#do-selenium) (in Portuguese).
 
 ## More examples
 
@@ -84,6 +84,7 @@ nav.route("*/api/products", lambda req: req.fulfill(body='[]', content_type="app
 nav.save_storage_state("session.json")
 nav2 = Navegador()
 nav2.load_storage_state("session.json")
+nav2.get("https://site.com")   # already signed in
 
 # Mobile
 nav.emulate_device("iPhone 13")
@@ -113,16 +114,27 @@ def test_search(aba):
     assert "Wikipedia" in aba.title
 ```
 
+## If something goes wrong
+
+- **`Chrome não encontrado` (Chrome not found):** run `vigia-instalar`.
+- **A library is missing (`libnss3.so`...) on Linux or Docker:** the [reference](https://github.com/newvir/Vigia-Browser/blob/main/docs/referencia.md#docker) has the list and a Dockerfile.
+- **An element is not found:** `find_element` does not wait on its own. Pass `timeout=10` or use a locator (`get_by_role`, `locator`).
+- **A wait seems to never end:** timeouts are in seconds, not milliseconds.
+
+More cases, the exception table and every default timeout: [Problemas comuns](https://github.com/newvir/Vigia-Browser/blob/main/docs/referencia.md#problemas-comuns) (in Portuguese).
+
 ## Platforms and browsers
 
-- **Linux:** tested (77 of 78 tests pass; only WebGL fails, because the slim Chrome has none).
+- **Linux:** tested (495 tests pass, plus the 36 load and failure tests). WebGL is off by default to save resources; turn it on with `extra_flags=["--enable-unsafe-swiftshader"]`.
 - **Windows:** tested. The full test suite passes on GitHub Actions and on a real Windows machine.
 - **Browsers:** Chrome and Chromium. Edge should work but is untested. Firefox and Safari are not supported.
 
 ## Good to know
 
-- The default is `preset="seguro"` (safe): it keeps Chrome's sandbox and site isolation, with one process per tab.
+- The default is `preset="seguro"` (safe): it keeps Chrome's sandbox, with one process per tab. Full Chrome also puts each iframe from another site in a separate process; chrome-headless-shell does not. For pages you don't trust, prefer full Chrome (`binario="..."`).
 - `preset="leve"` (light) uses less memory, but turns off site isolation, puts every tab in one process and, on Linux, removes the sandbox. Use it only on sites you trust.
+- `route()` and `block_urls()` are for testing and saving bandwidth, not a security barrier: under extreme load a request can get through.
+- `set_extra_headers()` sends the headers to every site the page calls. Do not put `Authorization` in it; for a single site, use `authenticate(user, password, origem=...)`.
 - `limite_renderizadores=N` sets how many renderer processes Chrome may open.
 - Requires Python 3.10 or newer.
 - Vigia is for Chrome. If you need Firefox or Safari, Playwright is the better choice.
