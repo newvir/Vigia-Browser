@@ -1,25 +1,34 @@
 ﻿,Punto,Resultado de Vigia,Vigia,Selenium,Playwright,Puppeteer,SeleniumBase,Cypress,chromedp,DrissionPage,Helium
-Medido,RAM en reposo,▲ El menor de todos los medidos,163 MB,406 MB,300 MB,400 MB,433 MB,no medido,391 MB,473 MB,455 MB
-Medido,Pico en una página pesada,▲ El menor de todos los medidos,332 MB,574 MB,473 MB,571 MB,616 MB,no medido,553 MB,639 MB,620 MB
-Medido,Procesos en reposo,= Empata con Playwright como el que usa menos,6,11,6,11,11,no medido,13,14,11
-Medido,Abrir el navegador,▲ El más rápido de todos los medidos,"0,08 s","0,50 s","0,50 s","0,29 s","0,42 s",no medido,"0,28 s","0,41 s","0,78 s"
-Medido,Clic,▲ El más rápido de todos los medidos,"4,1 ms","77,2 ms","43,0 ms","32,6 ms","92,9 ms",no medido,"6,9 ms","252,4 ms","316,8 ms"
-Medido,Escribir,▲ El más rápido de todos los medidos,"4,0 ms","43,7 ms","7,3 ms","15,6 ms","42,1 ms",no medido,"12,3 ms","19,2 ms","108,2 ms"
-Medido,Buscar elemento y leer texto,▲ El más rápido de todos los medidos,"1,6 ms","20,6 ms","2,5 ms","6,4 ms","39,7 ms",no medido,"2,0 ms","7,7 ms","49,3 ms"
-Medido,Ejecutar JS,▼ Segundo; solo chromedp es más rápido,"0,61 ms","7,27 ms","2,19 ms","1,31 ms","7,26 ms",no medido,"0,43 ms","1,25 ms","5,08 ms"
-Medido,Navegar a una página,▲ El más rápido de todos los medidos,11 ms,28 ms,15 ms,21 ms,26 ms,no medido,21 ms,29 ms,26 ms
+"Medido, cada uno con su navegador por defecto",RAM en reposo,"▲ El menor de los medidos; los demás usan el Chrome completo, salvo Playwright",163 MB,406 MB,300 MB,400 MB,433 MB,no medido,391 MB,473 MB,455 MB
+"Medido, cada uno con su navegador por defecto",Pico en una página pesada,"▲ El menor de los medidos; los demás usan el Chrome completo, salvo Playwright",332 MB,574 MB,473 MB,571 MB,616 MB,no medido,553 MB,639 MB,620 MB
+"Medido, cada uno con su navegador por defecto",Procesos en reposo,= Empata con Playwright como el que usa menos,6,11,6,11,11,no medido,13,14,11
+"Medido, cada uno con su navegador por defecto",Abrir el navegador,▲ El más rápido de todos los medidos,"0,08 s","0,50 s","0,50 s","0,29 s","0,42 s",no medido,"0,28 s","0,41 s","0,78 s"
+"Medido, cada uno con su navegador por defecto",Clic,▲ El más rápido de todos los medidos,"4,1 ms","77,2 ms","43,0 ms","32,6 ms","92,9 ms",no medido,"6,9 ms","252,4 ms","316,8 ms"
+"Medido, cada uno con su navegador por defecto",Escribir,▲ El más rápido de todos los medidos,"4,1 ms","43,7 ms","7,3 ms","15,6 ms","42,1 ms",no medido,"12,3 ms","19,2 ms","108,2 ms"
+"Medido, cada uno con su navegador por defecto",Buscar elemento y leer texto,▲ El más rápido de todos los medidos,"1,6 ms","20,6 ms","2,5 ms","6,4 ms","39,7 ms",no medido,"2,0 ms","7,7 ms","49,3 ms"
+"Medido, cada uno con su navegador por defecto",Ejecutar JS,▼ Segundo; solo chromedp es más rápido,"0,61 ms","7,27 ms","2,19 ms","1,31 ms","7,26 ms",no medido,"0,43 ms","1,25 ms","5,08 ms"
+"Medido, cada uno con su navegador por defecto",Navegar a una página,▲ El más rápido de todos los medidos,11 ms,28 ms,15 ms,21 ms,26 ms,no medido,21 ms,29 ms,26 ms
+"Medido, todos con chrome-headless-shell",RAM en reposo,▼ Segundo; solo chromedp usa menos,163 MB,191 MB,298 MB,230 MB,224 MB,no medido,154 MB,no medido,243 MB
+"Medido, todos con chrome-headless-shell",Pico en una página pesada,▼ Segundo; solo chromedp usa menos,332 MB,345 MB,470 MB,391 MB,389 MB,no medido,318 MB,no medido,397 MB
+"Medido, todos con chrome-headless-shell",Procesos en reposo,= Empata con casi todos,6,6,6,7,6,no medido,6,no medido,6
+"Medido, todos con chrome-headless-shell",Abrir el navegador,= Prácticamente empatado con chromedp,"0,08 s","0,23 s","0,42 s","0,10 s","0,37 s",no medido,"0,09 s",no medido,"0,47 s"
+"Medido, todos con chrome-headless-shell",Clic,▲ El más rápido de todos los medidos,"4,1 ms","61,7 ms","33,4 ms","16,8 ms","80,9 ms",no medido,"5,1 ms",no medido,"316,7 ms"
+"Medido, todos con chrome-headless-shell",Escribir,▲ El más rápido de todos los medidos,"4,0 ms","34,9 ms","5,6 ms","14,0 ms","35,8 ms",no medido,"10,1 ms",no medido,"114,2 ms"
+"Medido, todos con chrome-headless-shell",Buscar elemento y leer texto,▲ El más rápido de todos los medidos,"1,2 ms","17,4 ms","2,1 ms","4,9 ms","35,5 ms",no medido,"1,6 ms",no medido,"48,8 ms"
+"Medido, todos con chrome-headless-shell",Ejecutar JS,▼ Segundo; solo chromedp es más rápido,"0,44 ms","5,87 ms","1,76 ms","0,98 ms","6,11 ms",no medido,"0,37 ms",no medido,"4,72 ms"
+"Medido, todos con chrome-headless-shell",Navegar a una página,▲ El más rápido de todos los medidos,11 ms,14 ms,13 ms,12 ms,15 ms,no medido,12 ms,no medido,16 ms
 Instalación,"Tamaño instalado, sin el navegador",▲ El menor de todos los medidos,"1,3 MB","40,9 MB","168,8 MB","26,3 MB","101,6 MB",no medido,"5,5 MB","23,8 MB","41,2 MB"
-Instalación,Dependencias directas,= Empata en el mínimo con Playwright y chromedp,1,6,1 (Python),6 (npm),58,38 (npm),1 (Go),9,1 (selenium)
+Instalación,Dependencias directas,"= Empata en el mínimo con Playwright, chromedp y Helium",1,6,1 (Python),6 (npm),58,38 (npm),1 (Go),9,1 (selenium)
 Instalación,Driver aparte,"= Como Puppeteer, chromedp y DrissionPage",no,"sí: chromedriver, geckodriver… (Selenium Manager los descarga)",no; descarga sus propios navegadores,no,chromedriver; el modo CDP no lo necesita,no; corre dentro del navegador,no,no,"sí, a través de Selenium"
 Alcance,Lenguajes,▼ Solo Python es nativo,"Python nativo; Node.js, Rust, Go, Java y C# por CDP","Java, Python, C#, Ruby, JavaScript","JavaScript, TypeScript, Python, Java, .NET","JavaScript, TypeScript",Python,"JavaScript, TypeScript",Go,Python,Python
-Alcance,Navegadores,"▼ Solo Chromium: sin Firefox, Safari ni WebKit","Chrome, Chromium, Edge","Chrome, Edge, Firefox, Safari","Chromium, Firefox, WebKit","Chrome, Firefox","Chrome, Edge, Firefox, Safari","Chrome, Edge, Electron, Firefox; WebKit experimental","Chrome, Chromium","Chrome, Edge","Chrome, Firefox"
+Alcance,Navegadores,"▼ Solo Chromium: sin Firefox, Safari ni WebKit","Chrome, Chromium (Edge sin probar)","Chrome, Edge, Firefox, Safari","Chromium, Firefox, WebKit","Chrome, Firefox","Chrome, Edge, Firefox, Safari","Chrome, Edge, Electron, Firefox; WebKit experimental","Chrome, Chromium","Chrome, Edge","Chrome, Firefox"
 Alcance,Sistemas,▼ macOS aún sin probar,"Linux, Windows (macOS sin probar)","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows"
 Funciones,Async,= Como Playwright y Puppeteer,sí (vigia.aio),no (API síncrona en Python),sí,sí,"sí, en modo CDP",cola de comandos propia,goroutines,no,no
-Funciones,Interceptar la red,"= Como Playwright, Puppeteer, Cypress y chromedp",sí,"sí, con WebDriver BiDi",sí,sí,"sí, en modo CDP",sí,sí,solo escucha,no (solo a través de Selenium)
+Funciones,Interceptar la red,"= Como Playwright, Puppeteer, Cypress y chromedp",sí,"sí, con WebDriver BiDi",sí,sí,"sí, en modo CDP",sí,sí,escucha y bloquea por URL; no modifica,no (solo a través de Selenium)
 Funciones,HAR,▲ Solo Vigia y Playwright graban y reproducen,graba y reproduce,no,graba y reproduce,no,no,no,no,no,no
 Funciones,Recorder,"= Como Playwright, SeleniumBase y Selenium IDE",vigia-gravar,Selenium IDE (extensión),codegen,Recorder de Chrome DevTools exporta,Recorder Mode,Cypress Studio,no,no,no
 Funciones,Test runner,"= pytest, como SeleniumBase y pytest-playwright",plugin de pytest,el del lenguaje,"Playwright Test, pytest-playwright",ninguno propio,"pytest, pynose, behave",propio,el del lenguaje,ninguno propio,ninguno propio
 Funciones,Emulación móvil,"= Como Playwright, Puppeteer y chromedp",sí,"sí, en Chrome",sí,sí,sí,solo tamaño de pantalla,sí,solo user agent,no (solo a través de Selenium)
-Proyecto,Última versión,"▼ Proyecto nuevo, con pocas versiones",0.5.3 (2026-12-25),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
+Proyecto,Última versión,"▼ Proyecto nuevo, con pocas versiones",0.6.0 (2027-01-01),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
 Proyecto,Quién lo mantiene,"▼ Proyecto nuevo, aún sin comunidad",proyecto nuevo,Selenium Project,Microsoft,Google,Michael Mintz,Cypress.io,comunidad,g1879,"Michael Herrmann; poco mantenimiento, según el autor"
 Proyecto,Licencia,"= La misma licencia que SeleniumBase, Cypress, chromedp y Helium",MIT,Apache-2.0,Apache-2.0,Apache-2.0,MIT,MIT,MIT,uso personal y de estudio; comercial solo con autorización,MIT

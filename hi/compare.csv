@@ -1,25 +1,34 @@
 ﻿,बिंदु,Vigia का नतीजा,Vigia,Selenium,Playwright,Puppeteer,SeleniumBase,Cypress,chromedp,DrissionPage,Helium
-मापा गया,idle पर RAM,▲ मापे गए सभी में सबसे कम,163 MB,406 MB,300 MB,400 MB,433 MB,नहीं मापा,391 MB,473 MB,455 MB
-मापा गया,भारी पेज पर पीक,▲ मापे गए सभी में सबसे कम,332 MB,574 MB,473 MB,571 MB,616 MB,नहीं मापा,553 MB,639 MB,620 MB
-मापा गया,idle पर प्रोसेस,= Playwright के साथ सबसे कम,6,11,6,11,11,नहीं मापा,13,14,11
-मापा गया,ब्राउज़र खोलना,▲ मापे गए सभी में सबसे तेज़,0.08 s,0.50 s,0.50 s,0.29 s,0.42 s,नहीं मापा,0.28 s,0.41 s,0.78 s
-मापा गया,क्लिक,▲ मापे गए सभी में सबसे तेज़,4.1 ms,77.2 ms,43.0 ms,32.6 ms,92.9 ms,नहीं मापा,6.9 ms,252.4 ms,316.8 ms
-मापा गया,टाइप करना,▲ मापे गए सभी में सबसे तेज़,4.0 ms,43.7 ms,7.3 ms,15.6 ms,42.1 ms,नहीं मापा,12.3 ms,19.2 ms,108.2 ms
-मापा गया,एलिमेंट ढूँढना और टेक्स्ट पढ़ना,▲ मापे गए सभी में सबसे तेज़,1.6 ms,20.6 ms,2.5 ms,6.4 ms,39.7 ms,नहीं मापा,2.0 ms,7.7 ms,49.3 ms
-मापा गया,JS चलाना,▼ दूसरा; सिर्फ़ chromedp तेज़ है,0.61 ms,7.27 ms,2.19 ms,1.31 ms,7.26 ms,नहीं मापा,0.43 ms,1.25 ms,5.08 ms
-मापा गया,पेज पर जाना,▲ मापे गए सभी में सबसे तेज़,11 ms,28 ms,15 ms,21 ms,26 ms,नहीं मापा,21 ms,29 ms,26 ms
+"मापा गया, हर एक अपने डिफ़ॉल्ट ब्राउज़र पर",idle पर RAM,▲ मापे गए सभी में सबसे कम; Playwright को छोड़कर बाकी पूरा Chrome चलाते हैं,163 MB,406 MB,300 MB,400 MB,433 MB,नहीं मापा,391 MB,473 MB,455 MB
+"मापा गया, हर एक अपने डिफ़ॉल्ट ब्राउज़र पर",भारी पेज पर पीक,▲ मापे गए सभी में सबसे कम; Playwright को छोड़कर बाकी पूरा Chrome चलाते हैं,332 MB,574 MB,473 MB,571 MB,616 MB,नहीं मापा,553 MB,639 MB,620 MB
+"मापा गया, हर एक अपने डिफ़ॉल्ट ब्राउज़र पर",idle पर प्रोसेस,= Playwright के साथ सबसे कम,6,11,6,11,11,नहीं मापा,13,14,11
+"मापा गया, हर एक अपने डिफ़ॉल्ट ब्राउज़र पर",ब्राउज़र खोलना,▲ मापे गए सभी में सबसे तेज़,0.08 s,0.50 s,0.50 s,0.29 s,0.42 s,नहीं मापा,0.28 s,0.41 s,0.78 s
+"मापा गया, हर एक अपने डिफ़ॉल्ट ब्राउज़र पर",क्लिक,▲ मापे गए सभी में सबसे तेज़,4.1 ms,77.2 ms,43.0 ms,32.6 ms,92.9 ms,नहीं मापा,6.9 ms,252.4 ms,316.8 ms
+"मापा गया, हर एक अपने डिफ़ॉल्ट ब्राउज़र पर",टाइप करना,▲ मापे गए सभी में सबसे तेज़,4.1 ms,43.7 ms,7.3 ms,15.6 ms,42.1 ms,नहीं मापा,12.3 ms,19.2 ms,108.2 ms
+"मापा गया, हर एक अपने डिफ़ॉल्ट ब्राउज़र पर",एलिमेंट ढूँढना और टेक्स्ट पढ़ना,▲ मापे गए सभी में सबसे तेज़,1.6 ms,20.6 ms,2.5 ms,6.4 ms,39.7 ms,नहीं मापा,2.0 ms,7.7 ms,49.3 ms
+"मापा गया, हर एक अपने डिफ़ॉल्ट ब्राउज़र पर",JS चलाना,▼ दूसरा; सिर्फ़ chromedp तेज़ है,0.61 ms,7.27 ms,2.19 ms,1.31 ms,7.26 ms,नहीं मापा,0.43 ms,1.25 ms,5.08 ms
+"मापा गया, हर एक अपने डिफ़ॉल्ट ब्राउज़र पर",पेज पर जाना,▲ मापे गए सभी में सबसे तेज़,11 ms,28 ms,15 ms,21 ms,26 ms,नहीं मापा,21 ms,29 ms,26 ms
+"मापा गया, सब chrome-headless-shell पर",idle पर RAM,▼ दूसरा; सिर्फ़ chromedp कम लेता है,163 MB,191 MB,298 MB,230 MB,224 MB,नहीं मापा,154 MB,नहीं मापा,243 MB
+"मापा गया, सब chrome-headless-shell पर",भारी पेज पर पीक,▼ दूसरा; सिर्फ़ chromedp कम लेता है,332 MB,345 MB,470 MB,391 MB,389 MB,नहीं मापा,318 MB,नहीं मापा,397 MB
+"मापा गया, सब chrome-headless-shell पर",idle पर प्रोसेस,= लगभग सबके बराबर,6,6,6,7,6,नहीं मापा,6,नहीं मापा,6
+"मापा गया, सब chrome-headless-shell पर",ब्राउज़र खोलना,= chromedp के लगभग बराबर,0.08 s,0.23 s,0.42 s,0.10 s,0.37 s,नहीं मापा,0.09 s,नहीं मापा,0.47 s
+"मापा गया, सब chrome-headless-shell पर",क्लिक,▲ मापे गए सभी में सबसे तेज़,4.1 ms,61.7 ms,33.4 ms,16.8 ms,80.9 ms,नहीं मापा,5.1 ms,नहीं मापा,316.7 ms
+"मापा गया, सब chrome-headless-shell पर",टाइप करना,▲ मापे गए सभी में सबसे तेज़,4.0 ms,34.9 ms,5.6 ms,14.0 ms,35.8 ms,नहीं मापा,10.1 ms,नहीं मापा,114.2 ms
+"मापा गया, सब chrome-headless-shell पर",एलिमेंट ढूँढना और टेक्स्ट पढ़ना,▲ मापे गए सभी में सबसे तेज़,1.2 ms,17.4 ms,2.1 ms,4.9 ms,35.5 ms,नहीं मापा,1.6 ms,नहीं मापा,48.8 ms
+"मापा गया, सब chrome-headless-shell पर",JS चलाना,▼ दूसरा; सिर्फ़ chromedp तेज़ है,0.44 ms,5.87 ms,1.76 ms,0.98 ms,6.11 ms,नहीं मापा,0.37 ms,नहीं मापा,4.72 ms
+"मापा गया, सब chrome-headless-shell पर",पेज पर जाना,▲ मापे गए सभी में सबसे तेज़,11 ms,14 ms,13 ms,12 ms,15 ms,नहीं मापा,12 ms,नहीं मापा,16 ms
 इंस्टॉलेशन,"इंस्टॉल का आकार, ब्राउज़र के बिना",▲ मापे गए सभी में सबसे कम,1.3 MB,40.9 MB,168.8 MB,26.3 MB,101.6 MB,नहीं मापा,5.5 MB,23.8 MB,41.2 MB
-इंस्टॉलेशन,सीधी dependencies,= Playwright और chromedp के साथ सबसे कम,1,6,1 (Python),6 (npm),58,38 (npm),1 (Go),9,1 (selenium)
+इंस्टॉलेशन,सीधी dependencies,"= Playwright, chromedp और Helium के साथ सबसे कम",1,6,1 (Python),6 (npm),58,38 (npm),1 (Go),9,1 (selenium)
 इंस्टॉलेशन,अलग driver,"= Puppeteer, chromedp और DrissionPage की तरह",नहीं,"हाँ: chromedriver, geckodriver… (Selenium Manager डाउनलोड करता है)",नहीं; अपने ब्राउज़र डाउनलोड करता है,नहीं,chromedriver; CDP मोड में ज़रूरत नहीं,नहीं; ब्राउज़र के अंदर चलता है,नहीं,नहीं,"हाँ, Selenium के ज़रिए"
 पहुँच,भाषाएँ,▼ सिर्फ़ Python नेटिव है,"Python नेटिव; Node.js, Rust, Go, Java और C# CDP से","Java, Python, C#, Ruby, JavaScript","JavaScript, TypeScript, Python, Java, .NET","JavaScript, TypeScript",Python,"JavaScript, TypeScript",Go,Python,Python
-पहुँच,ब्राउज़र,"▼ सिर्फ़ Chromium: Firefox, Safari या WebKit नहीं","Chrome, Chromium, Edge","Chrome, Edge, Firefox, Safari","Chromium, Firefox, WebKit","Chrome, Firefox","Chrome, Edge, Firefox, Safari","Chrome, Edge, Electron, Firefox; WebKit प्रायोगिक","Chrome, Chromium","Chrome, Edge","Chrome, Firefox"
+पहुँच,ब्राउज़र,"▼ सिर्फ़ Chromium: Firefox, Safari या WebKit नहीं","Chrome, Chromium (Edge टेस्ट नहीं हुआ)","Chrome, Edge, Firefox, Safari","Chromium, Firefox, WebKit","Chrome, Firefox","Chrome, Edge, Firefox, Safari","Chrome, Edge, Electron, Firefox; WebKit प्रायोगिक","Chrome, Chromium","Chrome, Edge","Chrome, Firefox"
 पहुँच,सिस्टम,▼ macOS पर अभी टेस्ट नहीं हुआ,"Linux, Windows (macOS टेस्ट नहीं हुआ)","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows","Linux, macOS, Windows"
 फ़ीचर,Async,= Playwright और Puppeteer की तरह,हाँ (vigia.aio),नहीं (Python में sync API),हाँ,हाँ,"हाँ, CDP मोड में",अपनी कमांड कतार,goroutines,नहीं,नहीं
-फ़ीचर,नेटवर्क इंटरसेप्ट,"= Playwright, Puppeteer, Cypress और chromedp की तरह",हाँ,"हाँ, WebDriver BiDi से",हाँ,हाँ,"हाँ, CDP मोड में",हाँ,हाँ,सिर्फ़ सुनता है,नहीं (सिर्फ़ Selenium से)
+फ़ीचर,नेटवर्क इंटरसेप्ट,"= Playwright, Puppeteer, Cypress और chromedp की तरह",हाँ,"हाँ, WebDriver BiDi से",हाँ,हाँ,"हाँ, CDP मोड में",हाँ,हाँ,सुनता है और URL से ब्लॉक करता है; बदलता नहीं,नहीं (सिर्फ़ Selenium से)
 फ़ीचर,HAR,▲ सिर्फ़ Vigia और Playwright रिकॉर्ड और रीप्ले करते हैं,रिकॉर्ड और रीप्ले,नहीं,रिकॉर्ड और रीप्ले,नहीं,नहीं,नहीं,नहीं,नहीं,नहीं
 फ़ीचर,Recorder,"= Playwright, SeleniumBase और Selenium IDE की तरह",vigia-gravar,Selenium IDE (एक्सटेंशन),codegen,Chrome DevTools Recorder एक्सपोर्ट करता है,Recorder Mode,Cypress Studio,नहीं,नहीं,नहीं
 फ़ीचर,Test runner,"= pytest, SeleniumBase और pytest-playwright की तरह",pytest प्लगइन,भाषा का अपना,"Playwright Test, pytest-playwright",अपना कोई नहीं,"pytest, pynose, behave",अपना,भाषा का अपना,अपना कोई नहीं,अपना कोई नहीं
 फ़ीचर,मोबाइल इम्यूलेशन,"= Playwright, Puppeteer और chromedp की तरह",हाँ,"हाँ, Chrome में",हाँ,हाँ,हाँ,सिर्फ़ स्क्रीन साइज़,हाँ,सिर्फ़ user agent,नहीं (सिर्फ़ Selenium से)
-प्रोजेक्ट,नवीनतम वर्ज़न,"▼ नया प्रोजेक्ट, अभी कम रिलीज़",0.5.3 (2026-12-25),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
+प्रोजेक्ट,नवीनतम वर्ज़न,"▼ नया प्रोजेक्ट, अभी कम रिलीज़",0.6.0 (2027-01-01),4.55.0 (2026-12-10),1.66.1 (2026-12-18),26.3.0 (2026-12-17),4.60.5 (2026-12-24),16.7.0 (2026-12-22),0.24.8 (2026-12-08),4.1.1.4 (2026-05-27),7.0.4 (2026-10-22)
 प्रोजेक्ट,मेंटेनर,"▼ नया प्रोजेक्ट, अभी कोई कम्युनिटी नहीं",नया प्रोजेक्ट,Selenium Project,Microsoft,Google,Michael Mintz,Cypress.io,कम्युनिटी,g1879,Michael Herrmann; लेखक के अनुसार कम मेंटेनेंस
 प्रोजेक्ट,लाइसेंस,"= SeleniumBase, Cypress, chromedp और Helium वाला ही लाइसेंस",MIT,Apache-2.0,Apache-2.0,Apache-2.0,MIT,MIT,MIT,निजी और पढ़ाई के लिए; व्यावसायिक उपयोग अनुमति से,MIT

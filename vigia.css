@@ -1,3 +1,18 @@
+/* fontes servidas pelo próprio site (fontes/LICENCA.txt); as -ja são recortes com os caracteres de i18n/ja.json */
+@font-face{font-family:"Dela Gothic One";src:url(fontes/dela-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Dela Gothic One";src:url(fontes/dela-400-cirilico.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+400-4FF}
+@font-face{font-family:"Zen Kaku Gothic New";src:url(fontes/zen-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Zen Kaku Gothic New";src:url(fontes/zen-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Zen Kaku Gothic New";src:url(fontes/zen-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fontes/jetbrains-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fontes/jetbrains-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Shippori Mincho B1";src:url(fontes/shippori-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Shippori Hanko";src:url(fontes/shippori-800-hanko.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Dela JA";src:url(fontes/dela-400-ja.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Zen JA";src:url(fontes/zen-400-ja.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Zen JA";src:url(fontes/zen-700-ja.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Shippori JA";src:url(fontes/shippori-800-ja.woff2) format("woff2");font-weight:800;font-display:swap}
+html:lang(ja){--disp:"Dela Gothic One","Dela JA","Arial Black",sans-serif;--txt:"Zen Kaku Gothic New","Zen JA","Hiragino Sans","Yu Gothic",system-ui,sans-serif;--min:"Shippori Mincho B1","Shippori JA","Noto Serif JP","Hiragino Mincho ProN",serif}
 :root{color-scheme:dark;--t-1:13px;--t0:15px;--t1:17px;--t2:20px;--t3:28px;--k:#0c0b0b;--k2:#191616;--o:#ece4d4;--o2:#d9cfbb;--r:#b01224;--r2:#ec4257;--m:#8f877a;
 --disp:"Dela Gothic One","Arial Black",Impact,sans-serif;--txt:"Zen Kaku Gothic New",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--min:"Shippori Mincho B1","Noto Serif JP",Georgia,serif;--papel:#f3eee2;--sumi:#1b1714}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
@@ -57,7 +72,7 @@ nav .links a:hover,nav .links a:focus-visible{background:var(--r);color:var(--o)
 
 button{font:inherit;cursor:pointer}
 .copiar{background:var(--r);color:var(--o);border:0;border-radius:6px;padding:0 14px;min-height:36px;font-weight:700;font-size:var(--t0)}
-.copiar:hover{background:var(--r2)}
+.copiar:hover{background:#c4182d}
 :focus-visible{outline:3px solid var(--r2);outline-offset:2px}
 
 /* numeros */
@@ -218,7 +233,7 @@ footer .dir{margin-left:auto;font-size:var(--t0);max-width:44ch}
 [data-tema=claro] .trilho span{background:#fff;border-color:#d6cdbb}
 [data-tema=claro] .trilho.v span{border-color:var(--r)}
 [data-tema=claro] .trilho b,[data-tema=claro] .trilho .fim{color:#5a5248}
-[data-tema=claro] .trilho.v .fim{color:var(--r)}
+[data-tema=claro] .trilho i,[data-tema=claro] .trilho.v .fim{color:var(--r)}
 [data-tema=claro] .mods td{border-bottom-color:#e2d9c6}
 [data-tema=claro] .mods td:first-child{color:#1b1714}
 [data-tema=claro] .mods td:last-child{color:#5a5248}
@@ -234,6 +249,7 @@ nav .wrap{color:var(--o)}[data-tema=claro] nav .wrap{color:#1b1714}
 .erro .ir{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .erro .ir a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border:2px solid currentColor;border-radius:99px;text-decoration:none;font-weight:700}
 .erro .ir a:first-child{background:var(--r);border-color:var(--r);color:#ece4d4}
+html:not([data-tema=claro]) .erro .n404{color:var(--r2)}
 /* sobre */
 .s-hero{padding-top:clamp(28px,5vw,64px)}
 .s-hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(20px,4vw,56px);align-items:end}
@@ -306,7 +322,7 @@ nav .wrap{gap:12px}
 .cmp thead th{position:sticky;top:0;z-index:2;background:#1d1919;color:var(--o);font:700 var(--t0) var(--txt);white-space:nowrap;border-bottom:2px solid var(--r)}
 .cmp tbody th{position:sticky;left:0;z-index:1;background:#141111;color:var(--o);font-weight:700;min-width:10em;max-width:12em}
 .cmp thead th:first-child{left:0;z-index:3}
-.cmp .g th{background:#241e1e;color:var(--r2);font:700 var(--t-1) var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.cmp .g th{background:#241e1e;color:#f2576a;font:700 var(--t-1) var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .cmp td{color:var(--o2)}
 .cmp td.vg,.cmp thead th.vg{background:#2a1214;color:var(--o)}
 .cmp td.vg{font-weight:700}
@@ -370,3 +386,39 @@ table.testes.vps td:first-child{font-weight:700;white-space:nowrap}
 ul.destaques{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 24px}
 ul.destaques li{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid rgba(127,127,127,.35)}
 ul.destaques span{opacity:.75;font-size:.92em}
+
+/* acessibilidade: texto só para leitor de tela, atalho para o conteúdo e foco visível sobre o vermelho */
+.so-leitor{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pular{position:absolute;left:12px;top:-80px;z-index:10;padding:12px 18px;border-radius:0 0 8px 8px;background:var(--r);color:var(--o);font-weight:700}
+.pular:focus{top:0}
+footer :focus-visible,.pular:focus-visible{outline-color:var(--o)}
+#tema .vai-escuro,[data-tema=claro] #tema .vai-claro{display:none}
+[data-tema=claro] #tema .vai-escuro{display:inline}
+.nota-l{margin-top:10px}
+.nome-painel{font:400 var(--t3)/1.1 var(--disp);margin:0 0 12px}
+.cmp tbody[hidden]{display:none}
+@media(max-width:560px){.uso .topo{grid-template-columns:minmax(0,1fr)}#tema span{display:none!important}}
+/* celular: o menu desce para uma linha só dele, e os títulos não dividem a largura com o desenho */
+@media(max-width:700px){
+html{scroll-padding-top:112px}
+nav .wrap{flex-wrap:wrap;gap:0 10px;padding-block:8px 0}
+nav .marca span{display:inline!important}
+nav .links{order:3;flex-basis:100%;margin-inline:-8px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:24px;scrollbar-width:none}
+nav .links a:focus-visible{outline-offset:-3px;outline-color:var(--o)}
+.sel-topo{grid-template-columns:minmax(0,1fr)}.sel-topo img{max-width:150px}
+.pecas-topo{grid-template-columns:minmax(0,1fr) 84px}.pecas-topo h2{font-size:28px}
+.versoes li{grid-template-columns:3em minmax(0,1fr)}
+.lado .grande{font-size:clamp(34px,11vw,64px);white-space:nowrap}
+footer .dir{margin-left:0}
+/* de Selenium para Vigia: um cartão por linha, com o nome de cada coluna */
+.tab-sel,.tab-sel tbody{display:block}
+.tab-sel thead{display:none}
+.tab-sel tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 0;border-bottom:1px solid #2d2828}
+.tab-sel td{padding:0;border:0}
+.tab-sel td:nth-child(1){grid-column:1/-1}
+.tab-sel td[data-l]::before{content:attr(data-l);display:block;font-size:var(--t-1);color:var(--o2)}
+.tab-sel td:last-child{align-self:end}
+[data-tema=claro] .tab-sel tr{border-bottom-color:#e2d9c6}
+[data-tema=claro] .tab-sel td[data-l]::before{color:#5a5248}
+}
+@media(max-width:400px){h2{font-size:30px;overflow-wrap:break-word}.versoes span,.mods td{overflow-wrap:anywhere}}
