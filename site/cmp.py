@@ -6,7 +6,7 @@ FERR = ['Vigia', 'Selenium', 'Playwright', 'Puppeteer', 'SeleniumBase', 'Cypress
 NM = '@nm'
 L3 = 'Linux, macOS, Windows'
 # dia em que cada versão saiu no PyPI; versão que não está aqui aparece na tabela sem data
-LANCAMENTOS = {'0.5.2': '2026-12-25', '0.5.4': '2026-12-28', '0.6.0': '2027-01-01'}
+LANCAMENTOS = {'0.5.2': '2026-12-25', '0.5.4': '2026-12-28', '0.6.0': '2027-01-01', '0.6.1': '2027-01-02'}
 
 
 def versao_do_pacote():

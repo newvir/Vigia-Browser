@@ -187,14 +187,16 @@ def main():
             raise Pulado("usa um executável de mentira com o nome chrome")
         import run as bench
         falso = os.path.join(tmp, "chrome")
-        shutil.copy(shutil.which("sleep"), falso)
+        # Um processo que só se chama chrome. Não é uma cópia do sleep: no Ubuntu 26.04 ele é um programa só para todos
+        # os comandos, que escolhe o que fazer pelo nome, e com outro nome sai na hora.
+        dorme = {"args": [falso, "-c", "sleep 60; :"], "executable": "/bin/sh"}
         aberto = []
         original = bench._navegadores
 
         def olhar():  # depois da foto inicial da rodada, "o usuário" abre o navegador dele
             r = original()
             if not aberto:
-                aberto.append(subprocess.Popen([falso, "60"]))
+                aberto.append(subprocess.Popen(**dorme))
             return r
         bench._navegadores = olhar
         try:
@@ -208,7 +210,7 @@ def main():
                 p.wait()
         # a sobra do próprio medidor continua sendo encerrada
         pid_arq = os.path.join(tmp, "pid")
-        sobra = (f"import subprocess\np = subprocess.Popen([{falso!r}, '60'], start_new_session=True, stdout=-3, stderr=-3)\n"
+        sobra = (f"import subprocess\np = subprocess.Popen(**{dorme!r}, start_new_session=True, stdout=-3, stderr=-3)\n"
                  f"open({pid_arq!r}, 'w').write(str(p.pid))\n") + textwrap.dedent(MEDIDOR)
         bench.uma_rodada(medidor("sobra.py", sobra), dict(os.environ))
         import psutil

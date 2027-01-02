@@ -218,6 +218,35 @@ def main():
     caso("conectar('host:porta') sem http://", conectar_sem_esquema)
     caso("proxy 'host:porta' sem esquema é usado", proxy_sem_esquema)
     caso("proxy sem porta, com senha, IPv6 e lista", formas_de_proxy)
+    def sem_despejo():
+        """A memória de uma aba que cai não pode ir para um arquivo, e o aviso da queda não pode esperar por isso."""
+        if not sys.platform.startswith("linux"):
+            raise Pulado("só no Linux")
+        with Navegador(a.chrome) as nav:
+            nav.get("data:text/html,ok")
+            pids = [int(d) for d in os.listdir("/proc") if d.isdigit() and _pai(int(d), nav.process.pid)]
+            abas = []
+            for pid in [nav.process.pid] + pids:
+                try:
+                    with open(f"/proc/{pid}/cmdline") as f, open(f"/proc/{pid}/limits") as g:
+                        cmd, lim = f.read(), [x for x in g if x.startswith("Max core file size")][0].split()
+                except OSError:
+                    continue
+                assert lim[4:6] in (["1", "1"], ["0", "0"], ["0", "1"]), (cmd[:80], lim)
+                abas += ["--type=renderer" in cmd]
+            assert any(abas), "nenhuma aba conferida"
+
+    def _pai(pid, avo):
+        while pid > 1:
+            try:
+                with open(f"/proc/{pid}/stat") as f:
+                    pid = int(f.read().rsplit(")", 1)[1].split()[1])
+            except (OSError, ValueError, IndexError):
+                return False
+            if pid == avo:
+                return True
+        return False
+    caso("o Chrome e as abas não gravam a memória quando caem", sem_despejo)
     caso("extra_flags em texto, --blink-settings e --no-sandbox", juntar_flags)
     def cofre_do_sistema():
         """O padrão não usa o cofre (o login do perfil se perderia no cron), e a flag de quem quer o cofre vence."""

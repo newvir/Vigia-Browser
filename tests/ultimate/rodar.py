@@ -86,7 +86,9 @@ def main():
             if r["excecoes"]:
                 with open(os.path.join(cfg.saida, "raw", "excecoes.log"), "a", encoding="utf-8") as f:
                     f.write(f"===== {cod} {time.strftime('%H:%M:%S')}\n" + "\n".join(r["excecoes"]) + "\n")
-            falhou = [c["criterio"] for c in r["criterios"] if not c["ok"]]
+            falhou = [f"{c['criterio']} (mediu: {str(c['detalhe'])[:200]})" for c in r["criterios"] if not c["ok"]]
+            if r["status"] == "reprovado" and os.environ.get("GITHUB_ACTIONS"):  # aparece na página da execução
+                print(f"\n::error title={cod}::" + "; ".join(falhou or [str(r["motivo"])]).replace("%", "%25").replace("\n", " "))
             print(f"{r['status'].upper()} ({r['fim']['duracao_s']} s)"
                   + (f" · {r['motivo']}" if r["motivo"] else "") + (f" · falhou: {falhou}" if falhou else ""),
                   flush=True)

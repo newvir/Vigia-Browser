@@ -125,7 +125,7 @@ More cases, the exception table and every default timeout: [Problemas comuns](ht
 
 ## Platforms and browsers
 
-- **Linux:** tested (496 tests pass, plus the 36 load and failure tests). WebGL is off by default to save resources; turn it on with `extra_flags=["--enable-unsafe-swiftshader"]`.
+- **Linux:** tested (497 tests pass, plus the 36 load and failure tests). WebGL is off by default to save resources; turn it on with `extra_flags=["--enable-unsafe-swiftshader"]`.
 - **Windows:** tested. The full test suite passes on GitHub Actions and on a real Windows machine.
 - **Browsers:** Chrome and Chromium. Edge should work but is untested. Firefox and Safari are not supported.
 

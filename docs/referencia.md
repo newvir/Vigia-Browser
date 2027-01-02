@@ -1,4 +1,4 @@
-# Vigia: referência completa (0.6.0)
+# Vigia: referência completa (0.6.1)
 
 Controla o Chrome direto pelo DevTools Protocol (CDP), sem chromedriver, com uma API parecida com a do Selenium
 e recursos que vieram do Puppeteer e do Playwright.

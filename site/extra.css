@@ -64,6 +64,9 @@ nav .wrap{gap:12px}
 :lang(zh) h2,:lang(zh) h3,:lang(ko) h2,:lang(ko) h3,:lang(hi) h2,:lang(hi) h3,:lang(ru) h2,:lang(ru) h3,:lang(zh) .passos h3,:lang(ko) .passos h3,:lang(hi) .passos h3,:lang(ru) .passos h3,:lang(zh) .lado-a-lado,:lang(ko) .lado-a-lado,:lang(hi) .lado-a-lado,:lang(ru) .lado-a-lado,:lang(zh) .s-hero h1,:lang(ko) .s-hero h1,:lang(hi) .s-hero h1,:lang(ru) .s-hero h1,:lang(zh) .erro h1,:lang(zh) .mig-h,:lang(ko) .mig-h,:lang(hi) .mig-h,:lang(ru) .mig-h,:lang(ko) .erro h1,:lang(hi) .erro h1,:lang(ru) .erro h1{font-family:system-ui,"Noto Sans","Noto Sans SC","Noto Sans KR","Noto Sans Devanagari","PingFang SC","Microsoft YaHei","Malgun Gothic",sans-serif;font-weight:800;letter-spacing:0}
 :lang(zh) body,:lang(ko) body,:lang(hi) body,:lang(ru) body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans","Noto Sans SC","Noto Sans KR","Noto Sans Devanagari",sans-serif}
 :lang(hi) body{line-height:1.75}
+/* palavras compridas (Совместимость) têm de caber mesmo com a fonte mais larga do sistema */
+:lang(ru) h2{font-size:clamp(28px,4vw,42px)}
+p,li,dd{overflow-wrap:break-word}
 .mig-h{font:800 clamp(36px,5.4vw,64px)/1.05 var(--min);margin:0}
 .sel{padding-top:clamp(28px,5vw,64px)}
 [data-tema=claro] .cmp-band .chips button{color:#1b1714;border-color:#1b1714}

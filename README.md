@@ -125,7 +125,7 @@ Mais casos, a tabela de exceções e todos os tempos padrão: [Problemas comuns]
 
 ## Sistemas e navegadores
 
-- **Linux:** testado (496 testes passam, mais os 36 da suíte de carga e falhas). O WebGL vem desligado para gastar menos; ligue com `extra_flags=["--enable-unsafe-swiftshader"]`.
+- **Linux:** testado (497 testes passam, mais os 36 da suíte de carga e falhas). O WebGL vem desligado para gastar menos; ligue com `extra_flags=["--enable-unsafe-swiftshader"]`.
 - **Windows:** testado. Os testes completos passam no GitHub Actions e numa máquina Windows de verdade.
 - **Navegadores:** Chrome e Chromium. O Edge deve funcionar, mas não foi testado. Firefox e Safari não são suportados.
 

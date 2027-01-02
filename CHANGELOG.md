@@ -1,5 +1,17 @@
 # Mudanças
 
+## 0.6.1
+
+A 0.6.0 não chegou ao PyPI: os testes no GitHub acharam estes problemas. Quem vem da 0.5.4 deve ler também a 0.6.0, abaixo.
+
+- **Aba que cai no Ubuntu:** onde o sistema recolhe a memória dos programas que caem (o apport, por exemplo), o Chrome podia
+  demorar a avisar que a aba caiu, e os comandos nela esperavam o prazo. O Vigia agora pede que o Chrome não grave a
+  memória. Ela também pode ter senhas.
+- Site: o título "Совместимость", em russo, passava da coluna em computadores sem as fontes do site para esse idioma.
+- Documentação: nova seção de segurança (cofre de senhas, porta de controle do Chrome, URLs de terceiros, preset "leve").
+- Testes: corrigidos os que dependiam do sistema (Ubuntu 26.04 e Windows). Quando algo falha, `rodar_todos.py` mostra o
+  caso e o motivo, e no GitHub eles aparecem na página da execução.
+
 ## 0.6.0 (revisão de 20 áreas)
 
 O projeto foi dividido em 20 áreas, cada uma revisada e corrigida à parte. Cada defeito foi reproduzido antes da correção e

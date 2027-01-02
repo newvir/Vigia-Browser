@@ -1,4 +1,5 @@
 """Grupo B: navegação e recursos (T006 a T010)."""
+import gc
 import glob
 import os
 import tempfile
@@ -26,6 +27,11 @@ def _perfis_temp():
 @teste("T006", "B", "Ciclos de navegador")
 def t006(ctx):
     n = ctx.n(30, 200, 500)
+    for _ in range(2):  # aquecimento: o primeiro navegador carrega bibliotecas do sistema, que ficam abertas
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            vigia.Navegador(binario=ctx.chrome).quit()
+    gc.collect()
     perfis0, fds0, threads0 = _perfis_temp(), _arquivos_abertos(), threading.active_count()
     procs0 = navegadores_rodando()
     for i in range(n):
@@ -45,6 +51,7 @@ def t006(ctx):
     ctx.checar("nenhum Chrome sobrando depois dos ciclos", not sobras, len(sobras))
     perfis = _perfis_temp() - perfis0
     ctx.checar("perfis temporários apagados", not perfis, len(perfis))
+    gc.collect()  # no Windows, cada Popen segura um handle até o coletor passar
     fds = _arquivos_abertos() - fds0
     ctx.checar("arquivos e sockets abertos não crescem (até 10 a mais)", fds <= 10, fds)
     ctx.checar("threads voltam ao normal", threading.active_count() - threads0 <= 1, threading.active_count() - threads0)

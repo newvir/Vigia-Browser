@@ -317,14 +317,25 @@ def main():
             assert ruim.returncode == 2 and "Traceback" not in ruim.stderr, ruim.stderr[-300:]
             with open(saida, "w") as f:
                 f.write("# revisado\n")
+            # No Windows não dá para mandar Ctrl+C só para um processo: lá, uma linha na entrada faz o mesmo por dentro.
+            win = os.name == "nt"
+            if win:
+                base = [sys.executable, "-W", "ignore", "-c", "import sys, threading, _thread\n"
+                        "threading.Thread(target=lambda: (sys.stdin.readline(), _thread.interrupt_main()), daemon=True).start()\n"
+                        "from vigia.gravar import main\nsys.exit(main())"]
             p = subprocess.Popen(base + [site.url.split("//")[1] + "/fim", "--saida", saida, "--chrome", a.chrome_completo],
-                                 env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                                 env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                 encoding="utf-8")
             linhas = []
             threading.Thread(target=lambda: linhas.extend(iter(p.stdout.readline, "")), daemon=True).start()
             fim = time.monotonic() + 60
             while not any("Gravando em" in l for l in linhas) and time.monotonic() < fim and p.poll() is None:
                 time.sleep(0.1)
-            p.send_signal(signal.SIGINT)
+            if win:
+                p.stdin.write("\n")
+                p.stdin.flush()
+            else:
+                p.send_signal(signal.SIGINT)
             assert p.wait(30) == 0, "".join(linhas)
             time.sleep(0.2)
             assert any("Pronto: 1 passos" in l for l in linhas), "".join(linhas)

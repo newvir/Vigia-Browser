@@ -117,7 +117,10 @@ def rodar(nome, cmd, log, prazo):
     resultado = next((x.strip() for x in reversed(linhas) if re.search(r"\d+/\d+ passaram|\d+ (passed|failed|error)", x)), None)
     if not erro:
         erro = _motivo_da_falha(codigo, resultado)
-    return {"teste": nome, "ok": erro is None, "codigo_saida": codigo, "segundos": round(time.monotonic() - t0, 1),
+    casos = [x.strip() for x in linhas if re.match(r"\s*(ERRO|FALHA|FALHOU|FAILED)\b", x)]
+    if erro and not casos:  # o arquivo quebrou antes de contar os casos
+        casos = [x.strip() for x in linhas if x.strip()][-3:]
+    return {"teste": nome, "ok": erro is None, "falhas": casos if erro else [], "codigo_saida": codigo, "segundos": round(time.monotonic() - t0, 1),
             "resultado": resultado, "erro": erro, "pulados": [x.strip() for x in linhas if x.startswith("PULADO")]}
 
 
@@ -170,6 +173,10 @@ def main():
         r = rodar(nome, cmd, os.path.join(a.saida, nome + ".log"), a.prazo)
         resumo["testes"].append(r)
         print(f"{'ok  ' if r['ok'] else 'ERRO'} {nome}: {r['resultado'] or ''}{' · ' + r['erro'] if r['erro'] else ''}", flush=True)
+        for x in r["falhas"]:
+            print(f"       {x[:600]}", flush=True)
+            if os.environ.get("GITHUB_ACTIONS"):  # anotação: a causa aparece na página da execução, sem abrir o log
+                print(f"::error title={nome}::" + x[:600].replace("%", "%25"), flush=True)
         for x in r["pulados"]:
             print(f"       {x}", flush=True)
         # regravado a cada teste: se a execução for interrompida, fica o que já rodou

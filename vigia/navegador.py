@@ -1443,6 +1443,26 @@ def _separar_proxy(proxy):
     return servidor, cred
 
 
+def _sem_despejo_de_memoria(pid):
+    """No Linux, pede que o Chrome e os processos que ele criar não gravem a memória quando caem (core dump).
+    Onde um programa recolhe essas quedas (o apport do Ubuntu, por exemplo), o processo só termina depois que a memória
+    toda foi lida: o Chrome demorava a saber que a aba caiu, e os comandos nela esperavam o prazo. Além disso, a memória
+    de uma aba pode ter senhas."""
+    if not sys.platform.startswith("linux"):
+        return
+    try:
+        import resource
+        # 1, e não 0: com core_pattern em pipe o kernel ignora o limite, menos quando ele é exatamente 1.
+        resource.prlimit(pid, resource.RLIMIT_CORE, (1, 1))
+    except (ImportError, AttributeError, OSError, ValueError):
+        pass
+    try:
+        with open(f"/proc/{pid}/coredump_filter", "w") as f:  # se ainda assim gravar, que seja quase nada
+            f.write("0")
+    except OSError:
+        pass
+
+
 def _perfil_em_uso(pasta):
     """Outro Chrome está aberto neste perfil? Olha se a porta de controle que ele anotou ainda responde."""
     try:
@@ -1618,6 +1638,7 @@ class Navegador(NavegadorExtras):
                 shutil.rmtree(self._udd, ignore_errors=True)
             raise type(e)(e.errno, f"não deu para abrir o Chrome em {self.binario!r} ({e.strerror}). Confira binario=... "
                           "ou VIGIA_CHROME, ou rode `python -m vigia.instalar`") from e
+        _sem_despejo_de_memoria(self.process.pid)
         self._log_chrome.close()  # o Chrome tem a cópia dele; aberto aqui, o Windows não deixaria apagar o arquivo
         self._fim_extra = {"pid_dono": os.getpid(), "perfil_do_usuario": not self._perfil_temp}
         _tratar_sinais()
